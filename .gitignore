@@ -1,0 +1,17 @@
+
+# Jekyll generated files
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Ruby and Bundler local files
+.bundle/
+vendor/bundle/
+.ruby-version
+
+# macOS system files
+.DS_Store
+
+# Editor configuration
+.vscode/

@@ -1,59 +1,184 @@
 
 <!DOCTYPE html>
 <html lang="{{ site.lang | default: 'en' }}">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- SEO and RSS Feed -->
     {% seo %}
     {% feed_meta %}
 
-    <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+    <!-- Website Favicon -->
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{{ '/assets/images/branding/logo.svg' | relative_url }}">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet"
+          href="{{ '/style.css' | relative_url }}">
+
+    <!-- Privacy and Analytics Consent -->
+    <script src="{{ '/assets/js/consent.js' | relative_url }}"
+            defer></script>
+
 </head>
 
 <body>
 
-    <header class="site-header">
-        <div class="container">
-           <div class="brand">
-    <a class="brand-logo" href="{{ '/' | relative_url }}">
-        <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
-             alt="Data by Bibek Logo">
-    </a>
+    <!-- ==========================================
+         Website Header
+         ========================================== -->
 
-    <div class="brand-text">
-        <h1>
-            <a href="{{ '/' | relative_url }}">
-                {{ site.title }}
-            </a>
-        </h1>
-        <p>{{ site.tagline }}</p>
-    </div>
-</div>
+    <header class="site-header">
+
+        <div class="container">
+
+            <div class="brand">
+
+                <a class="brand-logo"
+                   href="{{ '/' | relative_url }}">
+
+                    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
+                         alt="Data by Bibek Logo">
+
+                </a>
+
+                <div class="brand-text">
+
+                    <h1>
+                        <a href="{{ '/' | relative_url }}">
+                            {{ site.title }}
+                        </a>
+                    </h1>
+
+                    <p>{{ site.tagline }}</p>
+
+                </div>
+
+            </div>
+
         </div>
+
     </header>
 
-    <nav class="site-nav">
+
+    <!-- ==========================================
+         Website Navigation
+         ========================================== -->
+
+    <nav class="site-nav" aria-label="Main navigation">
+
         <div class="container">
-            <a href="{{ '/' | relative_url }}">Home</a>
-            <a href="{{ '/blog/' | relative_url }}">Blog</a>
-            <a href="{{ '/categories/' | relative_url }}">Categories</a>
-            <a href="{{ '/about/' | relative_url }}">About</a>
+
+            <a href="{{ '/' | relative_url }}">
+                Home
+            </a>
+
+            <a href="{{ '/blog/' | relative_url }}">
+                Blog
+            </a>
+
+            <a href="{{ '/categories/' | relative_url }}">
+                Categories
+            </a>
+
+            <a href="{{ '/about/' | relative_url }}">
+                About
+            </a>
+
         </div>
+
     </nav>
 
+
+    <!-- ==========================================
+         Main Website Content
+         ========================================== -->
+
     <main class="container">
+
         {{ content }}
+
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <p>
-                &copy; {{ site.time | date: '%Y' }}
-                {{ site.title }}. All rights reserved.
-            </p>
+
+    <!-- ==========================================
+         Website Footer
+         ========================================== -->
+
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
+
+        <div class="footer-links">
+            <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a>
+            <span aria-hidden="true">|</span>
+            <button id="cookie-settings" class="footer-cookie-settings" type="button">
+                Cookie Settings
+            </button>
         </div>
-    </footer>
+    </div>
+</footer>
+
+
+
+    <!-- ==========================================
+         Cookie Consent Banner
+         ========================================== -->
+
+    <div id="cookie-banner"
+         class="cookie-banner"
+         role="region"
+         aria-label="Cookie preferences"
+         hidden>
+
+        <div class="cookie-container">
+
+            <div class="cookie-content">
+
+                <h3>Your privacy matters</h3>
+
+                <p>
+                    We use optional analytics cookies to understand
+                    how visitors use our website and improve our
+                    technical content. You can accept or reject
+                    analytics cookies.
+                </p>
+
+                <a href="{{ '/privacy/' | relative_url }}">
+                    Privacy Policy
+                </a>
+
+            </div>
+
+            <div class="cookie-actions">
+
+                <button id="reject-cookies"
+                        class="cookie-button cookie-reject"
+                        type="button">
+
+                    Reject optional
+
+                </button>
+
+                <button id="accept-cookies"
+                        class="cookie-button cookie-accept"
+                        type="button">
+
+                    Accept analytics
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </body>
+
 </html>
