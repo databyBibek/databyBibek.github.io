@@ -1,0 +1,53 @@
+
+# ==========================================
+# Data by Bibek - Website Configuration
+# ==========================================
+
+# Website Information
+title: Data by Bibek
+tagline: Technology. Infrastructure. Real-world Experience.
+
+description: >-
+  A professional technology blog exploring IT infrastructure,
+  network administration, systems administration, cybersecurity,
+  cloud computing, automation and real-world technical experiences.
+
+# Author Information
+author:
+  name: Bibek Ghimire
+  github: databyBibek
+
+# Website Address
+url: "https://databybibek.github.io"
+baseurl: ""
+
+# Regional Settings
+lang: en
+timezone: Asia/Kathmandu
+
+# Blog Settings
+markdown: kramdown
+highlighter: rouge
+permalink: /blog/:year/:month/:day/:title/
+future: false
+
+# Plugins
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+
+# Default Article Settings
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      author: Bibek Ghimire
+
+# Excluded Files
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock

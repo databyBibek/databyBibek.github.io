@@ -1,0 +1,56 @@
+
+---
+layout: default
+---
+
+<article class="blog-post">
+
+    <header class="post-header">
+
+        <div class="post-categories">
+            {% for category in page.categories %}
+                <span class="category-label">
+                    {{ category }}
+                </span>
+            {% endfor %}
+        </div>
+
+        <h1 class="post-title">{{ page.title }}</h1>
+
+        {% if page.description %}
+            <p class="post-description">
+                {{ page.description }}
+            </p>
+        {% endif %}
+
+        <div class="post-meta">
+            <span>By {{ page.author | default: site.author.name }}</span>
+            <span> | </span>
+            <time datetime="{{ page.date | date_to_xmlschema }}">
+                {{ page.date | date: "%B %d, %Y" }}
+            </time>
+        </div>
+
+    </header>
+
+    <div class="post-content">
+        {{ content }}
+    </div>
+
+    {% if page.tags %}
+    <div class="post-tags">
+        <strong>Tags:</strong>
+
+        {% for tag in page.tags %}
+            <span class="tag-label">{{ tag }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <footer class="post-footer">
+        <a href="{{ '/blog/' | relative_url }}">
+            &larr; Back to all articles
+        </a>
+    </footer>
+
+</article>

@@ -1,0 +1,54 @@
+
+---
+layout: default
+title: Blog
+description: Technical articles, practical guides and real-world IT infrastructure experiences.
+permalink: /blog/
+---
+
+<section class="page-header">
+    <h1>Technology Blog</h1>
+    <p>{{ page.description }}</p>
+</section>
+
+<section class="blog-list">
+
+    {% for post in site.posts %}
+
+    <article class="post-card">
+
+        <div class="post-categories">
+            {% for category in post.categories %}
+                <span class="category-label">
+                    {{ category }}
+                </span>
+            {% endfor %}
+        </div>
+
+        <h2>
+            <a href="{{ post.url | relative_url }}">
+                {{ post.title }}
+            </a>
+        </h2>
+
+        <div class="post-meta">
+            {{ post.date | date: "%B %d, %Y" }}
+        </div>
+
+        <p>
+            {{ post.description | default: post.excerpt | strip_html | truncatewords: 35 }}
+        </p>
+
+        <a class="read-more" href="{{ post.url | relative_url }}">
+            Read Article &rarr;
+        </a>
+
+    </article>
+
+    {% else %}
+
+    <p>Our technical articles are coming soon. Stay tuned!</p>
+
+    {% endfor %}
+
+</section>

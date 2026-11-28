@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% seo %}
+    {% feed_meta %}
+
+    <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <h1>
+                <a href="{{ '/' | relative_url }}">
+                    {{ site.title }}
+                </a>
+            </h1>
+            <p>{{ site.tagline }}</p>
+        </div>
+    </header>
+
+    <nav class="site-nav">
+        <div class="container">
+            <a href="{{ '/' | relative_url }}">Home</a>
+            <a href="{{ '/blog/' | relative_url }}">Blog</a>
+            <a href="{{ '/categories/' | relative_url }}">Categories</a>
+            <a href="{{ '/about/' | relative_url }}">About</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {{ content }}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                &copy; {{ site.time | date: '%Y' }}
+                {{ site.title }}. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
