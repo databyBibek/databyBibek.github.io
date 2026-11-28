@@ -15,12 +15,21 @@
 
     <header class="site-header">
         <div class="container">
-            <h1>
-                <a href="{{ '/' | relative_url }}">
-                    {{ site.title }}
-                </a>
-            </h1>
-            <p>{{ site.tagline }}</p>
+           <div class="brand">
+    <a class="brand-logo" href="{{ '/' | relative_url }}">
+        <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
+             alt="Data by Bibek Logo">
+    </a>
+
+    <div class="brand-text">
+        <h1>
+            <a href="{{ '/' | relative_url }}">
+                {{ site.title }}
+            </a>
+        </h1>
+        <p>{{ site.tagline }}</p>
+    </div>
+</div>
         </div>
     </header>
 

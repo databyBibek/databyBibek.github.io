@@ -1,0 +1,26 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 120 120"
+     role="img"
+     aria-labelledby="logo-title">
+
+    <title id="logo-title">Data by Bibek</title>
+
+    <rect x="8"
+          y="8"
+          width="104"
+          height="104"
+          rx="20"
+          fill="#142B46"
+          stroke="#60A5FA"
+          stroke-width="3"/>
+
+    <text x="60"
+          y="78"
+          font-family="Arial, sans-serif"
+          font-size="49"
+          font-weight="700"
+          text-anchor="middle"
+          fill="#FFFFFF">DB</text>
+
+</svg>

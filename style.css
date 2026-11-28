@@ -706,3 +706,56 @@ blockquote p {
     }
 
 }
+/* ==========================================
+   Brand Identity and Logo
+   ========================================== */
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.brand-logo img {
+    width: 76px;
+    height: 76px;
+    display: block;
+}
+
+.brand-text {
+    text-align: left;
+}
+
+.brand-text h1 {
+    margin: 0;
+}
+
+.brand-text p {
+    margin: 5px 0 0;
+}
+
+@media (max-width: 600px) {
+    .brand {
+        gap: 12px;
+    }
+
+    .brand-logo img {
+        width: 56px;
+        height: 56px;
+    }
+
+    .brand-text h1 {
+        font-size: 1.6rem;
+    }
+
+    .brand-text p {
+        font-size: 0.8rem;
+    }
+}
