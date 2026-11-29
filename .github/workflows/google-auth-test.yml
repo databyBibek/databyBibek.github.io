@@ -12,7 +12,7 @@ jobs:
   authentication-test:
     runs-on: ubuntu-latest
 
-     steps:
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -28,6 +28,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/drive.readonly
           create_credentials_file: false
           export_environment_variables: false
+
 
       - name: Verify authentication
         env:
