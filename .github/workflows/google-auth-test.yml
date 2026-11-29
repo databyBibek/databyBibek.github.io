@@ -69,7 +69,8 @@ jobs:
           print("Knowledge base folder access verified.")
           PY
 
-      - name: Verify automatic document discovery
+      
+      - name: Verify recursive document discovery
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
@@ -80,47 +81,65 @@ jobs:
           import urllib.parse
           from collections import Counter
 
-          folder_id = "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+          ROOT_FOLDER = "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+          FOLDER_TYPE = "application/vnd.google-apps.folder"
+
+          visited = set()
+          pending = [ROOT_FOLDER]
           files = []
-          page_token = None
 
-          while True:
-              params = {
-                  "q": f"'{folder_id}' in parents and trashed = false",
-                  "fields": "nextPageToken,files(id,mimeType)",
-                  "pageSize": 100
-              }
+          while pending:
+              folder_id = pending.pop()
 
-              if page_token:
-                  params["pageToken"] = page_token
+              if folder_id in visited:
+                  continue
 
-              url = (
-                  "https://www.googleapis.com/drive/v3/files?"
-                  + urllib.parse.urlencode(params)
-              )
+              visited.add(folder_id)
+              page_token = None
 
-              request = urllib.request.Request(
-                  url,
-                  headers={
-                      "Authorization": "Bearer " + os.environ["ACCESS_TOKEN"]
+              while True:
+                  params = {
+                      "q": f"'{folder_id}' in parents and trashed = false",
+                      "fields": "nextPageToken,files(id,mimeType)",
+                      "pageSize": 100
                   }
-              )
 
-              with urllib.request.urlopen(request) as response:
-                  data = json.load(response)
+                  if page_token:
+                      params["pageToken"] = page_token
 
-              files.extend(data.get("files", []))
-              page_token = data.get("nextPageToken")
+                  url = (
+                      "https://www.googleapis.com/drive/v3/files?"
+                      + urllib.parse.urlencode(params)
+                  )
 
-              if not page_token:
-                  break
+                  request = urllib.request.Request(
+                      url,
+                      headers={
+                          "Authorization": "Bearer " + os.environ["ACCESS_TOKEN"]
+                      }
+                  )
+
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      data = json.load(response)
+
+                  for item in data.get("files", []):
+                      if item["mimeType"] == FOLDER_TYPE:
+                          pending.append(item["id"])
+                      else:
+                          files.append(item)
+
+                  page_token = data.get("nextPageToken")
+
+                  if not page_token:
+                      break
 
           counts = Counter(f["mimeType"] for f in files)
 
-          print("Automatic document discovery successful.")
-          print("Total items:", len(files))
+          print("Recursive document discovery successful.")
+          print("Folders scanned:", len(visited))
+          print("Total files discovered:", len(files))
           print("Google Docs:", counts["application/vnd.google-apps.document"])
           print("Google Sheets:", counts["application/vnd.google-apps.spreadsheet"])
           print("PDF documents:", counts["application/pdf"])
-          print("Subfolders:", counts["application/vnd.google-apps.folder"])
+          print("Word documents:", counts["application/vnd.openxmlformats-officedocument.wordprocessingml.document"])
           PY
