@@ -1,0 +1,37 @@
+
+name: Google Cloud Authentication Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  authentication-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/205241284833/locations/global/workloadIdentityPools/data-by-bibek-github-automation/providers/github-actions
+          service_account: dbb-publishing-engine@data-by-bibek-ai-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Verify authentication
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          if [ -z "$ACCESS_TOKEN" ]; then
+            echo "Authentication failed."
+            exit 1
+          fi
+
+          echo "Google Cloud authentication successful."
+          echo "Short-lived access token generated."
