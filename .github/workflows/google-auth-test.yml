@@ -35,3 +35,92 @@ jobs:
 
           echo "Google Cloud authentication successful."
           echo "Short-lived access token generated."
+
+      - name: Verify Google Drive connectivity
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          folder_id = "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+
+          url = (
+              f"https://www.googleapis.com/drive/v3/files/{folder_id}"
+              "?fields=id,mimeType"
+          )
+
+          request = urllib.request.Request(
+              url,
+              headers={
+                  "Authorization": "Bearer " + os.environ["ACCESS_TOKEN"]
+              }
+          )
+
+          with urllib.request.urlopen(request) as response:
+              data = json.load(response)
+
+          if data.get("mimeType") != "application/vnd.google-apps.folder":
+              raise RuntimeError("Expected a Google Drive folder.")
+
+          print("Google Drive connectivity successful.")
+          print("Knowledge base folder access verified.")
+          PY
+
+      - name: Verify automatic document discovery
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+          import urllib.parse
+          from collections import Counter
+
+          folder_id = "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+          files = []
+          page_token = None
+
+          while True:
+              params = {
+                  "q": f"'{folder_id}' in parents and trashed = false",
+                  "fields": "nextPageToken,files(id,mimeType)",
+                  "pageSize": 100
+              }
+
+              if page_token:
+                  params["pageToken"] = page_token
+
+              url = (
+                  "https://www.googleapis.com/drive/v3/files?"
+                  + urllib.parse.urlencode(params)
+              )
+
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "Authorization": "Bearer " + os.environ["ACCESS_TOKEN"]
+                  }
+              )
+
+              with urllib.request.urlopen(request) as response:
+                  data = json.load(response)
+
+              files.extend(data.get("files", []))
+              page_token = data.get("nextPageToken")
+
+              if not page_token:
+                  break
+
+          counts = Counter(f["mimeType"] for f in files)
+
+          print("Automatic document discovery successful.")
+          print("Total items:", len(files))
+          print("Google Docs:", counts["application/vnd.google-apps.document"])
+          print("Google Sheets:", counts["application/vnd.google-apps.spreadsheet"])
+          print("PDF documents:", counts["application/pdf"])
+          print("Subfolders:", counts["application/vnd.google-apps.folder"])
+          PY
