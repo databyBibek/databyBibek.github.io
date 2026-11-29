@@ -1,0 +1,174 @@
+
+# Data by Bibek
+# Octal Network - Central Knowledge Architecture
+# Eight Dimensions. One Connected Knowledge Network.
+
+- id: D01
+  name: Network Engineering
+  slug: network-engineering
+  icon: network
+  description: >
+    Network architecture, connectivity, communication
+    and enterprise networking technologies.
+  categories:
+    - Networking Fundamentals
+    - IP Addressing and Subnetting
+    - Routing and Switching
+    - VLANs and Network Design
+    - Wireless Networking
+    - Fiber Optics and Structured Cabling
+    - Cisco Meraki
+    - BGP and Internet Failover
+    - Network High Availability
+    - Network Performance and Troubleshooting
+
+- id: D02
+  name: Systems Administration
+  slug: systems-administration
+  icon: server
+  description: >
+    Administration, configuration, maintenance and
+    reliability of enterprise systems and servers.
+  categories:
+    - Windows Server
+    - Active Directory
+    - Group Policy
+    - DNS and DHCP
+    - File and Storage Services
+    - Server Hardware and RAID
+    - Backup and Disaster Recovery
+    - Linux and Unix
+    - Operating Systems
+    - Virtualization and Containers
+    - Systems Troubleshooting
+
+- id: D03
+  name: Cybersecurity
+  slug: cybersecurity
+  icon: shield-check
+  description: >
+    Protection of networks, systems, identities,
+    devices and enterprise information.
+  categories:
+    - Security Fundamentals
+    - Network Security
+    - Firewall Management
+    - Network Segmentation
+    - Identity and Access Management
+    - VPN and Secure Remote Access
+    - Endpoint Security
+    - Guest Network and BYOD Security
+    - Security Monitoring
+    - Incident Response
+    - Security Policies and Best Practices
+
+- id: D04
+  name: Cloud & Enterprise Services
+  slug: cloud-enterprise-services
+  icon: cloud
+  description: >
+    Cloud computing, enterprise applications,
+    collaboration platforms and service integration.
+  categories:
+    - Cloud Computing Fundamentals
+    - Microsoft 365
+    - Google Workspace
+    - Microsoft Azure
+    - Exchange Online
+    - SharePoint and OneDrive
+    - Enterprise Print Management
+    - Xerox Workplace Cloud
+    - Enterprise Information Systems
+    - Cloud Migration
+    - Cloud Service Administration
+
+- id: D05
+  name: Endpoint & Device Management
+  slug: endpoint-device-management
+  icon: laptop
+  description: >
+    Centralized administration, deployment, security
+    and lifecycle management of enterprise devices.
+  categories:
+    - Mobile Device Management
+    - Apple School Manager
+    - Apple Business Manager
+    - Mosyle MDM
+    - Microsoft Intune
+    - macOS Administration
+    - Windows Endpoint Management
+    - iOS and iPadOS
+    - Apple Configurator
+    - Application Packaging and Deployment
+    - Device Enrollment and Provisioning
+    - Device Recovery and Troubleshooting
+
+- id: D06
+  name: Data & Automation
+  slug: data-automation
+  icon: database
+  description: >
+    Data management, programming, scripting,
+    intelligent automation and analytical workflows.
+  categories:
+    - Data Management
+    - Data Cleaning and Transformation
+    - Microsoft Excel
+    - Google Sheets
+    - Databases and SQL
+    - PowerShell
+    - Python
+    - Shell Scripting
+    - IT Automation
+    - API Integration
+    - Artificial Intelligence
+    - Data Analytics and Visualization
+    - Workflow Automation
+
+- id: D07
+  name: IT Infrastructure & Operations
+  slug: it-infrastructure-operations
+  icon: activity
+  description: >
+    Physical and digital infrastructure, operational
+    reliability, monitoring and IT service delivery.
+  categories:
+    - Data Center Infrastructure
+    - Server Room Management
+    - Rack and Equipment Management
+    - UPS and Power Distribution
+    - Cooling and Environmental Monitoring
+    - Infrastructure Monitoring
+    - IT Service Management
+    - Technical Support
+    - Incident and Problem Management
+    - Asset and Inventory Management
+    - Preventive Maintenance
+    - Physical Security and RFID
+    - CCTV and Surveillance Infrastructure
+    - Lightning Detection Systems
+    - Performance Testing
+    - Root Cause Analysis
+
+- id: D08
+  name: Technology Projects & Innovation
+  slug: technology-projects-innovation
+  icon: lightbulb
+  description: >
+    Real-world technology projects, infrastructure
+    transformation, research and continuous innovation.
+  categories:
+    - Technology Project Management
+    - Infrastructure Planning and Design
+    - Network Modernization
+    - Systems Migration
+    - Technical Documentation
+    - Standard Operating Procedures
+    - Procurement and Vendor Management
+    - Technology Cost Optimization
+    - Business Continuity Planning
+    - Enterprise Technology Case Studies
+    - Technical Research
+    - Emerging Technologies
+    - Personal Technology Projects
+    - Lessons Learned

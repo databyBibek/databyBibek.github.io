@@ -19,14 +19,17 @@
     <!-- Main Stylesheet -->
     <link rel="stylesheet"
           href="{{ '/style.css' | relative_url }}">
+          <link rel="stylesheet" href="{{ '/assets/css/knowledge-network.css' | relative_url }}">
+          <script src="{{ '/assets/js/knowledge-network.js' | relative_url }}" defer></script>
 
     <!-- Privacy and Analytics Consent -->
     <script src="{{ '/assets/js/consent.js' | relative_url }}"
             defer></script>
 
-</head>
+{% include knowledge-network.html %}
 
-<body>
+</body>
+</html>
 
     <!-- ==========================================
          Website Header
@@ -38,13 +41,18 @@
 
             <div class="brand">
 
-                <a class="brand-logo"
-                   href="{{ '/' | relative_url }}">
+                <a class="brand-logo kn-trigger"
+   id="kn-trigger"
+   href="{{ '/categories/' | relative_url }}"
+   aria-label="Explore the eight dimensions of technology"
+   aria-haspopup="dialog"
+   aria-controls="knowledge-network"
+   aria-expanded="false">
 
-                    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
-                         alt="Data by Bibek Logo">
+    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
+         alt="Data by Bibek Logo">
 
-                </a>
+</a>
 
                 <div class="brand-text">
 

@@ -1,0 +1,495 @@
+
+/* ==========================================
+   DATA BY BIBEK
+   Octal Network - Knowledge Architecture
+   ========================================== */
+
+.knowledge-network {
+    --kn-navy: #142b46;
+    --kn-dark: #0b192c;
+    --kn-blue: #60a5fa;
+    --kn-light: #e2e8f0;
+    --kn-muted: #94a3b8;
+
+    position: fixed;
+    inset: 0;
+    width: min(1000px, 94vw);
+    max-width: 94vw;
+    max-height: 90vh;
+    margin: auto;
+    padding: 32px;
+    box-sizing: border-box;
+    background: var(--kn-dark);
+    color: #ffffff;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.knowledge-network[open] {
+    animation: kn-expand 0.35s ease-out;
+}
+
+.knowledge-network::backdrop {
+    background: rgba(5, 12, 24, 0.8);
+    backdrop-filter: blur(6px);
+}
+
+.knowledge-network [hidden] {
+    display: none !important;
+}
+
+@keyframes kn-expand {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Header */
+
+.kn-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #334155;
+}
+
+.kn-header h2 {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.kn-header p {
+    margin: 0;
+    color: var(--kn-blue);
+    font-size: 14px;
+}
+
+.kn-close {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    background: var(--kn-navy);
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.kn-close:hover {
+    background: #334155;
+}
+
+/* Octagonal Network */
+
+.kn-map {
+    position: relative;
+    width: 100%;
+    max-width: 660px;
+    aspect-ratio: 1 / 1;
+    margin: 28px auto;
+}
+
+.kn-connections {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--kn-blue);
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+/* Central Knowledge Hub */
+
+.kn-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 28%;
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+    box-sizing: border-box;
+    background: var(--kn-navy);
+    border: 2px solid var(--kn-blue);
+    border-radius: 50%;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(96, 165, 250, 0.2);
+}
+
+.kn-center img {
+    width: 48%;
+    height: auto;
+    margin-bottom: 8px;
+}
+
+.kn-center strong {
+    color: #ffffff;
+    font-size: clamp(12px, 2vw, 18px);
+}
+
+.kn-center span {
+    margin-top: 5px;
+    color: var(--kn-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* Eight Knowledge Nodes */
+
+.kn-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 23%;
+    min-height: 90px;
+    padding: 12px 8px;
+    box-sizing: border-box;
+    border: 1px solid #475569;
+    border-radius: 14px;
+    background: var(--kn-navy);
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.kn-node:hover,
+.kn-node[aria-expanded="true"] {
+    background: #1e3a5f;
+    border-color: var(--kn-blue);
+    box-shadow: 0 0 24px rgba(96, 165, 250, 0.25);
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.kn-node-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--kn-blue);
+    color: var(--kn-dark);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.kn-node-name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* Octagonal Node Positions */
+
+.kn-node-1 {
+    top: 10%;
+    left: 50%;
+}
+
+.kn-node-2 {
+    top: 21.667%;
+    left: 78.333%;
+}
+
+.kn-node-3 {
+    top: 50%;
+    left: 90%;
+}
+
+.kn-node-4 {
+    top: 78.333%;
+    left: 78.333%;
+}
+
+.kn-node-5 {
+    top: 90%;
+    left: 50%;
+}
+
+.kn-node-6 {
+    top: 78.333%;
+    left: 21.667%;
+}
+
+.kn-node-7 {
+    top: 50%;
+    left: 10%;
+}
+
+.kn-node-8 {
+    top: 21.667%;
+    left: 21.667%;
+}
+
+/* Knowledge Details */
+
+.kn-details {
+    padding: 24px;
+    background: var(--kn-navy);
+    border: 1px solid #334155;
+    border-radius: 14px;
+}
+
+.kn-instruction {
+    margin: 0;
+    text-align: center;
+    color: var(--kn-muted);
+    font-size: 14px;
+}
+
+.kn-panel {
+    animation: kn-fade-in 0.25s ease-out;
+}
+
+@keyframes kn-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.kn-dimension-id {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    background: #1e3a5f;
+    color: var(--kn-blue);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kn-panel-header h3 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: 22px;
+}
+
+.kn-panel-header p {
+    margin: 0 0 20px;
+    color: var(--kn-light);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Knowledge Categories */
+
+.kn-category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.kn-category {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    background: var(--kn-dark);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: var(--kn-light);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.kn-category-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--kn-blue);
+}
+
+.kn-category-count {
+    margin: 18px 0 0;
+    color: var(--kn-muted);
+    font-size: 12px;
+}
+
+/* Footer */
+
+.kn-footer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    color: var(--kn-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Keyboard Accessibility */
+
+.kn-node:focus-visible,
+.kn-close:focus-visible,
+.kn-trigger:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 4px;
+}
+
+/* Mobile Responsive Layout */
+
+@media (max-width: 768px) {
+
+    .knowledge-network {
+        width: 96vw;
+        max-width: 96vw;
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .kn-header h2 {
+        font-size: 21px;
+    }
+
+    .kn-header p {
+        font-size: 12px;
+    }
+
+    .kn-map {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        aspect-ratio: auto;
+        margin: 24px auto;
+    }
+
+    .kn-connections {
+        display: none;
+    }
+
+    .kn-center {
+        position: static;
+        transform: none;
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: 150px;
+        margin-bottom: 12px;
+    }
+
+    .kn-node {
+        position: static;
+        transform: none;
+        width: 100%;
+        min-height: 100px;
+    }
+
+    .kn-node:hover,
+    .kn-node[aria-expanded="true"] {
+        transform: none;
+    }
+
+    .kn-details {
+        padding: 16px;
+    }
+
+    .kn-category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kn-panel-header h3 {
+        font-size: 19px;
+    }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .knowledge-network,
+    .kn-panel,
+    .kn-node,
+    .kn-close {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* Mobile Overflow Prevention */
+
+@media (max-width: 768px) {
+
+    .knowledge-network {
+        width: calc(100% - 24px);
+        max-width: calc(100% - 24px);
+        padding: 16px;
+        overflow-x: hidden;
+        box-sizing: border-box;
+    }
+
+    .kn-header > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .kn-map,
+    .kn-details,
+    .kn-category-grid,
+    .kn-panel {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .kn-node {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .kn-node-name {
+        overflow-wrap: anywhere;
+    }
+
+    .kn-category {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .kn-map {
+        grid-template-columns: 1fr;
+    }
+
+    .kn-node {
+        min-height: 75px;
+    }
+}

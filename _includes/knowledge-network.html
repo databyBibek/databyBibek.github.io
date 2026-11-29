@@ -1,0 +1,130 @@
+
+<dialog id="knowledge-network" class="knowledge-network"
+        aria-labelledby="knowledge-network-title">
+
+    <div class="kn-header">
+        <div>
+            <h2 id="knowledge-network-title">Eight Dimensions of Technology</h2>
+            <p>Eight Dimensions. One Connected Knowledge Network.</p>
+        </div>
+
+        <button type="button" id="kn-close"
+                class="kn-close" aria-label="Close knowledge network">
+            &times;
+        </button>
+    </div>
+
+    <div class="kn-map">
+
+        <svg class="kn-connections"
+             viewBox="0 0 600 600"
+             aria-hidden="true">
+
+            <polygon
+                points="300,60 470,130 540,300 470,470 300,540 130,470 60,300 130,130"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"/>
+
+            <g stroke="currentColor" stroke-width="2">
+                <line x1="300" y1="300" x2="300" y2="60"/>
+                <line x1="300" y1="300" x2="470" y2="130"/>
+                <line x1="300" y1="300" x2="540" y2="300"/>
+                <line x1="300" y1="300" x2="470" y2="470"/>
+                <line x1="300" y1="300" x2="300" y2="540"/>
+                <line x1="300" y1="300" x2="130" y2="470"/>
+                <line x1="300" y1="300" x2="60" y2="300"/>
+                <line x1="300" y1="300" x2="130" y2="130"/>
+            </g>
+
+        </svg>
+
+        <div class="kn-center">
+            <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
+                 alt="Octal Network">
+            <strong>Data by Bibek</strong>
+            <span>Knowledge Through Experience</span>
+        </div>
+
+        {% for dimension in site.data.dimensions %}
+
+        <button type="button"
+                class="kn-node kn-node-{{ forloop.index }}"
+                data-dimension="{{ dimension.id }}"
+                aria-controls="kn-panel-{{ dimension.id }}"
+                aria-expanded="false">
+
+            <span class="kn-node-number">
+                {{ forloop.index }}
+            </span>
+
+            <span class="kn-node-name">
+                {{ dimension.name | escape }}
+            </span>
+
+        </button>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="kn-details" id="kn-details">
+
+        <p id="kn-instruction" class="kn-instruction">
+            Select a dimension to explore its knowledge categories.
+        </p>
+
+        {% for dimension in site.data.dimensions %}
+
+        <section class="kn-panel"
+                 id="kn-panel-{{ dimension.id }}"
+                 hidden>
+
+            <div class="kn-panel-header">
+                <span class="kn-dimension-id">
+                    {{ dimension.id }}
+                </span>
+
+                <h3>{{ dimension.name | escape }}</h3>
+
+                <p>{{ dimension.description | escape }}</p>
+            </div>
+
+            <div class="kn-category-grid">
+
+                {% for category in dimension.categories %}
+
+                <div class="kn-category">
+                    <span class="kn-category-dot"></span>
+                    <span>{{ category | escape }}</span>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="kn-category-count">
+                {{ dimension.categories.size }} knowledge categories
+            </p>
+
+        </section>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="kn-footer">
+        <span>8 Dimensions</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>
+            {% assign total_categories = 0 %}
+            {% for dimension in site.data.dimensions %}
+                {% assign total_categories = total_categories | plus: dimension.categories.size %}
+            {% endfor %}
+            {{ total_categories }} Knowledge Categories
+        </span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Continuous Learning</span>
+    </div>
+
+</dialog>
