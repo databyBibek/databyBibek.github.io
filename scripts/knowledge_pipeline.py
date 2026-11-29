@@ -16,7 +16,10 @@ from document_extractor import (
     extract_document,
     GOOGLE_DOC_TYPE,
 )
-
+from knowledge_segmenter import (
+    segment_knowledge,
+    print_summary as print_segmentation_summary,
+)
 
 def run_pipeline(access_token, root_folder_id):
     """Discover and extract knowledge from supported documents."""
@@ -100,9 +103,16 @@ def run_pipeline(access_token, root_folder_id):
     if not extracted_documents:
         raise RuntimeError("No documents were extracted.")
 
+        segments = segment_knowledge(extracted_documents)
+
+    if not segments:
+        raise RuntimeError("No knowledge segments generated.")
+
+    print_segmentation_summary(segments)
+
     print("Knowledge pipeline completed successfully.")
 
-    return extracted_documents
+    return segments
 
 
 if __name__ == "__main__":
