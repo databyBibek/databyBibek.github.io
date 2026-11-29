@@ -15,3 +15,5 @@ vendor/bundle/
 
 # Editor configuration
 .vscode/
+__pycache__/
+*.pyc

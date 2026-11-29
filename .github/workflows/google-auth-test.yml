@@ -12,7 +12,12 @@ jobs:
   authentication-test:
     runs-on: ubuntu-latest
 
-    steps:
+     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Authenticate with Google Cloud
         id: auth
         uses: google-github-actions/auth@v3
@@ -254,3 +259,10 @@ jobs:
           print("Total words:", len(full_text.split()))
           print("Private document content was not printed.")
           PY
+
+      - name: Test integrated knowledge pipeline
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          DRIVE_FOLDER_ID: "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+        run: |
+          python3 scripts/knowledge_pipeline.py
