@@ -97,13 +97,14 @@ def run_pipeline(access_token, root_folder_id):
 
     print("\nPrivate source content was not printed.")
 
+    
     if failed:
         raise RuntimeError("One or more extractions failed.")
 
     if not extracted_documents:
         raise RuntimeError("No documents were extracted.")
 
-        segments = segment_knowledge(extracted_documents)
+    segments = segment_knowledge(extracted_documents)
 
     if not segments:
         raise RuntimeError("No knowledge segments generated.")
