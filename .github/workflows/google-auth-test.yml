@@ -69,7 +69,7 @@ jobs:
           print("Knowledge base folder access verified.")
           PY
 
-      
+
       - name: Verify recursive document discovery
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
@@ -144,6 +144,7 @@ jobs:
           print("Word documents:", counts["application/vnd.openxmlformats-officedocument.wordprocessingml.document"])
           PY
 
+
       - name: Verify Google Docs content extraction
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
@@ -157,6 +158,7 @@ jobs:
 
           url = (
               f"https://docs.googleapis.com/v1/documents/{DOCUMENT_ID}"
+              "?includeTabsContent=true"
           )
 
           request = urllib.request.Request(
@@ -166,13 +168,18 @@ jobs:
               }
           )
 
-          with urllib.request.urlopen(request, timeout=60) as response:
+          with urllib.request.urlopen(request, timeout=120) as response:
               document = json.load(response)
 
           paragraphs = []
           headings = []
+          tab_count = 0
+          table_count = 0
+          image_count = 0
 
           def extract_content(elements):
+              global table_count, image_count
+
               for element in elements:
                   if "paragraph" in element:
                       paragraph = element["paragraph"]
@@ -186,6 +193,10 @@ jobs:
                           "paragraphStyle", {}
                       ).get("namedStyleType", "")
 
+                      for item in paragraph.get("elements", []):
+                          if "inlineObjectElement" in item:
+                              image_count += 1
+
                       if text:
                           paragraphs.append(text)
 
@@ -193,6 +204,8 @@ jobs:
                               headings.append(text)
 
                   elif "table" in element:
+                      table_count += 1
+
                       for row in element["table"].get("tableRows", []):
                           for cell in row.get("tableCells", []):
                               extract_content(cell.get("content", []))
@@ -202,9 +215,29 @@ jobs:
                           element["tableOfContents"].get("content", [])
                       )
 
-          extract_content(
-              document.get("body", {}).get("content", [])
-          )
+          def extract_tab(tab):
+              global tab_count
+
+              tab_count += 1
+
+              document_tab = tab.get("documentTab", {})
+
+              extract_content(
+                  document_tab.get("body", {}).get("content", [])
+              )
+
+              for child in tab.get("childTabs", []):
+                  extract_tab(child)
+
+          tabs = document.get("tabs", [])
+
+          if tabs:
+              for tab in tabs:
+                  extract_tab(tab)
+          else:
+              extract_content(
+                  document.get("body", {}).get("content", [])
+              )
 
           full_text = "\n".join(paragraphs)
 
@@ -212,8 +245,11 @@ jobs:
               raise RuntimeError("No document text extracted.")
 
           print("Google Docs content extraction successful.")
+          print("Document tabs scanned:", tab_count)
           print("Paragraphs extracted:", len(paragraphs))
           print("Headings identified:", len(headings))
+          print("Tables identified:", table_count)
+          print("Inline objects identified:", image_count)
           print("Total characters:", len(full_text))
           print("Total words:", len(full_text.split()))
           print("Private document content was not printed.")
