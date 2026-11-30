@@ -30,7 +30,7 @@ The optional lock pins pypdf 7.2.0 (BSD-3-Clause) and defusedxml 0.7.1 (PSF lice
 
 ## Integration
 
-- **C.1–C.2:** Call only after authorization and a verified lease. Recheck the original revision around extraction. Record the engine version and original-byte digest. A reviewed adapter will map blocks into registry units, adding section and line locators where the current registry contract needs them. Keep the registry schema outside this phase.
+- **C.1–C.2:** Call only after authorization and a verified lease. Recheck the original revision around extraction. Record the engine version and original-byte digest. The consolidated branch adds an explicit document-to-registry projection with section, line, field and slide-shape locators. Existing registry tables stay intact. See the [integration report](PHASE_C_INTEGRATION.md).
 - **C.3:** Pass only authorized typed renditions through the private registry. Unit equality and document-byte equality have separate meanings. Google-native snapshots need a separately versioned rendition fingerprint if needed.
 - **C.5 and C.6:** Route review flags to separately approved image, OCR, or multimedia work. Convert only authorized pages or assets in the private environment, preserve page and part provenance, and retain uncertainty flags. C.4 returns no decoded visual or media output.
 

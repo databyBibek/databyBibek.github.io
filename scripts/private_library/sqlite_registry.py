@@ -12,8 +12,8 @@ from time import time
 from uuid import uuid4
 
 from private_library.contracts import (
-    DiscoverySnapshot, Extraction, ImageRegion, IntakeOutcome, Lease, Page,
-    KnowledgeUnit, RevisionState, Rights, SheetRange, Slide, SourceIdentity, StoredUnit, TextSpan, TimeRange,
+    DiscoverySnapshot, DocumentLines, DocumentSection, Extraction, ImageRegion, IntakeOutcome, Lease, Page,
+    KnowledgeUnit, RevisionState, Rights, SheetRange, Slide, SourceIdentity, StoredUnit, StructuredField, TextSpan, TimeRange,
 )
 
 
@@ -22,7 +22,12 @@ SCHEMA = Path(__file__).with_name("schema.sql")
 MIGRATION_2 = Path(__file__).with_name("migration_2.sql")
 SCHEMA_VERSION = 2
 FAILURES = {"read_failed", "extract_failed", "revision_changed"}
-LOCATION_TYPES = {kind.__name__: kind for kind in (TextSpan, Page, SheetRange, Slide, ImageRegion, TimeRange)}
+LOCATION_TYPES = {
+    kind.__name__: kind for kind in (
+        TextSpan, Page, SheetRange, Slide, ImageRegion, TimeRange,
+        DocumentSection, DocumentLines, StructuredField,
+    )
+}
 
 
 class LeaseRejected(RuntimeError):
@@ -71,6 +76,17 @@ def _validate_unit(unit):
         raise ValueError("Unsupported location type.")
     if isinstance(location, (Page, Slide)) and location.number < 1:
         raise ValueError("Page and slide numbers start at one.")
+    if isinstance(location, Slide) and location.shape < 0:
+        raise ValueError("Invalid slide shape position.")
+    if isinstance(location, DocumentSection) and min(location.section, location.block) < 1:
+        raise ValueError("Invalid document section.")
+    if isinstance(location, DocumentLines) and not 1 <= location.first <= location.last:
+        raise ValueError("Invalid document line range.")
+    if isinstance(location, StructuredField) and (
+        not isinstance(location.path, tuple)
+        or any(type(part) not in (str, int) or (isinstance(part, int) and part < 0) for part in location.path)
+    ):
+        raise ValueError("Invalid structured field path.")
     if isinstance(location, SheetRange) and (
         not location.sheet or not re.fullmatch(r"[A-Z]+[1-9][0-9]*(?::[A-Z]+[1-9][0-9]*)?", location.a1_range)
     ):
@@ -83,6 +99,13 @@ def _validate_unit(unit):
         raise ValueError("Invalid text span.")
     if isinstance(location, TimeRange) and not 0 <= location.start_ms < location.end_ms:
         raise ValueError("Invalid media time range.")
+
+
+def _decode_location(kind, encoded):
+    fields = json.loads(encoded)
+    if kind == "StructuredField":
+        fields["path"] = tuple(fields["path"])
+    return LOCATION_TYPES[kind](**fields)
 
 
 class SQLiteRegistry:
@@ -431,7 +454,7 @@ class SQLiteRegistry:
                 StoredUnit(
                     KnowledgeUnit(
                         unit["unit_key"], unit["content"],
-                        LOCATION_TYPES[unit["location_kind"]](**json.loads(unit["location_json"])),
+                        _decode_location(unit["location_kind"], unit["location_json"]),
                         unit["quality"],
                     ),
                     unit["classification_status"], unit["taxonomy_version"],

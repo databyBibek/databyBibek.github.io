@@ -59,6 +59,10 @@ The observed counts measure coverage. Independently labeled production precision
 
 See the [Phase C implementation and storage assessment](PHASE_C.md) for the synthetic-only registry API, incremental state transitions, storage choices, and C.3–C.7 design. The authenticated shadow workflow still uses V3. See [Phase C.3](PHASE_C3.md) for the relationship graph, enrichment comparisons, and migration. Private registry deployment and live intake need separate approval.
 
+## Consolidated Phase C integration
+
+Install the optional, hash-locked `scripts/requirements-phase-c.txt` in a clean CPython 3.12 environment for the combined synthetic suite. Local FFmpeg, FFprobe, Tesseract and its reviewed English pack exercise native tests when installed. The authenticated workflow keeps its existing dependency set. See the [integration report](PHASE_C_INTEGRATION.md) for typed handoffs, private runtime gates, and the dependency-aware plan for D through I.
+
 ## Subsequent work
 
 Phase C infrastructure proceeds independently of semantic research. C.1–C.2 establish private local registry and incremental-intake foundations. Additional formats, enrichment history, and private recovery follow after separate validation. Keep unclassified and ambiguous knowledge privately with its stable identity, revision, provenance, and decision history. Allow reprocessing when evidence, taxonomy, or classifier versions change. Intake and preservation must succeed without an assigned category. Editorial planning and the Master Content Index follow in Phase D. Article generation, confidentiality validation, isolated publication, and scheduled operation follow in that order. Production publishing and paid services require explicit approval.
