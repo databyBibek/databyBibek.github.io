@@ -35,7 +35,7 @@ def unit(heading="", text="", section_heading=None):
     return {
         "unit_id": "synthetic-private-id",
         "parent_heading_path": [heading] if heading else [],
-        "sections": [{"heading_path": [section_heading] if section_heading else [], "content": text}],
+        "sections": [{"heading_path": [item for item in (heading, section_heading) if item] if section_heading else [], "content": text}],
     }
 
 
@@ -50,7 +50,8 @@ class ClassificationTests(unittest.TestCase):
         for number, count in enumerate(counts, 1):
             self.assertEqual(sum(category.dimension_id == f"D{number:02}"
                                  for category in self.taxonomy.categories), count)
-        self.assertEqual(self.taxonomy.version, 1)
+        self.assertEqual(self.taxonomy.version, 2)
+        self.assertTrue(all(len(category.aliases) >= 3 for category in self.taxonomy.categories))
 
     def test_invalid_related_reference_is_rejected(self):
         data = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
