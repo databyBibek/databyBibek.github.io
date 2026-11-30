@@ -1,6 +1,7 @@
 # Data by Bibek development
 
 Read the permanent [Project Vision and Roadmap](PROJECT_VISION.md) before changing architecture or scope. Keep project decisions aligned with it.
+Read the [development roadmap](DEVELOPMENT_ROADMAP.md), [status](DEVELOPMENT_STATUS.md), [decisions](DEVELOPMENT_DECISIONS.md) and [blockers](DEVELOPMENT_BLOCKERS.md) before resuming the autonomous program.
 
 - Work from the existing checkout on a dedicated development branch. Check status before edits and preserve local work. Prepare reviewable pull requests. Obtain authorization before merging to main or deploying.
 - Preserve the GitHub Pages and Jekyll architecture, Octal Network branding, navigation, permalinks, consent, privacy policy, SEO, and sitemap behavior.
