@@ -57,7 +57,11 @@ The observed counts measure coverage. Independently labeled production precision
 
 ## Phase C private registry and intake
 
-See the [Phase C implementation and storage assessment](PHASE_C.md) for the synthetic-only registry API, incremental state transitions, storage choices, and C.3–C.7 design. The authenticated shadow workflow still uses V3. Private registry deployment and live intake need separate approval.
+See the [Phase C implementation and storage assessment](PHASE_C.md) for the synthetic-only registry API, incremental state transitions, storage choices, and C.3–C.7 design. The authenticated shadow workflow still uses V3. See [Phase C.3](PHASE_C3.md) for the relationship graph, enrichment comparisons, and migration. Private registry deployment and live intake need separate approval.
+
+## Consolidated Phase C integration
+
+Install the optional, hash-locked `scripts/requirements-phase-c.txt` in a clean CPython 3.12 environment for the combined synthetic suite. Local FFmpeg, FFprobe, Tesseract and its reviewed English pack exercise native tests when installed. The authenticated workflow keeps its existing dependency set. See the [integration report](PHASE_C_INTEGRATION.md) for typed handoffs, private runtime gates, and the dependency-aware plan for D through I.
 
 ## Subsequent work
 

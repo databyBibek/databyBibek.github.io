@@ -76,6 +76,24 @@ class SheetRange:
 @dataclass(frozen=True)
 class Slide:
     number: int
+    shape: int = 0
+
+
+@dataclass(frozen=True)
+class DocumentSection:
+    section: int
+    block: int
+
+
+@dataclass(frozen=True)
+class DocumentLines:
+    first: int
+    last: int
+
+
+@dataclass(frozen=True)
+class StructuredField:
+    path: tuple[str | int, ...]
 
 
 @dataclass(frozen=True)
@@ -92,7 +110,10 @@ class TimeRange:
     end_ms: int
 
 
-Location = TextSpan | Page | SheetRange | Slide | ImageRegion | TimeRange
+Location = (
+    TextSpan | Page | SheetRange | Slide | ImageRegion | TimeRange
+    | DocumentSection | DocumentLines | StructuredField
+)
 
 
 @dataclass(frozen=True)

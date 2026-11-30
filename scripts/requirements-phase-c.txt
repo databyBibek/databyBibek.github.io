@@ -1,0 +1,4 @@
+# Optional local and synthetic integration dependencies. Authenticated jobs use requirements.txt.
+-r requirements.txt
+-r document_intake/requirements.txt
+-r visual_intelligence/requirements.txt
