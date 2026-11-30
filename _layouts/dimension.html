@@ -1,0 +1,141 @@
+---
+layout: default
+---
+
+{% assign dimension = site.data.dimensions | where: "id", page.dimension_id | first %}
+{% assign dimension_posts = site.posts | where: "dimension", page.dimension_id %}
+
+{% if dimension %}
+
+<section class="dimension-page">
+
+    <!-- Breadcrumb Navigation -->
+
+    <nav class="dimension-breadcrumb"
+         aria-label="Breadcrumb">
+
+        <a href="{{ '/' | relative_url }}">Home</a>
+
+        <span aria-hidden="true">/</span>
+
+        <a href="{{ '/categories/' | relative_url }}">Knowledge Architecture</a>
+
+        <span aria-hidden="true">/</span>
+
+        <span aria-current="page">
+            {{ dimension.name | escape }}
+        </span>
+
+    </nav>
+
+    <!-- Dimension Header -->
+
+    <header class="dimension-header">
+
+        <span class="dimension-identifier">
+            {{ dimension.id }}
+        </span>
+
+        <h1>{{ dimension.name | escape }}</h1>
+
+        <p>{{ dimension.description | escape }}</p>
+
+    </header>
+
+    <!-- Knowledge Categories -->
+
+    <section class="dimension-categories">
+
+        <h2>Knowledge Categories</h2>
+
+        <div class="dimension-category-grid">
+
+            {% for category in dimension.categories %}
+
+            {% assign category_id = dimension.category_metadata[category].id | default: category %}
+            {% assign category_posts = "" | split: "," %}
+            {% for post in dimension_posts %}
+                {% if post.knowledge_category == category_id or post.knowledge_category == category %}
+                    {% assign category_posts = category_posts | push: post %}
+                {% endif %}
+            {% endfor %}
+
+            <section class="dimension-category-card"
+                     id="{{ category | slugify }}">
+
+                <h3>{{ category | escape }}</h3>
+
+                {% if category_posts.size > 0 %}
+
+                <ul class="dimension-article-list">
+
+                    {% for post in category_posts %}
+
+                    <li>
+                        <a href="{{ post.url | relative_url }}">
+                            {{ post.title | escape }}
+                        </a>
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                {% else %}
+
+                <p class="dimension-empty">
+                    Articles coming soon.
+                </p>
+
+                {% endif %}
+
+            </section>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- Dimension Navigation -->
+
+    <nav class="dimension-navigation"
+         aria-label="Knowledge dimensions">
+
+        <h2>Explore Other Dimensions</h2>
+
+        <div class="dimension-navigation-grid">
+
+            {% for item in site.data.dimensions %}
+
+            {% unless item.id == dimension.id %}
+
+            <a href="{{ '/dimensions/' | append: item.slug | append: '/' | relative_url }}">
+
+                {{ item.name | escape }}
+
+            </a>
+
+            {% endunless %}
+
+            {% endfor %}
+
+        </div>
+
+    </nav>
+
+</section>
+
+{% else %}
+
+<section class="dimension-page">
+
+    <h1>Knowledge Dimension Not Found</h1>
+
+    <p>The requested knowledge dimension is unavailable.</p>
+
+    <a href="{{ '/' | relative_url }}">Return to Home</a>
+
+</section>
+
+{% endif %}
