@@ -110,7 +110,8 @@ def run_pipeline(access_token, root_folder_id, *, classifier=None):
     if not extracted_documents:
         raise RuntimeError("No documents were extracted.")
 
-    segments = segment_knowledge(extracted_documents)
+    topic_paths = {} if classifier is not None else None
+    segments = segment_knowledge(extracted_documents, topic_paths=topic_paths)
 
     if not segments:
         raise RuntimeError("No knowledge segments generated.")
@@ -132,7 +133,14 @@ def run_pipeline(access_token, root_folder_id, *, classifier=None):
     if classifier is not None:
         from knowledge_classifier import print_summary as print_classification_summary
 
-        print_classification_summary([classifier.classify(unit) for unit in units])
+        from context_diagnostics import print_context_diagnostics
+        from knowledge_topics import compare_topic_classification, print_topic_comparison
+
+        baseline = [classifier.classify(unit) for unit in units]
+        print_classification_summary(baseline)
+        print_context_diagnostics(classifier, extracted_documents, segments, units, topic_paths, baseline)
+        topic_results, topic_counts = compare_topic_classification(classifier, units, topic_paths, baseline)
+        print_topic_comparison(baseline, topic_results, topic_counts)
 
     print("Knowledge pipeline completed successfully.")
 
