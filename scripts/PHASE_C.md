@@ -16,7 +16,7 @@ This phase keeps Google Drive authoritative and read-only. V3 remains the produc
 | `events` | Ordered append-only lifecycle codes and timestamps for observations, authorization changes, claims, interruptions, failures, duplicates, and completion. Error codes are fixed. Exception text and credentials are excluded. |
 | `units` | Revision and extractor-local key, private text, typed location, extraction quality, classification state, and optional taxonomy version. |
 
-Storage for a duplicate remains a relationship to a prior completed revision, while the duplicate has its own source identity, permissions, and events. Duplicate associations grant no rights and private reads do not follow them automatically. Original files stay in Drive. The library stores extracted evidence and metadata. Future relationship and classification history tables should reference stable source and revision keys and append versions instead of replacing prior evidence.
+Storage for a duplicate remains a relationship to a prior completed revision, while the duplicate has its own source identity, permissions, and events. Duplicate associations grant no rights and private reads do not follow them automatically. Original files stay in Drive. The library stores extracted evidence and metadata. The [C.3 relationship and classification history implementation](PHASE_C3.md) references stable source and revision keys and appends versions while preserving prior evidence.
 
 ## Intake semantics and invariants
 
