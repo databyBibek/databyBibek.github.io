@@ -1,0 +1,140 @@
+{
+  "D01": {
+    "slug": "network-engineering",
+    "categories": {
+      "D01-networking-fundamentals": "Networking Fundamentals",
+      "D01-ip-addressing-and-subnetting": "IP Addressing and Subnetting",
+      "D01-routing-and-switching": "Routing and Switching",
+      "D01-vlans-and-network-design": "VLANs and Network Design",
+      "D01-wireless-networking": "Wireless Networking",
+      "D01-fiber-optics-and-structured-cabling": "Fiber Optics and Structured Cabling",
+      "D01-cisco-meraki": "Cisco Meraki",
+      "D01-bgp-and-internet-failover": "BGP and Internet Failover",
+      "D01-network-high-availability": "Network High Availability",
+      "D01-network-performance-and-troubleshooting": "Network Performance and Troubleshooting"
+    }
+  },
+  "D02": {
+    "slug": "systems-administration",
+    "categories": {
+      "D02-windows-server": "Windows Server",
+      "D02-active-directory": "Active Directory",
+      "D02-group-policy": "Group Policy",
+      "D02-dns-and-dhcp": "DNS and DHCP",
+      "D02-file-and-storage-services": "File and Storage Services",
+      "D02-server-hardware-and-raid": "Server Hardware and RAID",
+      "D02-backup-and-disaster-recovery": "Backup and Disaster Recovery",
+      "D02-linux-and-unix": "Linux and Unix",
+      "D02-operating-systems": "Operating Systems",
+      "D02-virtualization-and-containers": "Virtualization and Containers",
+      "D02-systems-troubleshooting": "Systems Troubleshooting"
+    }
+  },
+  "D03": {
+    "slug": "cybersecurity",
+    "categories": {
+      "D03-security-fundamentals": "Security Fundamentals",
+      "D03-network-security": "Network Security",
+      "D03-firewall-management": "Firewall Management",
+      "D03-network-segmentation": "Network Segmentation",
+      "D03-identity-and-access-management": "Identity and Access Management",
+      "D03-vpn-and-secure-remote-access": "VPN and Secure Remote Access",
+      "D03-endpoint-security": "Endpoint Security",
+      "D03-guest-network-and-byod-security": "Guest Network and BYOD Security",
+      "D03-security-monitoring": "Security Monitoring",
+      "D03-incident-response": "Incident Response",
+      "D03-security-policies-and-best-practices": "Security Policies and Best Practices"
+    }
+  },
+  "D04": {
+    "slug": "cloud-enterprise-services",
+    "categories": {
+      "D04-cloud-computing-fundamentals": "Cloud Computing Fundamentals",
+      "D04-microsoft-365": "Microsoft 365",
+      "D04-google-workspace": "Google Workspace",
+      "D04-microsoft-azure": "Microsoft Azure",
+      "D04-exchange-online": "Exchange Online",
+      "D04-sharepoint-and-onedrive": "SharePoint and OneDrive",
+      "D04-enterprise-print-management": "Enterprise Print Management",
+      "D04-xerox-workplace-cloud": "Xerox Workplace Cloud",
+      "D04-enterprise-information-systems": "Enterprise Information Systems",
+      "D04-cloud-migration": "Cloud Migration",
+      "D04-cloud-service-administration": "Cloud Service Administration"
+    }
+  },
+  "D05": {
+    "slug": "endpoint-device-management",
+    "categories": {
+      "D05-mobile-device-management": "Mobile Device Management",
+      "D05-apple-school-manager": "Apple School Manager",
+      "D05-apple-business-manager": "Apple Business Manager",
+      "D05-mosyle-mdm": "Mosyle MDM",
+      "D05-microsoft-intune": "Microsoft Intune",
+      "D05-macos-administration": "macOS Administration",
+      "D05-windows-endpoint-management": "Windows Endpoint Management",
+      "D05-ios-and-ipados": "iOS and iPadOS",
+      "D05-apple-configurator": "Apple Configurator",
+      "D05-application-packaging-and-deployment": "Application Packaging and Deployment",
+      "D05-device-enrollment-and-provisioning": "Device Enrollment and Provisioning",
+      "D05-device-recovery-and-troubleshooting": "Device Recovery and Troubleshooting"
+    }
+  },
+  "D06": {
+    "slug": "data-automation",
+    "categories": {
+      "D06-data-management": "Data Management",
+      "D06-data-cleaning-and-transformation": "Data Cleaning and Transformation",
+      "D06-microsoft-excel": "Microsoft Excel",
+      "D06-google-sheets": "Google Sheets",
+      "D06-databases-and-sql": "Databases and SQL",
+      "D06-powershell": "PowerShell",
+      "D06-python": "Python",
+      "D06-shell-scripting": "Shell Scripting",
+      "D06-it-automation": "IT Automation",
+      "D06-api-integration": "API Integration",
+      "D06-artificial-intelligence": "Artificial Intelligence",
+      "D06-data-analytics-and-visualization": "Data Analytics and Visualization",
+      "D06-workflow-automation": "Workflow Automation"
+    }
+  },
+  "D07": {
+    "slug": "it-infrastructure-operations",
+    "categories": {
+      "D07-data-center-infrastructure": "Data Center Infrastructure",
+      "D07-server-room-management": "Server Room Management",
+      "D07-rack-and-equipment-management": "Rack and Equipment Management",
+      "D07-ups-and-power-distribution": "UPS and Power Distribution",
+      "D07-cooling-and-environmental-monitoring": "Cooling and Environmental Monitoring",
+      "D07-infrastructure-monitoring": "Infrastructure Monitoring",
+      "D07-it-service-management": "IT Service Management",
+      "D07-technical-support": "Technical Support",
+      "D07-incident-and-problem-management": "Incident and Problem Management",
+      "D07-asset-and-inventory-management": "Asset and Inventory Management",
+      "D07-preventive-maintenance": "Preventive Maintenance",
+      "D07-physical-security-and-rfid": "Physical Security and RFID",
+      "D07-cctv-and-surveillance-infrastructure": "CCTV and Surveillance Infrastructure",
+      "D07-lightning-detection-systems": "Lightning Detection Systems",
+      "D07-performance-testing": "Performance Testing",
+      "D07-root-cause-analysis": "Root Cause Analysis"
+    }
+  },
+  "D08": {
+    "slug": "technology-projects-innovation",
+    "categories": {
+      "D08-technology-project-management": "Technology Project Management",
+      "D08-infrastructure-planning-and-design": "Infrastructure Planning and Design",
+      "D08-network-modernization": "Network Modernization",
+      "D08-systems-migration": "Systems Migration",
+      "D08-technical-documentation": "Technical Documentation",
+      "D08-standard-operating-procedures": "Standard Operating Procedures",
+      "D08-procurement-and-vendor-management": "Procurement and Vendor Management",
+      "D08-technology-cost-optimization": "Technology Cost Optimization",
+      "D08-business-continuity-planning": "Business Continuity Planning",
+      "D08-enterprise-technology-case-studies": "Enterprise Technology Case Studies",
+      "D08-technical-research": "Technical Research",
+      "D08-emerging-technologies": "Emerging Technologies",
+      "D08-personal-technology-projects": "Personal Technology Projects",
+      "D08-lessons-learned": "Lessons Learned"
+    }
+  }
+}
