@@ -4,7 +4,9 @@ Data by Bibek - AI Publishing Engine
 Module: Knowledge Processing Pipeline
 """
 
+import argparse
 import os
+import sys
 from collections import Counter
 
 from drive_discovery import (
@@ -17,6 +19,7 @@ from document_extractor import (
     GOOGLE_DOC_TYPE,
 )
 from knowledge_segmenter import (
+    audit_word_counts,
     segment_knowledge,
     print_summary as print_segmentation_summary,
 )
@@ -25,7 +28,7 @@ from knowledge_consolidator import (
     print_summary as print_consolidation_summary,
 )
 
-def run_pipeline(access_token, root_folder_id):
+def run_pipeline(access_token, root_folder_id, *, classifier=None):
     """Discover and extract knowledge from supported documents."""
 
     print("Starting Data by Bibek Knowledge Pipeline.")
@@ -101,7 +104,6 @@ def run_pipeline(access_token, root_folder_id):
 
     print("\nPrivate source content was not printed.")
 
-    
     if failed:
         raise RuntimeError("One or more extractions failed.")
 
@@ -115,6 +117,11 @@ def run_pipeline(access_token, root_folder_id):
 
     print_segmentation_summary(segments)
 
+    word_counts = audit_word_counts(extracted_documents, segments)
+    print("\nExtraction to segmentation word count audit")
+    for label in ("extracted", "heading metadata only", "table of contents omitted", "table separators", "segmented"):
+        print(f"{label.capitalize()}: {word_counts[label]}")
+
     units = consolidate_knowledge(segments)
 
     if not units:
@@ -122,17 +129,33 @@ def run_pipeline(access_token, root_folder_id):
 
     print_consolidation_summary(segments, units)
 
+    if classifier is not None:
+        from knowledge_classifier import print_summary as print_classification_summary
+
+        print_classification_summary([classifier.classify(unit) for unit in units])
+
     print("Knowledge pipeline completed successfully.")
 
     return units
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Process private Google Docs in memory.")
+    parser.add_argument("--classify", action="store_true", help="Report aggregate classification counts.")
+    args = parser.parse_args()
+    try:
+        classifier = None
+        if args.classify:
+            from knowledge_classifier import KnowledgeClassifier, load_taxonomy
+
+            classifier = KnowledgeClassifier(load_taxonomy())
+        run_pipeline(os.environ["ACCESS_TOKEN"], os.environ["DRIVE_FOLDER_ID"], classifier=classifier)
+    except Exception as error:
+        # API and parsing exceptions can carry private identifiers or source text.
+        print(f"Knowledge pipeline failed ({type(error).__name__}).", file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
-
-    access_token = os.environ["ACCESS_TOKEN"]
-    root_folder_id = os.environ["DRIVE_FOLDER_ID"]
-
-    run_pipeline(
-        access_token,
-        root_folder_id,
-    )
+    sys.exit(main())

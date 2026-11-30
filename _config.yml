@@ -49,6 +49,7 @@ defaults:
 # Excluded Files
 exclude:
   - README.md
+  - AGENTS.md
   - Gemfile
   - Gemfile.lock
   - scripts/

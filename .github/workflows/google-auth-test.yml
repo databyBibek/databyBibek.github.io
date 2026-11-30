@@ -1,8 +1,12 @@
-
 name: Google Cloud Authentication Test
 
 on:
   workflow_dispatch:
+    inputs:
+      classify:
+        description: Run the aggregate-only knowledge classification shadow test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,13 +18,23 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
+      - name: Set up Python for classification
+        if: inputs.classify
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install classification dependencies
+        if: inputs.classify
+        run: python3 -m pip install --disable-pip-version-check -r scripts/requirements.txt
+
       - name: Authenticate with Google Cloud
         id: auth
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           workload_identity_provider: projects/205241284833/locations/global/workloadIdentityPools/data-by-bibek-github-automation/providers/github-actions
           service_account: dbb-publishing-engine@data-by-bibek-ai-publishing.iam.gserviceaccount.com
@@ -265,5 +279,10 @@ jobs:
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           DRIVE_FOLDER_ID: "1oR9aXX5i4DBCelV-Vaz_7jNV8PQihBYT"
+          CLASSIFY: ${{ inputs.classify }}
         run: |
-          python3 scripts/knowledge_pipeline.py
+          args=()
+          if [[ "$CLASSIFY" == "true" ]]; then
+            args+=(--classify)
+          fi
+          python3 scripts/knowledge_pipeline.py "${args[@]}"

@@ -4,6 +4,8 @@ title: "Introduction to Xerox Workplace Cloud: Modern Enterprise Print Managemen
 description: "An introduction to Xerox Workplace Cloud, its cloud-first architecture, key characteristics, benefits and infrastructure considerations."
 date: 2026-11-28
 author: Bibek Ghimire
+dimension: D04
+knowledge_category: D04-xerox-workplace-cloud
 categories:
   - Enterprise Printing
 tags:

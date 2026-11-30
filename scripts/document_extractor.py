@@ -4,9 +4,10 @@ Data by Bibek - AI Publishing Engine
 Module: Document Content Extraction
 """
 
-import json
 import urllib.request
 import urllib.parse
+
+from google_http import read_json
 
 
 GOOGLE_DOC_TYPE = "application/vnd.google-apps.document"
@@ -28,10 +29,7 @@ def extract_google_doc(access_token, document_id):
         },
     )
 
-    with urllib.request.urlopen(
-        request, timeout=120
-    ) as response:
-        document = json.load(response)
+    document = read_json(request, timeout=120)
 
     result = {
         "document_id": document_id,
