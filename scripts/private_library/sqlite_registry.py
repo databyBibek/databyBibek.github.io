@@ -19,7 +19,8 @@ from private_library.contracts import (
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 SCHEMA = Path(__file__).with_name("schema.sql")
-SCHEMA_VERSION = 1
+MIGRATION_2 = Path(__file__).with_name("migration_2.sql")
+SCHEMA_VERSION = 2
 FAILURES = {"read_failed", "extract_failed", "revision_changed"}
 LOCATION_TYPES = {kind.__name__: kind for kind in (TextSpan, Page, SheetRange, Slide, ImageRegion, TimeRange)}
 
@@ -99,16 +100,16 @@ class SQLiteRegistry:
             with self._transaction():
                 version = self._db.execute("PRAGMA user_version").fetchone()[0]
                 if version == 0:
-                    # execute() keeps schema initialization in the same transaction.
-                    for statement in SCHEMA.read_text(encoding="utf-8").split(";"):
-                        if statement.strip():
-                            self._db.execute(statement)
+                    self._apply_schema(SCHEMA)
                     self._db.execute("INSERT INTO registry VALUES (1, ?, -1)", (scope,))
-                elif version != SCHEMA_VERSION:
+                    version = 1
+                elif version not in (1, SCHEMA_VERSION):
                     raise ValueError("Unsupported private registry schema version.")
                 stored_scope = self._db.execute("SELECT scope FROM registry").fetchone()[0]
                 if stored_scope != scope:
                     raise ValueError("Registry belongs to a different discovery scope.")
+                if version == 1:
+                    self._apply_schema(MIGRATION_2)
             self.scope = scope
         except BaseException:
             self._db.close()
@@ -132,6 +133,12 @@ class SQLiteRegistry:
         except BaseException:
             self._db.execute("ROLLBACK")
             raise
+
+    def _apply_schema(self, path):
+        # The bundled scripts contain plain DDL. execute() preserves the outer transaction.
+        for statement in path.read_text(encoding="utf-8").split(";"):
+            if statement.strip():
+                self._db.execute(statement)
 
     def _event(self, revision_id, event, at=None):
         if at is None:

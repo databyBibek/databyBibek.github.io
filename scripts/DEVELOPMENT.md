@@ -57,7 +57,7 @@ The observed counts measure coverage. Independently labeled production precision
 
 ## Phase C private registry and intake
 
-See the [Phase C implementation and storage assessment](PHASE_C.md) for the synthetic-only registry API, incremental state transitions, storage choices, and C.3–C.7 design. The authenticated shadow workflow still uses V3. Private registry deployment and live intake need separate approval.
+See the [Phase C implementation and storage assessment](PHASE_C.md) for the synthetic-only registry API, incremental state transitions, storage choices, and C.3–C.7 design. The authenticated shadow workflow still uses V3. See [Phase C.3](PHASE_C3.md) for the relationship graph, enrichment comparisons, and migration. Private registry deployment and live intake need separate approval.
 
 ## Subsequent work
 
