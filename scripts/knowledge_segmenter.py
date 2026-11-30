@@ -51,6 +51,46 @@ def block_to_text(block):
     return ""
 
 
+def audit_word_counts(documents, segments):
+    """Reconcile extractor words with what the segmenter actually emits."""
+    counts = Counter()
+
+    def count_block(block, in_table=False, in_contents=False):
+        block_type = block["type"]
+        if block_type == "table_of_contents":
+            for child in block["content"]:
+                count_block(child, in_table, in_contents=True)
+        elif block_type == "table":
+            if not in_contents:
+                counts["table separators"] += sum(max(0, len(row) - 1) for row in block["rows"])
+            for row in block["rows"]:
+                for cell in row:
+                    for child in cell:
+                        count_block(child, in_table=True, in_contents=in_contents)
+        elif block_type in ("heading", "paragraph"):
+            words = len(block["text"].split())
+            counts["extracted"] += words
+            if in_contents:
+                counts["table of contents omitted"] += words
+            elif not in_table and block_type == "heading":
+                counts["heading metadata only"] += words
+
+    for document in documents:
+        for tab in document["tabs"]:
+            for block in tab["content"]:
+                count_block(block)
+
+    extracted = sum(document["statistics"]["words"] for document in documents)
+    counts["segmented"] = sum(segment["word_count"] for segment in segments)
+    expected = (
+        counts["extracted"] - counts["table of contents omitted"]
+        - counts["heading metadata only"] + counts["table separators"]
+    )
+    if counts["extracted"] != extracted or counts["segmented"] != expected:
+        raise RuntimeError("Extraction and segmentation word counts did not reconcile.")
+    return counts
+
+
 def heading_level(style):
     """Determine the hierarchy level of a heading."""
 

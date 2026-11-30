@@ -21,6 +21,41 @@
     - BGP and Internet Failover
     - Network High Availability
     - Network Performance and Troubleshooting
+  taxonomy_version: 1
+  category_metadata:
+    "Networking Fundamentals":
+      id: D01-networking-fundamentals
+      scope: "Core networking models, protocols, and traffic behavior."
+    "IP Addressing and Subnetting":
+      id: D01-ip-addressing-and-subnetting
+      scope: "IPv4 and IPv6 allocation, subnet boundaries, and address planning."
+    "Routing and Switching":
+      id: D01-routing-and-switching
+      scope: "Packet forwarding, routing protocols, and switching behavior."
+      aliases: ["routing protocols", "spanning tree"]
+    "VLANs and Network Design":
+      id: D01-vlans-and-network-design
+      scope: "Logical LAN design, VLAN membership, and trunk configuration."
+      aliases: ["vlan trunk", "802.1q"]
+    "Wireless Networking":
+      id: D01-wireless-networking
+      scope: "Wi-Fi design, radio behavior, coverage, and roaming."
+    "Fiber Optics and Structured Cabling":
+      id: D01-fiber-optics-and-structured-cabling
+      scope: "Fiber and copper media, cabling design, and physical connectivity."
+    "Cisco Meraki":
+      id: D01-cisco-meraki
+      scope: "Administration and deployment of Cisco Meraki products."
+    "BGP and Internet Failover":
+      id: D01-bgp-and-internet-failover
+      scope: "Border Gateway Protocol and redundant Internet uplinks."
+      aliases: ["bgp failover", "border gateway protocol"]
+    "Network High Availability":
+      id: D01-network-high-availability
+      scope: "Redundant network components and continuity of forwarding."
+    "Network Performance and Troubleshooting":
+      id: D01-network-performance-and-troubleshooting
+      scope: "Diagnosing connectivity, throughput, loss, and latency."
 
 - id: D02
   name: Systems Administration
@@ -41,6 +76,44 @@
     - Operating Systems
     - Virtualization and Containers
     - Systems Troubleshooting
+  taxonomy_version: 1
+  category_metadata:
+    "Windows Server":
+      id: D02-windows-server
+      scope: "Administration of Microsoft Windows Server roles and hosts."
+    "Active Directory":
+      id: D02-active-directory
+      scope: "Directory services, domain controllers, and domain lifecycle."
+    "Group Policy":
+      id: D02-group-policy
+      scope: "Authoring and applying Windows Group Policy settings."
+    "DNS and DHCP":
+      id: D02-dns-and-dhcp
+      scope: "Name resolution and dynamic IP address assignment."
+      aliases: ["dns zone", "dhcp scope"]
+    "File and Storage Services":
+      id: D02-file-and-storage-services
+      scope: "File sharing, storage provisioning, and file service administration."
+    "Server Hardware and RAID":
+      id: D02-server-hardware-and-raid
+      scope: "Physical server components and disk array configurations."
+    "Backup and Disaster Recovery":
+      id: D02-backup-and-disaster-recovery
+      scope: "Backup design, restoration, and recovery objectives."
+      aliases: ["backup restore", "recovery point objective"]
+    "Linux and Unix":
+      id: D02-linux-and-unix
+      scope: "Administration of Linux and Unix systems."
+    "Operating Systems":
+      id: D02-operating-systems
+      scope: "Operating system concepts that span multiple platforms."
+    "Virtualization and Containers":
+      id: D02-virtualization-and-containers
+      scope: "Hypervisors, virtual machines, containers, and their runtimes."
+      aliases: ["virtual machines", "container runtime"]
+    "Systems Troubleshooting":
+      id: D02-systems-troubleshooting
+      scope: "Diagnosing host, service, and operating system faults."
 
 - id: D03
   name: Cybersecurity
@@ -61,6 +134,46 @@
     - Security Monitoring
     - Incident Response
     - Security Policies and Best Practices
+  taxonomy_version: 1
+  category_metadata:
+    "Security Fundamentals":
+      id: D03-security-fundamentals
+      scope: "Core security concepts, threat models, and protective controls."
+    "Network Security":
+      id: D03-network-security
+      scope: "Protecting network traffic and connected systems from threats."
+    "Firewall Management":
+      id: D03-firewall-management
+      scope: "Authoring, auditing, and maintaining firewall policies."
+    "Network Segmentation":
+      id: D03-network-segmentation
+      scope: "Isolating trust zones and limiting lateral movement."
+    "Identity and Access Management":
+      id: D03-identity-and-access-management
+      scope: "Authentication, authorization, identity federation, and least privilege."
+      aliases: ["identity federation", "least privilege", "iam"]
+    "VPN and Secure Remote Access":
+      id: D03-vpn-and-secure-remote-access
+      scope: "Encrypted tunnels and authenticated remote access."
+      aliases: ["site to site vpn", "remote access vpn", "vpn tunnel"]
+    "Endpoint Security":
+      id: D03-endpoint-security
+      scope: "Protecting endpoints from security threats."
+    "Guest Network and BYOD Security":
+      id: D03-guest-network-and-byod-security
+      scope: "Security controls for guests and personal devices."
+    "Security Monitoring":
+      id: D03-security-monitoring
+      scope: "Collecting and analyzing security signals and alerts."
+      aliases: ["siem", "security alerts"]
+    "Incident Response":
+      id: D03-incident-response
+      scope: "Investigating, containing, and recovering from security incidents."
+      aliases: ["security incident", "threat containment"]
+      related: ["D07-incident-and-problem-management"]
+    "Security Policies and Best Practices":
+      id: D03-security-policies-and-best-practices
+      scope: "Security governance, policy, and practical control guidance."
 
 - id: D04
   name: Cloud & Enterprise Services
@@ -81,6 +194,47 @@
     - Enterprise Information Systems
     - Cloud Migration
     - Cloud Service Administration
+  taxonomy_version: 1
+  category_metadata:
+    "Cloud Computing Fundamentals":
+      id: D04-cloud-computing-fundamentals
+      scope: "Cloud service models, resource concepts, and shared responsibility."
+    "Microsoft 365":
+      id: D04-microsoft-365
+      scope: "Tenant-wide Microsoft 365 administration and collaboration services."
+      aliases: ["microsoft365", "office 365"]
+    "Google Workspace":
+      id: D04-google-workspace
+      scope: "Google Workspace tenant administration and collaboration services."
+    "Microsoft Azure":
+      id: D04-microsoft-azure
+      scope: "Administration, deployment, and governance of Azure resources."
+      aliases: ["azure subscriptions", "azure resource groups"]
+    "Exchange Online":
+      id: D04-exchange-online
+      scope: "Cloud email, mail flow, and mailbox administration in Exchange Online."
+    "SharePoint and OneDrive":
+      id: D04-sharepoint-and-onedrive
+      scope: "Microsoft content collaboration, sharing, and synchronization."
+    "Enterprise Print Management":
+      id: D04-enterprise-print-management
+      scope: "Managing print fleets and queues across enterprise platforms."
+      aliases: ["enterprise printing", "print queue", "print fleet"]
+      related: ["D04-xerox-workplace-cloud"]
+    "Xerox Workplace Cloud":
+      id: D04-xerox-workplace-cloud
+      scope: "Deploying and administering the Xerox Workplace Cloud product."
+      aliases: ["xerox workplace cloud connector"]
+      related: ["D04-enterprise-print-management"]
+    "Enterprise Information Systems":
+      id: D04-enterprise-information-systems
+      scope: "Organization-wide business applications and information systems."
+    "Cloud Migration":
+      id: D04-cloud-migration
+      scope: "Assessment, planning, and migration of workloads into cloud services."
+    "Cloud Service Administration":
+      id: D04-cloud-service-administration
+      scope: "Cross-platform cloud operations, configuration, and governance."
 
 - id: D05
   name: Endpoint & Device Management
@@ -102,6 +256,49 @@
     - Application Packaging and Deployment
     - Device Enrollment and Provisioning
     - Device Recovery and Troubleshooting
+  taxonomy_version: 1
+  category_metadata:
+    "Mobile Device Management":
+      id: D05-mobile-device-management
+      scope: "Enrolling and administering mobile devices across platforms."
+      aliases: ["mdm enrollment", "mdm profiles"]
+    "Apple School Manager":
+      id: D05-apple-school-manager
+      scope: "Administration of Apple deployments through Apple School Manager."
+    "Apple Business Manager":
+      id: D05-apple-business-manager
+      scope: "Administration of Apple deployments through Apple Business Manager."
+    "Mosyle MDM":
+      id: D05-mosyle-mdm
+      scope: "Managing Apple devices through the Mosyle platform."
+      aliases: ["mosyle"]
+    "Microsoft Intune":
+      id: D05-microsoft-intune
+      scope: "Endpoint enrollment, policy, compliance, and application management in Intune."
+      aliases: ["intune", "endpoint compliance policy"]
+    "macOS Administration":
+      id: D05-macos-administration
+      scope: "Managing macOS hosts and operating system settings."
+    "Windows Endpoint Management":
+      id: D05-windows-endpoint-management
+      scope: "Provisioning and managing Windows client devices."
+      aliases: ["windows autopilot"]
+    "iOS and iPadOS":
+      id: D05-ios-and-ipados
+      scope: "Administration of iPhone and iPad devices and settings."
+      aliases: ["ipad administration", "iphone management"]
+    "Apple Configurator":
+      id: D05-apple-configurator
+      scope: "Preparing and enrolling devices with Apple Configurator."
+    "Application Packaging and Deployment":
+      id: D05-application-packaging-and-deployment
+      scope: "Preparing software packages and distributing applications to endpoints."
+    "Device Enrollment and Provisioning":
+      id: D05-device-enrollment-and-provisioning
+      scope: "Onboarding devices and applying an initial configuration."
+    "Device Recovery and Troubleshooting":
+      id: D05-device-recovery-and-troubleshooting
+      scope: "Diagnosing, resetting, or recovering managed devices."
 
 - id: D06
   name: Data & Automation
@@ -124,6 +321,54 @@
     - Artificial Intelligence
     - Data Analytics and Visualization
     - Workflow Automation
+  taxonomy_version: 1
+  category_metadata:
+    "Data Management":
+      id: D06-data-management
+      scope: "Data organization, quality, lifecycle, and stewardship."
+    "Data Cleaning and Transformation":
+      id: D06-data-cleaning-and-transformation
+      scope: "Preparing, normalizing, and transforming datasets."
+    "Microsoft Excel":
+      id: D06-microsoft-excel
+      scope: "Spreadsheet functions, models, and workflows in Microsoft Excel."
+    "Google Sheets":
+      id: D06-google-sheets
+      scope: "Spreadsheet functions and workflows in Google Sheets."
+    "Databases and SQL":
+      id: D06-databases-and-sql
+      scope: "Relational data modeling, queries, and database operations."
+      aliases: ["sql query", "database indexing"]
+    "PowerShell":
+      id: D06-powershell
+      scope: "PowerShell scripting, modules, commands, and language practices."
+    "Python":
+      id: D06-python
+      scope: "Python programming, libraries, and scripting practices."
+    "Shell Scripting":
+      id: D06-shell-scripting
+      scope: "Automating command-line tasks with shell scripts."
+    "IT Automation":
+      id: D06-it-automation
+      scope: "Automating administration and configuration of IT infrastructure."
+      aliases: ["infrastructure automation", "configuration automation"]
+      related: ["D06-workflow-automation"]
+    "API Integration":
+      id: D06-api-integration
+      scope: "Connecting systems through programmatic service interfaces."
+      aliases: ["rest api integration", "api pagination"]
+    "Artificial Intelligence":
+      id: D06-artificial-intelligence
+      scope: "Machine learning and generative AI concepts, methods, and applications."
+      aliases: ["machine learning", "large language model"]
+    "Data Analytics and Visualization":
+      id: D06-data-analytics-and-visualization
+      scope: "Analyzing data and presenting findings through charts and reports."
+    "Workflow Automation":
+      id: D06-workflow-automation
+      scope: "Orchestrating business processes, events, approvals, and handoffs."
+      aliases: ["approval workflow", "event driven workflow", "process orchestration"]
+      related: ["D06-it-automation"]
 
 - id: D07
   name: IT Infrastructure & Operations
@@ -149,6 +394,61 @@
     - Lightning Detection Systems
     - Performance Testing
     - Root Cause Analysis
+  taxonomy_version: 1
+  category_metadata:
+    "Data Center Infrastructure":
+      id: D07-data-center-infrastructure
+      scope: "Facilities and shared systems supporting data center workloads."
+      aliases: ["data centre infrastructure"]
+    "Server Room Management":
+      id: D07-server-room-management
+      scope: "Day-to-day operation and maintenance of server rooms."
+    "Rack and Equipment Management":
+      id: D07-rack-and-equipment-management
+      scope: "Racking, labeling, and organizing physical equipment."
+    "UPS and Power Distribution":
+      id: D07-ups-and-power-distribution
+      scope: "Backup power, UPS selection, and power delivery to equipment."
+      aliases: ["uninterruptible power supply", "rack power distribution"]
+    "Cooling and Environmental Monitoring":
+      id: D07-cooling-and-environmental-monitoring
+      scope: "Cooling, temperature, humidity, and environmental sensors."
+    "Infrastructure Monitoring":
+      id: D07-infrastructure-monitoring
+      scope: "Observability and health monitoring for systems and facilities."
+    "IT Service Management":
+      id: D07-it-service-management
+      scope: "Processes and practices for delivering IT services."
+    "Technical Support":
+      id: D07-technical-support
+      scope: "User support, triage, and resolution of technical requests."
+    "Incident and Problem Management":
+      id: D07-incident-and-problem-management
+      scope: "Restoring IT services and managing recurring operational faults."
+      aliases: ["service incident", "problem record"]
+      related: ["D03-incident-response"]
+    "Asset and Inventory Management":
+      id: D07-asset-and-inventory-management
+      scope: "Tracking technology assets, stock, ownership, and lifecycle."
+    "Preventive Maintenance":
+      id: D07-preventive-maintenance
+      scope: "Scheduled work that reduces equipment failures and service disruption."
+    "Physical Security and RFID":
+      id: D07-physical-security-and-rfid
+      scope: "Physical access controls and RFID-based identification."
+    "CCTV and Surveillance Infrastructure":
+      id: D07-cctv-and-surveillance-infrastructure
+      scope: "Deployment and operation of video surveillance infrastructure."
+      aliases: ["video surveillance", "cctv"]
+    "Lightning Detection Systems":
+      id: D07-lightning-detection-systems
+      scope: "Detecting lightning and integrating related warning systems."
+    "Performance Testing":
+      id: D07-performance-testing
+      scope: "Measuring capacity, response time, and behavior under load."
+    "Root Cause Analysis":
+      id: D07-root-cause-analysis
+      scope: "Methods for identifying underlying causes and corrective actions."
 
 - id: D08
   name: Technology Projects & Innovation
@@ -172,3 +472,51 @@
     - Emerging Technologies
     - Personal Technology Projects
     - Lessons Learned
+  taxonomy_version: 1
+  category_metadata:
+    "Technology Project Management":
+      id: D08-technology-project-management
+      scope: "Planning and executing technology projects across milestones and stakeholders."
+      aliases: ["project milestones", "project planning"]
+    "Infrastructure Planning and Design":
+      id: D08-infrastructure-planning-and-design
+      scope: "Requirements and design for new infrastructure projects."
+    "Network Modernization":
+      id: D08-network-modernization
+      scope: "Projects that replace or modernize existing network infrastructure."
+    "Systems Migration":
+      id: D08-systems-migration
+      scope: "Moving existing services, systems, or data between environments."
+    "Technical Documentation":
+      id: D08-technical-documentation
+      scope: "Writing and maintaining technical reference material and system documentation."
+    "Standard Operating Procedures":
+      id: D08-standard-operating-procedures
+      scope: "Repeatable operational procedures, checklists, and runbooks."
+      aliases: ["operational runbook", "standard operating procedure"]
+    "Procurement and Vendor Management":
+      id: D08-procurement-and-vendor-management
+      scope: "Sourcing technology and managing vendors and contracts."
+    "Technology Cost Optimization":
+      id: D08-technology-cost-optimization
+      scope: "Assessing and reducing technology spend and total cost of ownership."
+      aliases: ["total cost of ownership", "cost optimization"]
+    "Business Continuity Planning":
+      id: D08-business-continuity-planning
+      scope: "Planning continuity of essential business functions during disruptions."
+      aliases: ["business impact analysis", "continuity plan"]
+    "Enterprise Technology Case Studies":
+      id: D08-enterprise-technology-case-studies
+      scope: "Evidence-based accounts of enterprise technology projects and outcomes."
+    "Technical Research":
+      id: D08-technical-research
+      scope: "Investigating technical questions and evaluating evidence."
+    "Emerging Technologies":
+      id: D08-emerging-technologies
+      scope: "Evaluation of developing technologies and their practical applications."
+    "Personal Technology Projects":
+      id: D08-personal-technology-projects
+      scope: "Personal experiments and independent technology builds."
+    "Lessons Learned":
+      id: D08-lessons-learned
+      scope: "Retrospectives and transferable insights from technical work."

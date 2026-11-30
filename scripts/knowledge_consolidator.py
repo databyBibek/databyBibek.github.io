@@ -234,8 +234,13 @@ def validate_consolidation(segments, units):
             "Source content or heading metadata changed."
         )
 
+    by_id = {segment["segment_id"]: segment for segment in segments}
     for unit in units:
-
+        sources = [by_id[segment_id] for segment_id in unit["segment_ids"]]
+        if not sources or len({get_group_key(source) for source in sources}) != 1:
+            raise RuntimeError("Invalid consolidated source group.")
+        if create_knowledge_unit(sources) != unit:
+            raise RuntimeError("Consolidated unit content or metadata changed.")
         if unit["word_count"] > MAX_UNIT_WORDS:
             raise RuntimeError(
                 "Knowledge unit exceeds maximum size."

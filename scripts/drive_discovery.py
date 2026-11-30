@@ -8,9 +8,10 @@ without exposing private content in public logs.
 """
 
 import os
-import json
 import urllib.request
 import urllib.parse
+
+from google_http import read_json
 from collections import Counter
 
 
@@ -67,10 +68,7 @@ def discover_documents(access_token, root_folder_id):
                 },
             )
 
-            with urllib.request.urlopen(
-                request, timeout=60
-            ) as response:
-                data = json.load(response)
+            data = read_json(request, timeout=60)
 
             for item in data.get("files", []):
                 if item["mimeType"] == FOLDER_TYPE:
