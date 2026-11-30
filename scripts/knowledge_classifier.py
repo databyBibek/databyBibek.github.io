@@ -212,7 +212,7 @@ class KnowledgeClassifier:
             for category_id, (score, phrases) in strength.items()
         }
 
-    def _topics(self, heading):
+    def heading_topics(self, heading):
         return {
             category_id for category_id, score in self._signals([heading], heading=True).items()
             if score >= MIN_SCORE
@@ -221,7 +221,7 @@ class KnowledgeClassifier:
     def _section_matches(self, body, leaf, ancestors, tab, title, short):
         body_signals = self._signals(body.splitlines())
         leaf_signals = self._signals([leaf], heading=True)
-        nearest = self._topics(ancestors[-1]) if ancestors else set()
+        nearest = self.heading_topics(ancestors[-1]) if ancestors else set()
         matches = {}
 
         for category_id in body_signals.keys() | leaf_signals.keys():
@@ -273,8 +273,8 @@ class KnowledgeClassifier:
             words = sum(len(section["content"].split()) for section in sections)
         short = words <= SHORT_UNIT_WORDS
         tab_path = unit.get("tab_path", [])
-        tab = self._topics(tab_path[-1]) if tab_path else set()
-        title = self._topics(unit.get("source_document_title", ""))
+        tab = self.heading_topics(tab_path[-1]) if tab_path else set()
+        title = self.heading_topics(unit.get("source_document_title", ""))
         parent = unit.get("parent_heading_path", [])
         scores = {}
         section_leaders = set()
@@ -390,7 +390,7 @@ def print_summary(results):
     print("\nClassification reasons (aggregate)")
     reasons = Counter(result.reason for result in results)
     for reason in (
-        "direct_evidence", "inherited_heading", "corroborated_tab", "no_evidence",
+        "direct_evidence", "inherited_heading", "corroborated_tab", "topic_context", "no_evidence",
         "weak_evidence", "context_only", "competing_categories", "mixed_sections", "conflicting_heading_body",
     ):
         print(f"{reason}: {reasons[reason]}")

@@ -148,6 +148,8 @@ class ProcessingTests(unittest.TestCase):
             classified = run_pipeline("token", "root", classifier=KnowledgeClassifier(load_taxonomy()))
         self.assertEqual(original, classified)
         self.assertIn("Knowledge Classification Shadow Summary", output.getvalue())
+        self.assertIn("Context availability by stage (counts only)", output.getvalue())
+        self.assertIn("Topic-aware comparison on the same units", output.getvalue())
         self.assertIn("Units evaluated: 3", output.getvalue())
         self.assertIn("Unsupported files skipped: 1", output.getvalue())
         for private_value in ("Synthetic document", "Main tab", "Xerox Workplace Cloud", "document/id"):

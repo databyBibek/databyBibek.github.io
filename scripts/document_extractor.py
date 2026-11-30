@@ -41,6 +41,7 @@ def extract_google_doc(access_token, document_id):
             "headings": 0,
             "tables": 0,
             "inline_objects": 0,
+            "inline_only_paragraphs": 0,
             "characters": 0,
             "words": 0,
         },
@@ -65,9 +66,10 @@ def extract_google_doc(access_token, document_id):
                     "paragraphStyle", {}
                 ).get("namedStyleType", "")
 
-                for item in paragraph.get("elements", []):
-                    if "inlineObjectElement" in item:
-                        stats["inline_objects"] += 1
+                inline_objects = sum("inlineObjectElement" in item for item in paragraph.get("elements", []))
+                stats["inline_objects"] += inline_objects
+                if inline_objects and not text:
+                    stats["inline_only_paragraphs"] += 1
 
                 if text:
                     is_heading = (

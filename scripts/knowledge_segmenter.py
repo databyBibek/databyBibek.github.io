@@ -106,14 +106,14 @@ def heading_level(style):
     return 1
 
 
-def segment_document(document):
+def segment_document(document, *, topic_paths=None):
     """Divide a document into structured knowledge segments."""
 
     segments = []
 
     document_id = document["document_id"]
 
-    for tab in document.get("tabs", []):
+    for tab_index, tab in enumerate(document.get("tabs", [])):
 
         heading_stack = []
         buffer = []
@@ -150,6 +150,11 @@ def segment_document(document):
             )
 
             segment_id = generate_hash(identity)[:24]
+            if topic_paths is not None:
+                # Text labels are not occurrence identities. Use source positions.
+                topic_paths[segment_id] = (
+                    document_id, tab_index, tuple(item["block_index"] for item in heading_stack)
+                )
 
             segments.append({
                 "segment_id": segment_id,
@@ -167,7 +172,7 @@ def segment_document(document):
             buffer = []
             word_count = 0
 
-        for block in tab.get("content", []):
+        for block_index, block in enumerate(tab.get("content", [])):
 
             if block.get("type") == "heading":
 
@@ -185,6 +190,7 @@ def segment_document(document):
 
                 heading_stack.append({
                     "level": level,
+                    "block_index": block_index,
                     "text": block.get("text", ""),
                 })
 
@@ -226,14 +232,14 @@ def segment_document(document):
     return segments
 
 
-def segment_knowledge(documents):
+def segment_knowledge(documents, *, topic_paths=None):
     """Segment all extracted knowledge documents."""
 
     segments = []
 
     for document in documents:
         segments.extend(
-            segment_document(document)
+            segment_document(document, topic_paths=topic_paths)
         )
 
     return segments
