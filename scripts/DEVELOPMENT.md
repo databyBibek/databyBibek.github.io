@@ -33,6 +33,10 @@ Consolidation merges structurally adjacent siblings. A unit can therefore contai
 
 On the same 34 production-pattern synthetic cases, v1 classified 6 units and got 1 label correct. V2 classified 22 and got all 22 correct, with 3 ambiguous and 9 unclassified. Coverage rose from 17.65% to 64.71%, precision from 16.67% to 100%, and abstention fell from 82.35% to 35.29% on these development fixtures. They cover all eight dimensions and were used to develop the rules. Real production precision requires a private labeled evaluation. A second shadow run is needed to measure new production coverage, abstentions, and dimension distribution.
 
+## Phase B.3 local semantic prototype
+
+See the [model evaluation, private validation protocol, and benchmark](PHASE_B3.md). The prototype uses public synthetic inputs. The authenticated workflow remains on the independent v3 baseline. The permanent [Project Vision](../PROJECT_VISION.md) governs taxonomy evolution, multimodal intake, original knowledge protection and subsequent phases.
+
 ## Phase B.2 topic-aware comparison
 
 The authenticated workflow now compares the original unit-level scorer with a topic-aware overlay using the same units. See [Phase B.2 architecture and private validation protocol](PHASE_B2.md) for the metadata trace, eligibility rules, and production follow-up.
