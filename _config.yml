@@ -50,6 +50,7 @@ defaults:
 exclude:
   - README.md
   - AGENTS.md
+  - PROJECT_VISION.md
   - Gemfile
   - Gemfile.lock
   - scripts/

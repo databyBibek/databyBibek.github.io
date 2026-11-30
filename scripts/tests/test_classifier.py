@@ -1,4 +1,5 @@
 from copy import deepcopy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -44,14 +45,72 @@ class ClassificationTests(unittest.TestCase):
         self.taxonomy = load_taxonomy()
         self.classifier = KnowledgeClassifier(self.taxonomy)
 
-    def test_taxonomy_preserves_labels_and_dimension_counts(self):
-        counts = [10, 11, 11, 11, 12, 13, 16, 14]
-        self.assertEqual(len(self.taxonomy.categories), sum(counts))
-        for number, count in enumerate(counts, 1):
-            self.assertEqual(sum(category.dimension_id == f"D{number:02}"
-                                 for category in self.taxonomy.categories), count)
-        self.assertEqual(self.taxonomy.version, 2)
-        self.assertTrue(all(len(category.aliases) >= 3 for category in self.taxonomy.categories))
+    def load_fixture_taxonomy(self, data):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "taxonomy.yml"
+            path.write_text(yaml.safe_dump(data), encoding="utf-8")
+            return load_taxonomy(path)
+
+    def test_taxonomy_preserves_permanent_dimensions_and_existing_category_ids(self):
+        fixture = Path(__file__).parent / "fixtures" / "protected_taxonomy.json"
+        protected = json.loads(fixture.read_text(encoding="utf-8"))
+        dimensions = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(
+            {dimension["id"]: dimension["slug"] for dimension in dimensions},
+            {dimension_id: baseline["slug"] for dimension_id, baseline in protected.items()},
+        )
+
+        categories = {category.category_id: category for category in self.taxonomy.categories}
+        for dimension_id, baseline in protected.items():
+            for category_id, label in baseline["categories"].items():
+                with self.subTest(category_id=category_id):
+                    self.assertIn(category_id, categories)
+                    category = categories[category_id]
+                    self.assertEqual((category.dimension_id, category.label), (dimension_id, label))
+        self.assertGreaterEqual(self.taxonomy.version, 2)
+
+    def test_taxonomy_accepts_category_expansion_after_version_bump(self):
+        data = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
+        for dimension in data:
+            dimension["taxonomy_version"] += 1
+        data[0]["categories"].append("Synthetic Optical Timing")
+        data[0]["category_metadata"]["Synthetic Optical Timing"] = {
+            "id": "D01-synthetic-optical-timing",
+            "scope": "Synthetic timing measurements for the expansion test.",
+        }
+
+        expanded = self.load_fixture_taxonomy(data)
+        self.assertEqual(expanded.version, self.taxonomy.version + 1)
+        original = {category.category_id: category for category in self.taxonomy.categories}
+        grown = {category.category_id: category for category in expanded.categories}
+        added = grown.pop("D01-synthetic-optical-timing")
+        self.assertEqual(added.dimension_id, "D01")
+        self.assertEqual(grown, original)
+        decision = KnowledgeClassifier(expanded).classify(
+            unit("Synthetic Optical Timing", "Synthetic measurements were recorded.")
+        )
+        self.assertEqual(decision.primary_category, added.category_id)
+
+    def test_taxonomy_rejects_duplicate_category_id(self):
+        data = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
+        first, second = data[0]["categories"][:2]
+        metadata = data[0]["category_metadata"]
+        metadata[second]["id"] = metadata[first]["id"]
+        with self.assertRaisesRegex(ValueError, "Invalid category metadata"):
+            self.load_fixture_taxonomy(data)
+
+    def test_taxonomy_rejects_unauthorized_dimension_changes(self):
+        data = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
+        unauthorized = {**data[-1], "id": "D09"}
+        repeated = {**data[-1], "id": data[0]["id"]}
+        for name, invalid in (
+            ("added", data + [unauthorized]),
+            ("removed", data[:-1]),
+            ("replaced", data[:-1] + [unauthorized]),
+            ("duplicated", data[:-1] + [repeated]),
+        ):
+            with self.subTest(change=name), self.assertRaisesRegex(ValueError, "Invalid taxonomy dimensions"):
+                self.load_fixture_taxonomy(invalid)
 
     def test_invalid_related_reference_is_rejected(self):
         data = yaml.safe_load(TAXONOMY_PATH.read_text(encoding="utf-8"))
