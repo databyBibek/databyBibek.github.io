@@ -5,6 +5,9 @@ from editorial_intelligence import (
 )
 
 
+from private_library.contracts import Page, Rights
+
+
 class Index:
     def find(self, article_id):
         return Article("a", "/blog/synthetic/", "series") if article_id == "a" else None
@@ -12,7 +15,7 @@ class Index:
 
 class EditorialTests(unittest.TestCase):
     def setUp(self):
-        self.evidence = (Evidence("source", "revision", "unit", "page:1", True, True),)
+        self.evidence = (Evidence("source", "revision", "unit", Page(1), True, Rights("owned", "internal", True)),)
 
     def test_revisions_series_and_unknown_targets(self):
         plans = plan_editorial((
@@ -33,7 +36,7 @@ class EditorialTests(unittest.TestCase):
         self.assertIsNone(plans[1].category_id)
 
     def test_holds_dependencies_and_unauthorized_evidence(self):
-        denied = (Evidence("source", "revision", "unit", "page:1", True, False),)
+        denied = (Evidence("source", "revision", "unit", Page(1), True, Rights()),)
         plans = plan_editorial((
             Proposal("blocked", Finding.NEW, self.evidence, prerequisites=("denied",)),
             Proposal("denied", Finding.NEW, denied),

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
 
+from private_library.contracts import Location, Rights
+
 
 class Action(str, Enum):
     CREATE = "create"
@@ -26,9 +28,9 @@ class Evidence:
     source_id: str
     revision_id: str
     unit_id: str
-    locator: str
+    locator: Location
     reviewed: bool
-    processing_authorized: bool
+    rights: Rights
 
 
 @dataclass(frozen=True)
@@ -64,7 +66,7 @@ class Plan:
 
 def _plan(proposal: Proposal, index: ArticleIndex) -> Plan:
     if not proposal.evidence or any(
-        not (item.reviewed and item.processing_authorized and item.source_id
+        not (item.reviewed is True and item.rights.permits_processing and item.source_id
              and item.revision_id and item.unit_id and item.locator)
         for item in proposal.evidence
     ):
