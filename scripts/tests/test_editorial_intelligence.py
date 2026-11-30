@@ -49,3 +49,15 @@ class EditorialTests(unittest.TestCase):
         proposal = Proposal("same", Finding.NEW, self.evidence)
         with self.assertRaises(ValueError):
             plan_editorial((proposal, proposal), Index())
+
+    def test_novelty_is_a_review_hint_from_authorized_comparisons(self):
+        from editorial_intelligence.novelty import Rendition, assess_novelty
+
+        text = "A background queue records pending inventory tasks before workers obtain exclusive leases for bounded processing of each item."
+        candidate = Rendition(self.evidence[0], text)
+        conflict = Rendition(self.evidence[0], text.replace("before", "never before"))
+        denied = Rendition(Evidence("s", "r", "u", Page(1), False, Rights()), text)
+        self.assertEqual(assess_novelty(candidate, (candidate,)), "near_duplicate_candidate")
+        self.assertEqual(assess_novelty(candidate, (candidate, denied)), "catalog_review_required")
+        self.assertEqual(assess_novelty(candidate, ()), "catalog_review_required")
+        self.assertEqual(assess_novelty(candidate, (conflict, candidate)), "conflict_candidate")
