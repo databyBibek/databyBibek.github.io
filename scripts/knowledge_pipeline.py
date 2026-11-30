@@ -20,6 +20,10 @@ from knowledge_segmenter import (
     segment_knowledge,
     print_summary as print_segmentation_summary,
 )
+from knowledge_consolidator import (
+    consolidate_knowledge,
+    print_summary as print_consolidation_summary,
+)
 
 def run_pipeline(access_token, root_folder_id):
     """Discover and extract knowledge from supported documents."""
@@ -104,16 +108,23 @@ def run_pipeline(access_token, root_folder_id):
     if not extracted_documents:
         raise RuntimeError("No documents were extracted.")
 
-    segments = segment_knowledge(extracted_documents)
+        segments = segment_knowledge(extracted_documents)
 
     if not segments:
         raise RuntimeError("No knowledge segments generated.")
 
     print_segmentation_summary(segments)
 
+    units = consolidate_knowledge(segments)
+
+    if not units:
+        raise RuntimeError("No consolidated knowledge units generated.")
+
+    print_consolidation_summary(segments, units)
+
     print("Knowledge pipeline completed successfully.")
 
-    return segments
+    return units
 
 
 if __name__ == "__main__":
