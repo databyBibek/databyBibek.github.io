@@ -36,6 +36,14 @@ Add a dedicated Work With Me section and relevant article inquiry options for co
 
 Later professional engagement workflows may support inquiries, proposals, quotations, and agreements. Bibek retains authority over pricing, negotiations, project acceptance, contracts, and all financial commitments. Automated systems may assist with preparation only. Maintain the same confidentiality, original knowledge, attribution, and IP protections during professional engagement.
 
+## Knowledge-driven branding, marketing, and revenue
+
+Connect complementary notes, photographs, videos, recordings, diagrams, and documents by project, technology, or professional experience. Keep originals in private Google Drive. Turn publication-safe material into technical articles, tutorials, visual portfolios, series, and case studies that describe the challenge, planning, implementation, technologies, verified results, and lessons learned. Cite or attribute contributions where appropriate. Verify permission for employer, client, and third-party media or documentation. Remove sensitive information and identifying details before publication. Represent qualifications, outcomes, and completed work only when supported by evidence.
+
+Use validated public material as the source for future LinkedIn drafts, other social content, educational videos, and infographics. Link publications and case studies to relevant services and contextual inquiry options. Future commercial products may include guides, templates, courses, and learning resources. Use consent-aware, privacy-respecting measurement of discovery, engagement, inquiries, and conversion. Protect inquiry and source data, and prioritize useful content and professional credibility.
+
+These capabilities support recognition, consulting, technical services, project implementation, training, collaboration, employment, and sustainable revenue opportunities. Bibek controls proposals, pricing, negotiations, contracts, and commercial commitments. Require explicit approval before paid services or advertising arrangements. Keep future marketing and publishing isolated from private source processing and introduce each capability through separately tested and reviewed releases.
+
 ## Phased roadmap and governance
 
 | Phase | Scope |
@@ -46,6 +54,7 @@ Later professional engagement workflows may support inquiries, proposals, quotat
 | D | Editorial relationships, scope overlap and private taxonomy proposals, learning series, topic reconciliation, article mappings and Master Content Index integration after permissions review. Design author attribution, evidence-backed skills and links from publications to professional capabilities. |
 | E and F | Grounded generation and revisions, progressively validated multimodal interpreters, quality, rights, privacy and eligibility screening. |
 | G and H | Separate validated publishing, rollback, retraction, staged review, and later governed automation after explicit approval. Extend public search and referenced question answering as the validated catalog grows. |
-| Website and professional engagement, after approval | Extend About Me and the portfolio, add Work With Me and article-linked inquiries, then add private intake and assisted proposal workflows. Keep all commercial commitments under Bibek's direct control. |
+| Website and professional engagement, after approval | Extend About Me and the rights-cleared visual portfolio, add Work With Me and article-linked inquiries, then add private intake and assisted proposal workflows. Keep commercial decisions under Bibek's direct control. |
+| Marketing and revenue, after approval | Derive reviewable social and educational assets from validated public knowledge. Add consent-aware discovery and conversion measurement, relevant service links, and evaluated guides, templates, and courses. Review rights, confidentiality, claims, and commercial terms before release. |
 
 Maintain this vision and roadmap as governing project documentation. Work within approved phase scope, preserve existing behavior and access controls, and avoid paid services, cloud permission changes, or unvalidated autonomous publishing without approval.
