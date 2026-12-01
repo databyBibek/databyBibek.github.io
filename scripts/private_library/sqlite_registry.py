@@ -384,6 +384,11 @@ class SQLiteRegistry:
             raise LeaseRejected("Processing lease is no longer valid.")
         return row
 
+    def assert_active_lease(self, lease: Lease):
+        """Recheck exact revision, processing rights, and lease before a private read."""
+        with self._transaction(write=False):
+            self._claimed(lease, int(self.clock()))
+
     def complete(self, lease: Lease, extraction: Extraction):
         if (lease.identity, lease.revision) != (extraction.identity, extraction.revision):
             raise LeaseRejected("Extraction refers to a different provider revision.")

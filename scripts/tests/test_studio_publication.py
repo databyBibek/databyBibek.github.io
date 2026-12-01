@@ -68,3 +68,24 @@ class StudioPublicationTests(unittest.TestCase):
         prohibited = replace(self.candidate, evidence=(replace(self.candidate.evidence[0], rights_authorized=False),))
         with self.assertRaisesRegex(ReleaseRejected, "release_validation_failed"):
             self.stage(replace(self.action, candidate_digest=digest_candidate(prohibited)), prohibited)
+
+    def test_owner_can_restore_exact_prior_payload_as_a_fresh_revision(self):
+        article_id = self.draft["id"]
+        self.approve(1)
+        first = self.stage()
+        body = "A queue can limit pending work."
+        edit = storage.save_draft(self.draft["title"], body, 1, article_id)
+        self.approve(edit["revision"])
+        revised = replace(self.candidate, body=body, claims=(Claim(body, ("public-evidence",)),),
+                          evidence=(replace(self.candidate.evidence[0], excerpt=body),))
+        second = self.stage(replace(self.action, draft_revision=2, candidate_digest=digest_candidate(revised),
+                                    expected_public_revision=first.revision_id), revised)
+        storage.save_draft(self.draft["title"], first.body, 2, article_id)
+        self.approve(3)
+        action = replace(self.action, draft_revision=3, expected_public_revision=second.revision_id,
+                         restore_revision=first.revision_id)
+        restored = self.stage(action)
+        self.assertEqual(restored.restores_revision, first.revision_id)
+        self.assertEqual(restored.previous_revision, second.revision_id)
+        self.assertEqual(restored.canonical_path, first.canonical_path)
+        self.assertNotEqual(restored.revision_id, first.revision_id)

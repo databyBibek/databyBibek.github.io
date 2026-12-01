@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private content catalog | Data by Bibek</title>
+<link rel="stylesheet" href="/editor.css">
+<script defer src="/catalog.js"></script>
+</head>
+<body>
+<header><a href="/">Back to Editorial Studio</a></header>
+<main>
+<h1>Private content catalog</h1>
+<p id="catalog-status" role="status">Checking owner session.</p>
+<form id="catalog" hidden>
+  <p><label for="kind">Content type</label>
+  <select id="kind">
+    <option value="pages">Website page</option>
+    <option value="articles">Article metadata</option>
+    <option value="media">Media descriptor</option>
+  </select></p>
+  <p><label for="key">Existing or new key</label> <input id="key" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+  <button id="load" type="submit">Load</button></p>
+  <fieldset id="catalog-fields" disabled><legend>Private revision</legend><div id="fields"></div>
+  <button id="catalog-save" type="button">Save private revision</button></fieldset>
+  <p><label for="history">Revision history</label>
+  <select id="history" disabled></select>
+  <button id="load-history" type="button" disabled>Copy into editor</button></p>
+</form>
+</main>
+</body>
+</html>

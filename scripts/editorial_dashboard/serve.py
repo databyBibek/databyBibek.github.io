@@ -11,25 +11,26 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
-if __package__:
-    from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
-    from .review import get_review, initialize_review, transition
-    from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
-    from .website_settings import get_settings, initialize_settings, save_settings, settings_history
-else:
-    from owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
-    from review import get_review, initialize_review, transition
-    from storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
-    from website_settings import get_settings, initialize_settings, save_settings, settings_history
+if not __package__:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    __package__ = "editorial_dashboard"
+
+from .catalog import catalog_history, save_catalog
+from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
+from .review import get_review, initialize_review, transition
+from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
+from .website_settings import get_settings, initialize_settings, save_settings, settings_history
 
 
 ROOT = Path(__file__).resolve().parent
 LOOPBACK = "127.0.0.1"
 PORT = 8767
 MAX_BODY_BYTES = 500_000
-FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings"}
+FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 READ_ROUTES = FORM_ROUTES | {"/api/settings-history", "/api/review-queue", "/api/revisions"}
-STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js"}
+STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
 def unique_fields(pairs):
@@ -152,7 +153,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/settings":
+            if url.path == "/api/catalog":
+                query = parse_qs(url.query, max_num_fields=2)
+                if set(query) != {"kind", "key"} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError
+                self.respond(catalog_history(query["kind"][0], query["key"][0]))
+            elif url.path == "/api/settings":
                 self.respond(get_settings())
             elif url.path == "/api/settings-history":
                 self.respond(settings_history())
@@ -240,7 +246,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def write_private(self, data):
         try:
-            if self.path == "/api/settings":
+            if self.path == "/api/catalog":
+                self.respond(save_catalog(data["kind"], data["key"], data["payload"], data["revision"]))
+            elif self.path == "/api/settings":
                 self.respond(save_settings(data["configuration"], data["revision"]))
             elif self.path == "/api/review":
                 if type(data.get("id")) is not int or type(data.get("revision")) is not int:
@@ -279,7 +287,7 @@ def main():
     initialize_settings()
 
     with TemporaryDirectory() as directory:
-        for name in ("index.html", "editor.css", "editor.js"):
+        for name in ("index.html", "editor.css", "editor.js", "catalog.html", "catalog.js"):
             copyfile(ROOT / name, Path(directory) / name)
 
         with make_server(owner_auth, directory) as server:

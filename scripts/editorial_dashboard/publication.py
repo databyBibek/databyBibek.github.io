@@ -17,6 +17,7 @@ class OwnerAction:
     expected_public_revision: str | None
     session_credential: str = field(repr=False)
     confirm_publication: bool = False
+    restore_revision: str | None = None
 
 
 def stage_owner_release(
@@ -75,7 +76,8 @@ def stage_owner_release(
         history = tuple(Snapshot(**dict(row)) for row in rows)
         approval = ReleaseApproval(action.candidate_digest, owner, True)
         result = rehearse(history, f"draft-{action.draft_id}", candidate, approval,
-                          expected_revision=action.expected_public_revision)
+                          expected_revision=action.expected_public_revision,
+                          restore_revision=action.restore_revision)
         snapshot = result[-1]
         if result is not history:
             db.execute("""
