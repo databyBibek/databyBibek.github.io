@@ -59,6 +59,9 @@ def stage_owner_release(
                 body TEXT NOT NULL,
                 previous_revision TEXT,
                 restores_revision TEXT,
+                owner_id TEXT NOT NULL,
+                draft_revision INTEGER NOT NULL,
+                candidate_digest TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -77,8 +80,10 @@ def stage_owner_release(
         if result is not history:
             db.execute("""
                 INSERT INTO editorial_release_rehearsals (
-                    revision_id, article_id, canonical_path, title, body, previous_revision, restores_revision
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    revision_id, article_id, canonical_path, title, body, previous_revision,
+                    restores_revision, owner_id, draft_revision, candidate_digest
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (snapshot.revision_id, snapshot.article_id, snapshot.canonical_path,
-                  snapshot.title, snapshot.body, snapshot.previous_revision, snapshot.restores_revision))
+                  snapshot.title, snapshot.body, snapshot.previous_revision, snapshot.restores_revision,
+                  owner, action.draft_revision, action.candidate_digest))
         return snapshot

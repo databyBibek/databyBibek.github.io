@@ -46,8 +46,10 @@ class StudioPublicationTests(unittest.TestCase):
         first = self.stage()
         self.assertEqual(first, self.stage())
         with storage.connect() as db:
-            count = db.execute("SELECT count(*) FROM editorial_release_rehearsals").fetchone()[0]
-        self.assertEqual(count, 1)
+            records = db.execute(
+                "SELECT owner_id, draft_revision, candidate_digest FROM editorial_release_rehearsals"
+            ).fetchall()
+        self.assertEqual([tuple(row) for row in records], [("owner", 1, self.action.candidate_digest)])
 
     def test_review_and_exact_revision_and_grounding_required(self):
         with self.assertRaisesRegex(ReleaseRejected, "editorial_review_required"):
