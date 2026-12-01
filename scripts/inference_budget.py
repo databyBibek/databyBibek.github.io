@@ -64,3 +64,21 @@ class SQLiteBudget:
         connection, usage = self._open(limits)
         with closing(connection) as db, db:
             return usage
+
+    def reconcile_recovery(self, limits, trusted_usage):
+        """Raise restored counters to an independently trusted conservative floor.
+
+        Call only while inference workers are stopped. The caller must obtain the
+        floor outside the restored backup; this method cannot authenticate it.
+        If no trustworthy floor exists, keep inference disabled.
+        """
+        if type(trusted_usage) is not InferenceUsage or any(
+            type(value) is not int or value < 0 for value in astuple(trusted_usage)
+        ):
+            raise ValueError("trusted_usage_required")
+        connection, usage = self._open(limits)
+        with closing(connection) as db, db:
+            updated = InferenceUsage(*(max(a, b) for a, b in zip(astuple(usage), astuple(trusted_usage))))
+            db.execute("UPDATE inference_budget SET requests = ?, output = ?, cost = ? WHERE id = 1",
+                       astuple(updated))
+        return updated
