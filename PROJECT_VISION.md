@@ -72,6 +72,8 @@ These capabilities support recognition, consulting, technical services, project 
 | F | Confidentiality, quality, rights, factual and accessibility validation. Define release policy and verify that uncertain results remain private. |
 | G | Isolated publishing with reviewed derivatives, canonical URLs, version history, retraction and rollback. |
 | H | Professional profile, rights-cleared portfolio, Work With Me, private inquiries, and owner-reviewed marketing and educational resources. H.1 supplies the design. |
-| I | Approved autonomous operation with scheduled private intake, retries, recovery and aggregate monitoring. Enable unattended publication only after the validated release gates and explicit approval. |
+| I | Approved autonomous operation with scheduled private intake, retries, recovery and aggregate monitoring. Automate private preparation only. Every public release requires an explicit action by the authenticated owner for the exact revision. |
+
+**Permanent publication rule.** AI and background workers may process authorized knowledge and prepare private drafts. Every public article, update, visual or website change requires an explicit publication action by the authenticated owner for the exact reviewed revision. Editorial approval alone grants no publication authority.
 
 Maintain this vision and roadmap as governing project documentation. Work within approved phase scope, preserve existing behavior and access controls, and avoid paid services, cloud permission changes, or unvalidated autonomous publishing without approval.

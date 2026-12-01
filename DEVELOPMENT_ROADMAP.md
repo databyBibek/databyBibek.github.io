@@ -7,7 +7,7 @@ The [project vision](PROJECT_VISION.md) and [Phase C dependency roadmap](scripts
 | D | Plan editorial actions from reviewed knowledge and a read-only article index. Preserve uncertainty and canonical URLs. | Private catalog integration and representative reviewed evidence. |
 | E | Compose grounded text and conceptual visual drafts offline through replaceable providers. | Approved local models and isolation. Combine only rights-cleared, reviewed evidence. |
 | F | Validate confidentiality, claims, rights and release approvals. | Reviewed disclosure policy, representative evaluation and trusted approval identity. |
-| G | Rehearse URL-preserving revisions, idempotent release and rollback locally. | F, isolated identities, protected destination and explicit release and deployment approval. |
+| G | Rehearse URL-preserving revisions, idempotent release and rollback locally. | F, isolated identities, protected destination and an authenticated owner action for each exact revision. Deployment also requires approval. |
 | H | Prototype an accessible professional portfolio and contextual inquiry journey. | Owner-verified profile, public rights, secure inquiry handling and privacy review. |
 | I | Rehearse leases, retries and aggregate reporting over a synthetic private registry. | Approved infrastructure, recovery drills and explicit scheduling approval. |
 
