@@ -49,7 +49,12 @@ class StudioPublicationTests(unittest.TestCase):
             records = db.execute(
                 "SELECT owner_id, draft_revision, candidate_digest FROM editorial_release_rehearsals"
             ).fetchall()
+            package = db.execute("SELECT * FROM editorial_release_packages").fetchone()
         self.assertEqual([tuple(row) for row in records], [("owner", 1, self.action.candidate_digest)])
+        self.assertEqual(package["revision_id"], first.revision_id)
+        self.assertIn(b'permalink: "/blog/queue-basics/"', package["markdown"])
+        self.assertNotIn(b"public-evidence", package["markdown"])
+        self.assertNotIn(b"synthetic-session", package["markdown"])
 
     def test_review_and_exact_revision_and_grounding_required(self):
         with self.assertRaisesRegex(ReleaseRejected, "editorial_review_required"):

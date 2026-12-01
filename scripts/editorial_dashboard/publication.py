@@ -2,6 +2,8 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from hashlib import sha256
+import json
 
 from editorial_dashboard.review import digest
 from editorial_dashboard.storage import connect
@@ -19,6 +21,25 @@ class OwnerAction:
     confirm_publication: bool = False
     restore_revision: str | None = None
 
+
+
+def _release_package(db, snapshot):
+    # JSON string literals are YAML-compatible and keep metadata within one line.
+    markdown = (
+        "---\nlayout: post\n"
+        f"title: {json.dumps(snapshot.title, ensure_ascii=True)}\n"
+        f"permalink: {json.dumps(snapshot.canonical_path)}\n"
+        f"---\n\n{snapshot.body}\n"
+    ).encode("utf-8")
+    db.execute("""CREATE TABLE IF NOT EXISTS editorial_release_packages (
+        revision_id TEXT PRIMARY KEY REFERENCES editorial_release_rehearsals(revision_id),
+        checksum TEXT NOT NULL,
+        markdown BLOB NOT NULL
+    )""")
+    db.execute(
+        "INSERT OR IGNORE INTO editorial_release_packages VALUES (?, ?, ?)",
+        (snapshot.revision_id, sha256(markdown).hexdigest(), markdown),
+    )
 
 def stage_owner_release(
     action: OwnerAction,
@@ -88,4 +109,5 @@ def stage_owner_release(
             """, (snapshot.revision_id, snapshot.article_id, snapshot.canonical_path,
                   snapshot.title, snapshot.body, snapshot.previous_revision, snapshot.restores_revision,
                   owner, action.draft_revision, action.candidate_digest))
+        _release_package(db, snapshot)
         return snapshot
