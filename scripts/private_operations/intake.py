@@ -10,7 +10,8 @@ import sqlite3
 from typing import Callable, Literal
 
 from private_library.contracts import DiscoverySnapshot, Extraction, Lease, Observation, SourceIdentity, Unavailable
-from private_library.sqlite_registry import LeaseRejected, SQLiteRegistry, _private_database
+from private_library.enrichment_registry import EnrichmentRegistry
+from private_library.sqlite_registry import LeaseRejected, _private_database
 
 SCOPE = "synthetic-phase-i"
 PROVIDER = "synthetic-phase-i"
@@ -86,7 +87,7 @@ class RetryableSyntheticRead(Exception):
     """A simulated transient read failure. The exception text is never reported."""
 
 
-class SyntheticOperationsRegistry(SQLiteRegistry):
+class SyntheticOperationsRegistry(EnrichmentRegistry):
     """Restrict the trial to a named synthetic registry and use its existing durable state."""
 
     def __init__(self, path, *, supported_mime_types, clock):

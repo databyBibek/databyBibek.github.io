@@ -7,6 +7,9 @@ from secrets import token_urlsafe
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
+from private_pilot.multimodal_demo import NETWORK, run_multimodal_demo
+from release_validation.gate import Claim, Evidence, ReleaseCandidate
+
 from . import serve, storage
 from .catalog import save_catalog
 from .owner_auth import OwnerAuth
@@ -66,7 +69,16 @@ def main():
         for route in serve.STATIC_ROUTES - {"/"}:
             name = route.lstrip("/")
             copyfile(serve.ROOT / name, static / name)
-        with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port), visual_review=True) as server:
+        intake = run_multimodal_demo(root / "sample-intake.sqlite3", editor_database=storage.DATABASE)
+        draft_id = intake.pop("demo_draft_id")
+        text = NETWORK.replace(b"30 seconds", b"60 seconds").decode("ascii")
+        candidate = ReleaseCandidate(
+            "synthetic-network-acceptance", "Sample routing validation", text, "/blog/sample-routing-validation/",
+            (Claim(text, ("synthetic-reference",)),),
+            (Evidence("synthetic-reference", text, "https://example.org/synthetic-routing", True, True),),
+        )
+        with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port),
+                               visual_review=True, intake_report=intake, demo_release=(draft_id, candidate)) as server:
             print(server.origin, flush=True)
             if provided is None:
                 print("Temporary owner secret:", secret, flush=True)

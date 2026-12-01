@@ -28,6 +28,7 @@ let visualRange = null;
 let visualEnvelope = { leading: "", trailing: "" };
 
 let csrfToken = null;
+let demoReleaseDraft = null;
 let sessionEpoch = 0;
 
 
@@ -249,7 +250,7 @@ previewButton.addEventListener("click", () => {
     showPreview(title.value, content.value);
 });
 
-publish.addEventListener("click", () => {
+publish.addEventListener("click", async () => {
     if (
         busy || !saved ||
         saved.title !== title.value ||
@@ -260,9 +261,28 @@ publish.addEventListener("click", () => {
         "Simulate publication of revision " + revision +
         " in this local studio?"
     )) {
-        status.textContent =
-            "Publication simulated locally for revision " + revision;
-        publish.disabled = true;
+        if (activeDraftId === demoReleaseDraft) {
+            const id = activeDraftId;
+            const version = revision;
+            publish.disabled = true;
+            try {
+                await request("/api/demo-release", {
+                    method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({id, revision: version, confirmed: true})
+                });
+                if (activeDraftId === id && revision === version && csrfToken) {
+                    status.textContent = "Synthetic release staged in the private preview.";
+                }
+            } catch (error) {
+                if (activeDraftId === id && revision === version && csrfToken) {
+                    status.textContent = error.message;
+                    publish.disabled = false;
+                }
+            }
+        } else {
+            status.textContent = "Publication simulated locally for revision " + revision;
+            publish.disabled = true;
+        }
     }
 });
 
@@ -497,14 +517,39 @@ async function navigate(page) {
                     pagePanel.appendChild(examples);
                 }
             } else {
-                addText(pagePanel, "h2", page === "Dashboard" ? "Recent drafts" : "Recent saved revisions");
+                addText(pagePanel, "h2", page === "Dashboard" ? "Recent drafts" : "Recent workspace activity");
                 const count = metrics.querySelectorAll("strong");
                 count[0].textContent = overview.draft_count;
                 count[1].textContent = overview.review_count;
                 const list = document.createElement("ul");
                 list.className = "studio-rows";
-                for (const item of overview.latest) addText(list, "li", item.title + " · Revision " + item.revision);
+                if (page === "Dashboard") {
+                    for (const item of overview.latest) addText(list, "li", item.title + " · Revision " + item.revision);
+                } else {
+                    const activity = await request("/api/studio-activity");
+                    if (sequence !== navigationRequest) return;
+                    for (const item of activity) {
+                        addText(list, "li", item.kind + " · Revision " + item.revision + " · " + item.occurred_at + " UTC");
+                    }
+                }
                 pagePanel.appendChild(list);
+                if (page === "Activity Logs" && overview.synthetic_intake) {
+                    addText(pagePanel, "h2", "Sample intake runs");
+                    const runs = document.createElement("ol");
+                    runs.className = "studio-rows";
+                    for (const run of overview.synthetic_intake.runs) {
+                        addText(runs, "li", run.completed + " completed · " + run.transient_failure
+                            + " temporary failures · " + run.retry_deferred + " deferred retries");
+                    }
+                    pagePanel.appendChild(runs);
+                    addText(pagePanel, "p", "Fixture coverage: " + overview.synthetic_intake.dimensions_in_fixture
+                        + " knowledge dimensions · " + (overview.synthetic_intake.duplicate_verified ? "exact duplicate verified" : "duplicate held")
+                        + " · " + (overview.synthetic_intake.conflict_candidate ? "conflicting revision flagged" : "no conflict candidate"));
+                    const summary = overview.synthetic_intake.classification;
+                    addText(pagePanel, "p", "Sample classification: " + summary.classified + " classified · "
+                        + summary.ambiguous + " ambiguous · " + summary.unclassified + " unclassified · "
+                        + summary.held_evidence + " held for evidence review");
+                }
             }
         } catch {
             if (sequence === navigationRequest && csrfToken) addText(pagePanel, "p", "Workspace summary unavailable.");
@@ -1467,6 +1512,7 @@ function clearSession(message) {
     ++articlesRequest;
     ++reviewRequest;
     csrfToken = null;
+    demoReleaseDraft = null;
     revision = null;
     activeDraftId = 1;
     saved = null;
@@ -1507,6 +1553,7 @@ function openSession(session) {
 
     ++sessionEpoch;
     csrfToken = session.csrf_token;
+    demoReleaseDraft = session.demo_release_draft ?? null;
     ownerSecret.value = "";
     authStatus.textContent = "";
     signInPanel.hidden = true;

@@ -60,3 +60,8 @@ body { background: #f5f7fb; color: #26374c; }
     .site-nav a { font-size: .82rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.learning-path-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.learning-path-grid ol { padding-inline-start: 1.6rem; margin-bottom: 0; }
+.learning-path-grid li { padding-block: 4px; }
+.post-discovery { margin-block: 2rem; border-top: 1px solid #d8e1ee; }
+@media (max-width: 580px) { .learning-path-grid { grid-template-columns: 1fr; } }

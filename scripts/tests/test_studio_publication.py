@@ -131,3 +131,27 @@ class StudioPublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseRejected, "owner_authentication_required"):
             stage_owner_release(self.action, self.candidate, authenticate_owner=lambda _: next(identities))
         self.assertEqual(staged_content_index(), ())
+
+    def test_preview_synchronization_is_atomic_and_idempotent(self):
+        self.approve(1)
+        first = stage_owner_release(self.action, self.candidate, authenticate_owner=lambda _: "owner",
+                                    synchronize_preview=True)
+        replay = stage_owner_release(self.action, self.candidate, authenticate_owner=lambda _: "owner",
+                                     synchronize_preview=True)
+        self.assertEqual(first.revision_id, replay.revision_id)
+        with storage.connect() as db:
+            self.assertEqual(tuple(db.execute("SELECT * FROM editorial_preview_destinations").fetchone()),
+                             (first.canonical_path, first.revision_id))
+            db.execute("DELETE FROM editorial_preview_destinations")
+        body = "Pending work can occupy a queue."
+        storage.save_draft(self.draft["title"], body, 1, self.draft["id"])
+        self.approve(2)
+        revised = replace(self.candidate, body=body, claims=(Claim(body, ("public-evidence",)),),
+                          evidence=(replace(self.candidate.evidence[0], excerpt=body),))
+        action = replace(self.action, draft_revision=2, candidate_digest=digest_candidate(revised),
+                         expected_public_revision=first.revision_id)
+        with self.assertRaisesRegex(ReleaseRejected, "preview_destination_stale"):
+            stage_owner_release(action, revised, authenticate_owner=lambda _: "owner", synchronize_preview=True)
+        with storage.connect() as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM editorial_release_rehearsals").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT count(*) FROM editorial_release_packages").fetchone()[0], 1)

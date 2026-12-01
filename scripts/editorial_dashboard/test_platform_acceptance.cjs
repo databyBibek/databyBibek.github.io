@@ -1,0 +1,61 @@
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const {mkdirSync} = require('node:fs');
+const {join} = require('node:path');
+const [site, output, ...studios] = process.argv.slice(2);
+if (studios.length !== 3 || !process.env.DBB_VISUAL_DEMO_SECRET) {
+ throw new Error('Pass public URL, screenshot directory and three fresh Studio URLs. Set DBB_VISUAL_DEMO_SECRET.');
+}
+for (const url of [site, ...studios]) {
+ const parsed = new URL(url);
+ assert.equal(parsed.protocol, 'http:');
+ assert.equal(parsed.hostname, '127.0.0.1');
+}
+mkdirSync(output, {recursive:true});
+(async () => {
+ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try {
+  for (const [name,width,height] of [['desktop',1440,1024],['tablet',820,1180],['mobile',390,844]]) {
+   const studio = studios.shift();
+   const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
+   page.setDefaultTimeout(8000);
+   await page.goto(site+'/blog/#learning-paths');
+   await page.getByRole('button',{name:'Reject optional'}).click();
+   await page.locator('#network-foundations li').nth(2).waitFor();
+   await page.locator('#enterprise-printing li').nth(1).waitFor();
+   await page.locator('#learning-paths').screenshot({path:join(output, 'learning-paths-'+name+'.png')});
+   await page.getByRole('link',{name:'Introduction to Xerox Workplace Cloud',exact:true}).click();
+   await page.getByRole('link',{name:'Enterprise printing learning path'}).waitFor();
+   assert.equal((await page.request.get(studio+'/api/studio-activity')).status(),401);
+   await page.goto(studio);
+   await page.getByLabel('Owner access secret').fill(process.env.DBB_VISUAL_DEMO_SECRET);
+   await page.getByRole('button',{name:'Sign in',exact:true}).click();
+   await page.getByRole('button',{name:'Activity Logs',exact:true}).click();
+   await page.getByRole('heading',{name:'Sample intake runs'}).waitFor();
+   await page.getByText('2 held for evidence review',{exact:false}).waitFor();
+   await page.getByText('Editorial review updated',{exact:false}).waitFor();
+   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+   await page.screenshot({path:join(output, 'studio-activity-'+name+'.png')});
+   await page.getByRole('button',{name:'Draft Articles',exact:true}).click();
+   const draft = page.locator('.article-item').filter({hasText:'Sample routing validation'});
+   await draft.getByRole('button',{name:'Open',exact:true}).click();
+   const content = page.getByLabel('Article Content',{exact:true});
+   await page.waitForFunction(() => document.getElementById('content').value.includes('60 seconds'));
+   const fromSource = (await content.inputValue()).split('\n').find(line => line.startsWith('> '));
+   assert.ok(fromSource.includes('60 seconds'));
+   await content.fill(fromSource.slice(2));
+   await page.getByRole('button',{name:'Save Draft',exact:true}).click();
+   await page.locator('#status').getByText('Saved revision 2',{exact:false}).waitFor();
+   page.on('dialog', dialog=>dialog.accept());
+   await page.getByRole('button',{name:'Submit for Review',exact:true}).click();
+   await page.getByRole('button',{name:'Approve Revision',exact:true}).click();
+   await page.getByRole('button',{name:'Simulate Publish',exact:true}).click();
+   await page.getByText('Synthetic release staged in the private preview.').waitFor();
+   await page.getByRole('button',{name:'Published Articles',exact:true}).click();
+   await page.getByText('Sample routing validation · /blog/sample-routing-validation/').waitFor();
+   await page.screenshot({path:join(output, 'private-release-'+name+'.png')});
+   console.log(name + ': learning path links, review activity, retry/classification summary, and private API protection passed');
+   await page.close();
+  }
+ } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});

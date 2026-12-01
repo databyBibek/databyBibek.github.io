@@ -6,3 +6,5 @@
 - Production deployment, any merge into main, Google Cloud permission changes, external transfers and paid services require separate approval. Pricing, payments, proposals, negotiations and contracts remain with Bibek.
 - The local Studio has formatting and rendered preview tools. Production identity, live contacts, reviewed portfolio content, external marketing, and public configuration changes require their own integration and review.
 - The configured GitHub client receives HTTP Forbidden on pull request API access. HTTPS Git fetch and push are available. Use the prepared description when opening the review through GitHub.
+
+The synthetic end-to-end rehearsal can continue without infrastructure. Real OAuth verification, Drive access, production inference, scheduling and the public destination remain separately authorized actions. The [acceptance tracker](scripts/PLATFORM_ACCEPTANCE.md) distinguishes these external gates from pending local software.

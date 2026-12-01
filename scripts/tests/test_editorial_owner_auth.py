@@ -154,6 +154,28 @@ class BoundaryTests(unittest.TestCase):
             self.assertEqual(self.request("POST", "/api/drafts", {"title": "unused"}, {**owner, **extra})[0], expected)
         self.assertEqual(len(serve.list_drafts()), 1)
 
+    def test_demo_release_route_is_isolated_and_requires_owner_csrf_and_review(self):
+        from release_validation.gate import Claim, Evidence, ReleaseCandidate
+
+        request = {"id": 1, "revision": 1, "confirmed": True}
+        owner = self.login()
+        self.assertEqual(self.request("POST", "/api/demo-release", request, headers=owner)[0], 404)
+        draft = storage.get_draft()
+        body = draft["content"]
+        candidate = ReleaseCandidate(
+            "synthetic", draft["title"], body, "/blog/sample/",
+            (Claim(body, ("source",)),),
+            (Evidence("source", body, "https://example.org/synthetic", True, True),),
+        )
+        self.server.demo_release = (1, candidate)
+        self.assertEqual(self.request("POST", "/api/demo-release", request)[0], 401)
+        self.assertEqual(self.request("POST", "/api/demo-release", request,
+                                      headers={"Cookie": owner["Cookie"]})[0], 403)
+        self.assertEqual(self.request("POST", "/api/demo-release", dict(request, confirmed=False),
+                                      headers=owner)[0], 400)
+        self.assertEqual(self.request("POST", "/api/demo-release", request, headers=owner)[0], 409)
+        self.assertEqual(self.request("GET", "/api/staged-releases", headers=owner)[2], [])
+
 
 if __name__ == "__main__":
     unittest.main()

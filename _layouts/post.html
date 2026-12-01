@@ -46,6 +46,31 @@ layout: default
     </div>
     {% endif %}
 
+    {% assign dimension = site.data.dimensions | where: "id", page.dimension | first %}
+    {% if dimension %}
+    {% assign related_count = 0 %}
+    <section class="post-discovery" aria-labelledby="post-discovery-heading">
+        <h2 id="post-discovery-heading">Continue learning</h2>
+        <ul>
+            {% for post in site.posts %}
+            {% if post.url != page.url and post.dimension == page.dimension %}
+            {% if post.knowledge_category == page.knowledge_category and related_count < 3 %}
+            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+            {% assign related_count = related_count | plus: 1 %}
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+            <li><a href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">{{ dimension.name | escape }}</a></li>
+            {% for path in site.data.learning_paths %}
+            {% assign path_articles = path.steps | map: "article" %}
+            {% if path_articles contains page.url %}
+            <li><a href="{{ '/blog/#' | append: path.id | relative_url }}">{{ path.title | escape }} learning path</a></li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
     <footer class="post-footer">
         <a href="{{ '/blog/' | relative_url }}">
             &larr; Back to all articles

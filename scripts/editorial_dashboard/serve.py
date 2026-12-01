@@ -17,10 +17,12 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "editorial_dashboard"
 
+from .activity import recent_activity
 from .catalog import catalog_history, list_catalog, save_catalog
 from .media_catalog import import_synthetic_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
-from .publication import staged_content_index
+from .publication import OwnerAction, ReleaseRejected, stage_owner_release, staged_content_index
+from release_validation.gate import digest_candidate
 from .review import get_review, initialize_review, transition
 from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
 from .website_settings import get_settings, initialize_settings, save_settings, settings_history
@@ -32,7 +34,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -141,6 +143,8 @@ class Handler(SimpleHTTPRequestHandler):
             data = {"authenticated": session is not None}
             if session is not None:
                 data["csrf_token"] = session.csrf_token
+                if self.server.demo_release:
+                    data["demo_release_draft"] = self.server.demo_release[0]
             self.respond(data)
             return
         if url.path in READ_ROUTES:
@@ -156,7 +160,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/studio-overview":
+            if url.path == "/api/studio-activity":
+                self.respond(recent_activity())
+            elif url.path == "/api/studio-overview":
                 drafts = list_drafts()
                 self.respond({
                     "draft_count": len(drafts),
@@ -164,6 +170,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "latest": [{"title": draft["title"], "revision": draft["revision"]}
                                for draft in drafts[:4]],
                     "sample_sources": self.server.visual_review,
+                    "synthetic_intake": self.server.intake_report,
                 })
             elif url.path == "/api/staged-releases":
                 self.respond([{"title": entry.title, "path": entry.canonical_path}
@@ -217,7 +224,9 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/login":
             self.login()
             return
-        if self.path not in WRITE_ROUTES | {"/api/logout"}:
+        if self.path not in WRITE_ROUTES | {"/api/logout"} and (
+            self.path != "/api/demo-release" or not self.server.demo_release
+        ):
             self.respond({"error": "Not found"}, 404)
             return
 
@@ -244,7 +253,28 @@ class Handler(SimpleHTTPRequestHandler):
             self.server.owner_auth.logout(self.token())
             self.respond({"authenticated": False}, cookie=session_cookie())
             return
+        if self.path == "/api/demo-release":
+            self.stage_demo_release(data)
+            return
         self.write_private(data)
+
+    def stage_demo_release(self, data):
+        draft_id, candidate = self.server.demo_release
+        if (set(data) != {"id", "revision", "confirmed"} or type(data["id"]) is not int
+                or data["id"] != draft_id or type(data["revision"]) is not int
+                or data["confirmed"] is not True):
+            self.respond({"error": "An explicit synthetic fixture action is required."}, 400)
+            return
+        action = OwnerAction(draft_id, data["revision"], digest_candidate(candidate), None, self.token(), True)
+        try:
+            stage_owner_release(
+                action, candidate, synchronize_preview=True,
+                authenticate_owner=lambda token: "synthetic-owner" if self.server.owner_auth.session(token) else None,
+            )
+        except (ReleaseRejected, ValueError):
+            self.respond({"error": "The sample needs its exact reviewed text and a current approval."}, 409)
+        else:
+            self.respond({"status": "staged_preview"})
 
     def login(self):
         try:
@@ -263,7 +293,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Owner login failed"}, 401)
             return
         token, session = result
-        self.respond({"authenticated": True, "csrf_token": session.csrf_token}, cookie=session_cookie(token))
+        data = {"authenticated": True, "csrf_token": session.csrf_token}
+        if self.server.demo_release:
+            data["demo_release_draft"] = self.server.demo_release[0]
+        self.respond(data, cookie=session_cookie(token))
 
     def write_private(self, data):
         try:
@@ -290,12 +323,14 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Storage operation failed"}, 500)
 
 
-def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False):
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None):
     if address[0] != LOOPBACK:
         raise ValueError("editor_must_bind_loopback")
     server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
     server.owner_auth = owner_auth
     server.visual_review = visual_review is True
+    server.intake_report = intake_report if server.visual_review else None
+    server.demo_release = demo_release if server.visual_review else None
     server.authority = f"{LOOPBACK}:{server.server_address[1]}"
     server.origin = f"http://{server.authority}"
     return server

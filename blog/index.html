@@ -27,13 +27,27 @@ permalink: /blog/
 </section>
 <section class="platform-section" id="learning-paths">
     <h2>Learning paths</h2>
-    <p>Start with a topic area, then use its category and article links to build a reading sequence.</p>
-    <div class="platform-grid">
-        {% for dimension in site.data.dimensions limit:4 %}
-        <a class="platform-tile" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
-            <h3>{{ dimension.name | escape }}</h3>
-            <p>{{ dimension.description | escape }}</p>
-        </a>
+    <p>Follow an ordered route through the topic catalog and published articles.</p>
+    <div class="learning-path-grid">
+        {% for path in site.data.learning_paths %}
+        <section class="platform-tile" id="{{ path.id | escape }}">
+            <h3>{{ path.title | escape }}</h3>
+            <p>{{ path.description | escape }}</p>
+            <ol>
+                {% for step in path.steps %}
+                {% if step.article %}
+                {% assign article = site.posts | where: "url", step.article | first %}
+                {% if article %}<li><a href="{{ article.url | relative_url }}">{{ step.title | escape }}</a></li>{% endif %}
+                {% else %}
+                {% assign dimension = site.data.dimensions | where: "id", step.dimension | first %}
+                {% if dimension.categories contains step.title %}
+                {% assign anchor = step.title | slugify %}
+                <li><a href="{{ '/dimensions/' | append: dimension.slug | append: '/#' | append: anchor | relative_url }}">{{ step.title | escape }}</a></li>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+            </ol>
+        </section>
         {% endfor %}
     </div>
 </section>

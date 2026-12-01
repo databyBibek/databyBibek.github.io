@@ -14,3 +14,7 @@ Baseline `7e07cf0` was verified against the remote before development. The gover
 | Professional engagement | Responsive portfolio navigation and a separate synthetic inquiry preview. | Accessible private inquiry inbox, consent and retention policies, real portfolio content reviewed by Bibek. | Any contact or external delivery mechanism and all commercial commitments. |
 
 The project book remains a completion deliverable. The local visual review, branch history, browser screenshots and regression results supply dated evidence. The current screenshots show the interface milestone and do not imply live processing or full platform completion.
+
+## Subsequent checkpoint
+
+The [platform integration milestone](PLATFORM_INTEGRATION_MILESTONE.md) adds image and transcript evidence projection, a mixed-media retry rehearsal with an authenticated aggregate view, two curated learning sequences, and an isolated transactional release pointer. Its acceptance section records the remaining software gaps and separate commissioning decisions.

@@ -14,3 +14,5 @@ The [project vision](PROJECT_VISION.md) and [Phase C dependency roadmap](scripts
 D, E, F, H and I can develop against synthetic contracts concurrently. G consumes F’s release result. Integration must test each handoff before wiring a live provider. V3 remains the production classifier. Private preservation must accept unclassified material.
 
 The [consolidated private pilot continuation](scripts/PRIVATE_PILOT_CONTINUATION.md) records implementation and acceptance checkpoints. Approve host and identity isolation before live commissioning. The completion-stage project book will consolidate verified architecture, operation, testing, costs and recovery evidence in editable and PDF formats.
+
+The [consolidated local acceptance tracker](scripts/PLATFORM_ACCEPTANCE.md) covers both platform integration requests. Keep pending local software work eligible while cloud authorization is deferred. Start with the enrichment review surface, then extend persistent scheduling and isolated destination reconciliation.

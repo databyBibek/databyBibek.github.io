@@ -46,11 +46,41 @@ def _release_package(db, snapshot):
         (snapshot.revision_id, sha256(markdown).hexdigest(), markdown),
     )
 
+def _synchronize_preview(db, snapshot):
+    """Apply the staged revision to an isolated SQLite destination."""
+    db.execute("""CREATE TABLE IF NOT EXISTS editorial_preview_destinations (
+        canonical_path TEXT PRIMARY KEY,
+        revision_id TEXT NOT NULL REFERENCES editorial_release_packages(revision_id)
+    )""")
+    package = db.execute(
+        "SELECT markdown, checksum FROM editorial_release_packages WHERE revision_id = ?",
+        (snapshot.revision_id,),
+    ).fetchone()
+    expected = _package_bytes(snapshot.title, snapshot.canonical_path, snapshot.body)
+    if package is None or package["markdown"] != expected or package["checksum"] != sha256(expected).hexdigest():
+        raise ReleaseRejected("release_package_unavailable")
+
+    current = db.execute(
+        "SELECT revision_id FROM editorial_preview_destinations WHERE canonical_path = ?",
+        (snapshot.canonical_path,),
+    ).fetchone()
+    revision = current["revision_id"] if current else None
+    if revision == snapshot.revision_id:
+        return
+    if revision != snapshot.previous_revision:
+        raise ReleaseRejected("preview_destination_stale")
+    db.execute("""
+        INSERT INTO editorial_preview_destinations (canonical_path, revision_id) VALUES (?, ?)
+        ON CONFLICT(canonical_path) DO UPDATE SET revision_id = excluded.revision_id
+    """, (snapshot.canonical_path, snapshot.revision_id))
+
+
 def stage_owner_release(
     action: OwnerAction,
     candidate: ReleaseCandidate,
     *,
     authenticate_owner: Callable[[str], str | None],
+    synchronize_preview: bool = False,
 ) -> Snapshot:
     """Record an explicit, revision-bound owner action in the private database.
 
@@ -115,6 +145,8 @@ def stage_owner_release(
                   snapshot.title, snapshot.body, snapshot.previous_revision, snapshot.restores_revision,
                   owner, action.draft_revision, action.candidate_digest))
         _release_package(db, snapshot)
+        if synchronize_preview is True:
+            _synchronize_preview(db, snapshot)
         if authenticate_owner(action.session_credential) != owner:
             raise ReleaseRejected("owner_authentication_required")
         return snapshot
