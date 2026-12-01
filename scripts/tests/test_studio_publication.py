@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from editorial_dashboard import storage
-from editorial_dashboard.publication import OwnerAction, stage_owner_release
+from editorial_dashboard.publication import OwnerAction, stage_owner_release, staged_content_index
 from editorial_dashboard.review import initialize_review, transition
 from publication_rehearsal import ReleaseRejected
 from release_validation.gate import Claim, Evidence, ReleaseCandidate, digest_candidate
@@ -94,3 +94,16 @@ class StudioPublicationTests(unittest.TestCase):
         self.assertEqual(restored.previous_revision, second.revision_id)
         self.assertEqual(restored.canonical_path, first.canonical_path)
         self.assertNotEqual(restored.revision_id, first.revision_id)
+
+    def test_staged_index_omits_private_fields_and_holds_tampered_packages(self):
+        self.assertEqual(staged_content_index(), ())
+        self.approve(1)
+        self.stage()
+        entry, = staged_content_index()
+        self.assertEqual(entry.canonical_path, self.candidate.canonical_path)
+        self.assertFalse(hasattr(entry, "reviewer_id"))
+        self.assertFalse(hasattr(entry, "body"))
+        with storage.connect() as db:
+            db.execute("UPDATE editorial_release_packages SET markdown = ?", (b"changed",))
+        with self.assertRaisesRegex(ReleaseRejected, "release_package_unavailable"):
+            staged_content_index()

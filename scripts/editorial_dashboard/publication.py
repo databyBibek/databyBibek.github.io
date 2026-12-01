@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from hashlib import sha256
 import json
+import sqlite3
 
 from editorial_dashboard.review import digest
 from editorial_dashboard.storage import connect
@@ -111,3 +112,36 @@ def stage_owner_release(
                   owner, action.draft_revision, action.candidate_digest))
         _release_package(db, snapshot)
         return snapshot
+
+
+@dataclass(frozen=True)
+class StagedIndexEntry:
+    title: str
+    canonical_path: str
+    package_checksum: str
+
+
+def staged_content_index() -> tuple[StagedIndexEntry, ...]:
+    """Read a consistent, content-minimized index of the latest staged releases."""
+    with connect() as db:
+        db.execute("BEGIN")
+        if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'editorial_release_rehearsals'",
+        ).fetchone() is None:
+            return ()
+        try:
+            rows = db.execute("""
+                SELECT release.title, release.canonical_path, package.checksum, package.markdown
+                FROM editorial_release_rehearsals AS release
+                LEFT JOIN editorial_release_packages AS package ON package.revision_id = release.revision_id
+                WHERE release.rowid IN (
+                    SELECT max(rowid) FROM editorial_release_rehearsals GROUP BY article_id
+                )
+                ORDER BY release.canonical_path
+            """).fetchall()
+        except sqlite3.OperationalError as error:
+            raise ReleaseRejected("release_package_unavailable") from error
+        if any(type(row["markdown"]) is not bytes
+               or sha256(row["markdown"]).hexdigest() != row["checksum"] for row in rows):
+            raise ReleaseRejected("release_package_unavailable")
+        return tuple(StagedIndexEntry(row["title"], row["canonical_path"], row["checksum"]) for row in rows)
