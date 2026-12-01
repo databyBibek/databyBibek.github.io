@@ -2,26 +2,45 @@
 
 import os
 import sqlite3
+import stat
 from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path.home() / ".local/share/databybibek/editorial"
 DATABASE = ROOT / "editorial.sqlite3"
 
-os.umask(0o077)
+def _private_path():
+    ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
+    root = ROOT.resolve(strict=True)
+    if root != ROOT.absolute() or DATABASE.parent != ROOT:
+        raise PermissionError("Invalid private editorial storage path")
+    if any((directory / ".git").is_file() or (directory / ".git" / "HEAD").is_file()
+           for directory in (root, *root.parents)):
+        raise PermissionError("Private editorial storage must be outside Git checkouts")
+    directory = root.stat()
+    if directory.st_uid != os.getuid() or directory.st_mode & 0o077:
+        raise PermissionError("Editorial storage directory must be owner-only")
+
+    path = root / DATABASE.name
+    try:
+        handle = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        os.close(handle)
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077 or info.st_nlink != 1):
+        raise PermissionError("Editorial database must be an owner-only regular file")
+    return path
 
 
 @contextmanager
 def connect():
-    ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
-    ROOT.chmod(0o700)
-
-    db = sqlite3.connect(DATABASE)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    DATABASE.chmod(0o600)
-
+    db = sqlite3.connect(_private_path())
     try:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
         yield db
         db.commit()
     except Exception:

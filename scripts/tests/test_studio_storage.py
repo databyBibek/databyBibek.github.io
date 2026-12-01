@@ -44,3 +44,20 @@ class StudioStorageTests(unittest.TestCase):
         self.assertEqual([entry["revision"] for entry in history], [2, 1])
         self.assertEqual(history[0]["configuration"], revised)
         self.assertEqual(history[1]["configuration"], initial["configuration"])
+
+    def test_private_store_rejects_public_or_indirect_locations(self):
+        location = storage.ROOT / "redirected.db"
+        location.symlink_to(storage.DATABASE)
+        with patch.object(storage, "DATABASE", location):
+            with self.assertRaisesRegex(PermissionError, "owner-only regular file"):
+                storage.get_draft()
+        storage.DATABASE.chmod(0o644)
+        with self.assertRaisesRegex(PermissionError, "owner-only regular file"):
+            storage.get_draft()
+        checkout = storage.ROOT / "checkout"
+        checkout.mkdir()
+        (checkout / ".git").write_text("gitdir: /synthetic")
+        with patch.multiple(storage, ROOT=checkout, DATABASE=checkout / "private.db"):
+            with self.assertRaisesRegex(PermissionError, "outside Git checkouts"):
+                storage.initialize()
+        self.assertFalse((checkout / "private.db").exists())
