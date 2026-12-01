@@ -28,3 +28,15 @@ On the follow-up checkpoint, Source Library gained a synthetic-only relationship
 The [durable offline scheduler](OFFLINE_SCHEDULER.md) verifies persisted due times, exact-revision claims, capacity, bounded retries, terminal outcomes, restart and loss-of-acknowledgement recovery. It has an explicitly invoked fixture runner and an authenticated read-only Studio queue with fixed audit events. OS and cloud schedules remain disabled.
 
 The local audit follow-up verifies that returning a reviewed draft preserves its submit, approve and return events. A private synchronization journal supports rebuilding a missing preview pointer from the exact reviewed revision. The authenticated Studio distinguishes entries synchronized to the private index. Public Master Content Index synchronization is still a separate requirement.
+
+## Encrypted platform recovery and Master Content Index checkpoint
+
+| Requirement | Status | Evidence | Remaining work |
+| --- | --- | --- | --- |
+| Three-store encrypted recovery | Verified on synthetic state | Scheduler and source revisions, current Studio and historical journals, media raster and descriptor, index history and budget restored. Integrity, foreign key, cross-store lineage and ciphertext checks passed. Interruption cleaned up the disposable workspace. | Production activation protocol, independent credential and budget reconciliation data, host backup retention and off-site storage. |
+| Restoration safety | Verified on stale synthetic state | Snapshot containing withdrawn rights and approvals was quarantined. Revoked work stayed held, an expired authorized lease recovered without duplicate work, and consumed budget remained exhausted. | A trusted real grant and revocation source and independently authenticated usage floor. |
+| Private index and discovery | Verified for rehearsal | Stable article ID and canonical URL across correction, archive and rollback. Browser owner synchronization and archival at three viewport sizes. Tested metadata scope, sensitive SEO, stale pointer detection and interrupted atomic replacement. | Real destination reconciliation and updated public discovery artifacts. |
+| Educational visuals | In progress | Reviewable fixed conceptual motifs render to PNG. Authenticated browser shows the synthetic preview with alt text and rejects anonymous reads. | Verified automatic diagram interpretation and rights-cleared public derivative release. |
+| Semantic evaluation | In progress | Deterministic V3 baseline is reproducible without a model. It abstained on all 24 held-out examples and correctly classified all eight continuity examples. | Evaluate a reviewed model separately. The baseline result is not a semantic score or a production accuracy claim. |
+
+The native FFmpeg and OCR regressions still pass. The integrated audio scenarios use transcript fixtures. Model-backed transcription, native diagram interpretation, original educational lessons with independent claim verification, expanded visual editing and accessibility evaluation, and the publication-stage project book remain open software work.

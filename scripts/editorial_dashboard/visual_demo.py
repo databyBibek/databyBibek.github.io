@@ -1,5 +1,6 @@
 """Start a loopback Studio with a temporary SQLite database and labeled sample data."""
 
+from base64 import b64encode
 import argparse
 import os
 from pathlib import Path
@@ -8,6 +9,10 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from time import time
 
+from grounded_drafts.concept_render import render_concept
+from grounded_drafts.contracts import ConceptTheme, ConceptualVisualDraft, EvidenceRef
+from grounded_drafts.engine import CONCEPTS
+from private_library.contracts import Page
 from private_operations.scheduler import OfflineScheduler
 from private_pilot.offline_queue import MIME, extract, initialize
 from private_pilot.multimodal_demo import NETWORK, run_multimodal_demo
@@ -16,6 +21,7 @@ from release_validation.gate import Claim, Evidence, ReleaseCandidate
 from . import serve, storage
 from .catalog import save_catalog
 from .owner_auth import OwnerAuth
+from .media_catalog import import_synthetic_raster
 from .review import transition
 
 
@@ -43,9 +49,14 @@ def _seed():
         "Capture the page and revision alongside each excerpt. "
         "Synthetic demonstration content.",
     )
+    concept = ConceptualVisualDraft(
+        *CONCEPTS[ConceptTheme.FICTIONAL_NETWORK], (EvidenceRef("sample", "1", "fixture", Page(1)),)
+    )
+    png = render_concept(concept)
+    asset = import_synthetic_raster(b64encode(png).decode("ascii"), synthetic=True)["asset_id"]
     save_catalog("media", "sample-switch-cabinet", {
-        "title": "Sample · Switch cabinet diagram", "alt": "Fictional equipment rack with labeled slots",
-        "caption": "Sample metadata for a fictional laboratory diagram", "private_asset_id": "sample-asset",
+        "title": "Sample · Conceptual network flow", "alt": concept.alt_text,
+        "caption": concept.caption, "private_asset_id": asset,
     }, 0)
     save_catalog("pages", "sample-lab-notes", {
         "title": "Sample · Lab notes", "markdown": "This is a synthetic page draft.",

@@ -65,7 +65,23 @@ mkdirSync(output, {recursive:true});
    await page.getByText('Synthetic release staged in the private preview.').waitFor();
    await page.getByRole('button',{name:'Published Articles',exact:true}).click();
    await page.getByText('Sample routing validation · /blog/sample-routing-validation/').waitFor();
+   await page.getByRole('button',{name:'Synchronize sample index',exact:true}).click();
+   await page.getByText('Sample routing validation · preview · Revision 2',{exact:true}).waitFor();
+   await page.screenshot({path:join(output, 'private-index-'+name+'.png')});
+   await page.getByRole('button',{name:'Archive sample index entry',exact:true}).click();
+   await page.getByText('Sample routing validation · archived · Revision 2',{exact:true}).waitFor();
    await page.screenshot({path:join(output, 'private-release-'+name+'.png')});
+   await page.getByRole('link',{name:'Private Content Catalog'}).click();
+   await page.getByLabel('Content type').selectOption('media');
+   await page.getByLabel('Saved private items').selectOption('sample-switch-cabinet');
+   const image = page.getByRole('img',{name:'Three abstract roles arranged in a line with connecting arrows.'});
+   await image.waitFor();
+   await page.waitForFunction(() => document.querySelector('#catalog-raster').naturalWidth === 600);
+   const source = await image.getAttribute('src');
+   const anonymous = await browser.newContext();
+   try { assert.equal((await anonymous.request.get(studio + source)).status(), 401); }
+   finally { await anonymous.close(); }
+   await page.screenshot({path:join(output, 'private-visual-'+name+'.png')});
    console.log(name + ': learning path links, review activity, retry/classification summary, and private API protection passed');
    await page.close();
   }

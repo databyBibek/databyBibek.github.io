@@ -89,15 +89,15 @@ def _seed(root):
     return outcome.source_id, rights, fixture, draft["id"]
 
 
-def _bundle(source, target):
+def _bundle(source, target, *, stores=STORE_NAMES, format_id=FORMAT):
     # Quiescence is required across both stores before copying the group.
-    for name in STORE_NAMES:
+    for name in stores:
         _snapshot(source / name, target / name)
-    data = {name: (target / name).read_bytes() for name in STORE_NAMES}
+    data = {name: (target / name).read_bytes() for name in stores}
     if any(len(blob) > MAX_STORE_BYTES for blob in data.values()):
         raise PilotError("synthetic_archive_limit")
     index = {name: sha256(blob).hexdigest() for name, blob in data.items()}
-    data["manifest.json"] = json.dumps({"format": FORMAT, "sha256": index}, sort_keys=True).encode("ascii")
+    data["manifest.json"] = json.dumps({"format": format_id, "sha256": index}, sort_keys=True).encode("ascii")
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w") as writer:
         for name, blob in data.items():
@@ -134,10 +134,11 @@ def _crypto(gpg, home, source, target, *, decrypt=False):
         raise PilotError("archive_cryptography_failed")
 
 
-def _unpack(plaintext, destination):
-    if not 1 <= len(plaintext) <= MAX_ARCHIVE_BYTES:
+def _unpack(plaintext, destination, *, stores=STORE_NAMES, format_id=FORMAT):
+    archive_limit = MAX_ARCHIVE_BYTES + (len(stores) - len(STORE_NAMES)) * MAX_STORE_BYTES
+    if not 1 <= len(plaintext) <= archive_limit:
         raise PilotError("synthetic_archive_limit")
-    expected = {*STORE_NAMES, "manifest.json"}
+    expected = {*stores, "manifest.json"}
     data = {}
     with tarfile.open(fileobj=io.BytesIO(plaintext), mode="r:") as reader:
         for item in reader:
@@ -151,9 +152,9 @@ def _unpack(plaintext, destination):
     if data.keys() != expected:
         raise PilotError("missing_archive_member")
     manifest = json.loads(data["manifest.json"])
-    if manifest != {"format": FORMAT, "sha256": {name: sha256(data[name]).hexdigest() for name in STORE_NAMES}}:
+    if manifest != {"format": format_id, "sha256": {name: sha256(data[name]).hexdigest() for name in stores}}:
         raise PilotError("invalid_archive_hashes")
-    for name in STORE_NAMES:
+    for name in stores:
         _exclusive(destination / name, data[name])
         with closing(sqlite3.connect((destination / name).as_uri() + "?mode=ro", uri=True)) as db:
             _integrity(db)
@@ -181,6 +182,10 @@ def _verify(root, seed):
 
 def rehearse(scratch=None):
     """Create, corrupt, and restore temporary synthetic data under the caller's umask."""
+    return _rehearse_group(scratch, stores=STORE_NAMES, format_id=FORMAT, seed_group=_seed, verify_group=_verify)
+
+
+def _rehearse_group(scratch, *, stores, format_id, seed_group, verify_group, after_snapshot=None):
     if scratch is not None:
         metadata = Path(scratch).lstat()
         if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid()
@@ -193,11 +198,13 @@ def rehearse(scratch=None):
         for folder in (source, staging, restored, home):
             folder.mkdir(mode=0o700)
         try:
-            seed = _seed(source)
+            seed = seed_group(source)
             plaintext, encrypted, recovered, corrupted = (root / name for name in (
                 "synthetic.tar", "synthetic.gpg", "restored.tar", "tampered.gpg",
             ))
-            _exclusive(plaintext, _bundle(source, staging))
+            _exclusive(plaintext, _bundle(source, staging, stores=stores, format_id=format_id))
+            if after_snapshot is not None:
+                seed = after_snapshot(source, seed)
             _crypto(gpg, home, plaintext, encrypted)
             plaintext.unlink()
             payload = encrypted.read_bytes()
@@ -212,13 +219,13 @@ def rehearse(scratch=None):
             else:
                 raise PilotError("tampered_archive_accepted")
             _crypto(gpg, home, encrypted, recovered, decrypt=True)
-            _unpack(recovered.read_bytes(), restored)
-            _verify(restored, seed)
+            _unpack(recovered.read_bytes(), restored, stores=stores, format_id=format_id)
+            verify_group(restored, seed)
         finally:
             subprocess.run([gpgconf, "--homedir", str(home), "--kill", "gpg-agent"],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False,
                            env={"PATH": os.defpath, "HOME": str(home), "LC_ALL": "C"})
-    return Result(2, 2, 1, True)
+    return Result(len(stores), len(stores), 1, True)
 
 
 def main():

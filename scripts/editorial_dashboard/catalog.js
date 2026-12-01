@@ -25,6 +25,7 @@ function reset() {
     history = [];
     fieldset.disabled = true;
     byId("catalog-upload").hidden = true;
+    showRaster();
     byId("raster").value = "";
     byId("synthetic").checked = false;
     historyMenu.disabled = true;
@@ -79,6 +80,7 @@ function show(revisions, item) {
     historyButton.disabled = history.length === 0;
     render(revisions[0]?.payload);
     byId("catalog-upload").hidden = item.kind !== "media";
+    showRaster(item.kind === "media" ? revisions[0]?.payload : undefined);
     status.textContent = current.revision ? "Private revision " + current.revision : "New private item.";
     fieldset.disabled = false;
 }
@@ -204,3 +206,17 @@ catalogItems.addEventListener("change", () => {
     key.value = catalogItems.value;
     form.requestSubmit();
 });
+
+function showRaster(payload) {
+    const figure = byId("catalog-raster-preview");
+    const image = byId("catalog-raster");
+    figure.hidden = true;
+    image.removeAttribute("src");
+    image.alt = "";
+    byId("catalog-raster-caption").textContent = "";
+    if (!payload || !/^[0-9a-f]{64}$/.test(payload.private_asset_id)) return;
+    image.alt = payload.alt;
+    byId("catalog-raster-caption").textContent = payload.caption;
+    image.src = "/api/private-raster?" + new URLSearchParams({id: payload.private_asset_id});
+    figure.hidden = false;
+}

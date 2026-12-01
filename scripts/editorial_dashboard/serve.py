@@ -20,8 +20,9 @@ if not __package__:
 
 from .activity import recent_activity
 from .catalog import catalog_history, list_catalog, save_catalog
-from .media_catalog import import_synthetic_raster
+from .media_catalog import import_synthetic_raster, read_private_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
+from .preview_index import IndexAction, IndexMetadata, index_digest, preview_master_index, synchronize_index, synchronized_index_target
 from .publication import OwnerAction, ReleaseRejected, preview_content_index, stage_owner_release, staged_content_index
 from release_validation.gate import digest_candidate
 from private_library.relationship_contracts import Evidence
@@ -39,7 +40,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/private-raster", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/staged-releases", "/api/preview-index", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -64,7 +65,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; style-src 'self'; "
+            "default-src 'none'; style-src 'self'; img-src 'self'; "
             "script-src 'self'; connect-src 'self'; "
             "frame-ancestors 'none'; base-uri 'none'; "
             "form-action 'none'"
@@ -165,7 +166,20 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/offline-queue":
+            if url.path == "/api/private-raster":
+                query = parse_qs(url.query, max_num_fields=1)
+                if set(query) != {"id"} or len(query["id"]) != 1:
+                    raise ValueError
+                asset = read_private_raster(query["id"][0])
+                if asset is None:
+                    self.respond({"error": "Private raster not found."}, 404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(asset)))
+                self.end_headers()
+                self.wfile.write(asset)
+            elif url.path == "/api/offline-queue":
                 if self.server.offline_queue_path is None:
                     self.respond({"enabled": False})
                 else:
@@ -184,6 +198,9 @@ class Handler(SimpleHTTPRequestHandler):
                     "sample_sources": self.server.visual_review,
                     "synthetic_intake": self.server.intake_report,
                 })
+            elif url.path == "/api/preview-index":
+                self.respond({"sample_controls": self.server.demo_release is not None,
+                              "entries": preview_master_index()})
             elif url.path == "/api/staged-releases":
                 synchronized = set(preview_content_index())
                 self.respond([{"title": entry.title, "path": entry.canonical_path,
@@ -239,6 +256,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.login()
             return
         local_actions = {"/api/demo-release": self.server.demo_release,
+                         "/api/demo-index": self.server.demo_release,
                          "/api/demo-enrichment": self.server.demo_enrichment}
         if self.path not in WRITE_ROUTES | {"/api/logout"} and not local_actions.get(self.path):
             self.respond({"error": "Not found"}, 404)
@@ -273,6 +291,9 @@ class Handler(SimpleHTTPRequestHandler):
             except (OSError, KeyError, sqlite3.Error):
                 self.respond({"error": "Sample relationship review unavailable."}, 503)
             return
+        if self.path == "/api/demo-index":
+            self.sync_demo_index(data)
+            return
         if self.path == "/api/demo-release":
             self.stage_demo_release(data)
             return
@@ -304,6 +325,28 @@ class Handler(SimpleHTTPRequestHandler):
             choices = [registry.relationship(identifier) for identifier in identifiers]
         self.respond([{"id": item.id, "kind": item.kind, "status": item.status, "count": len(item.reviews)}
                       for item in choices])
+
+    def sync_demo_index(self, data):
+        if (set(data) != {"confirmed", "generation", "archived"} or data["confirmed"] is not True
+                or type(data["generation"]) is not int or type(data["archived"]) is not bool):
+            self.respond({"error": "An explicit sample index action is required."}, 400)
+            return
+        _, candidate = self.server.demo_release
+        try:
+            release_id, _ = synchronized_index_target(candidate.canonical_path)
+            metadata = IndexMetadata("D01", ("D01-routing-and-switching",), ("routing", "verification"),
+                                     seo_title="Sample routing validation", archived=data["archived"])
+            action = IndexAction(candidate.canonical_path, release_id, data["generation"],
+                                 index_digest(metadata), self.token(), True)
+            synchronize_index(
+                action, metadata,
+                authenticate_owner=lambda token: "synthetic-owner" if self.server.owner_auth.session(token) else None,
+            )
+            self.respond({"sample_controls": True, "entries": preview_master_index()})
+        except (ReleaseRejected, ValueError):
+            self.respond({"error": "Synchronize the current approved preview or reload its index."}, 409)
+        except (OSError, sqlite3.Error):
+            self.respond({"error": "Private index unavailable."}, 503)
 
     def stage_demo_release(self, data):
         draft_id, candidate = self.server.demo_release

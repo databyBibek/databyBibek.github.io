@@ -47,3 +47,22 @@ def import_synthetic_raster(encoded, *, synthetic):
                 raise ValueError("private_media_capacity")
             db.execute("INSERT INTO catalog_rasters VALUES (?, ?)", (asset_id, payload))
     return {"asset_id": asset_id, "width": metadata.width, "height": metadata.height}
+
+
+def read_private_raster(asset_id):
+    """Return one checksum-verified local thumbnail to the authenticated Studio."""
+    import re
+
+    if type(asset_id) is not str or not re.fullmatch(r"[0-9a-f]{64}", asset_id):
+        raise ValueError("invalid_asset_id")
+    with connect() as db:
+        exists = db.execute("""
+            SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'catalog_rasters'
+        """).fetchone()
+        row = db.execute("SELECT png FROM catalog_rasters WHERE asset_id = ?", (asset_id,)).fetchone() if exists else None
+    if row is None:
+        return None
+    payload = row[0]
+    if type(payload) is not bytes or not 0 < len(payload) <= 500_000 or sha256(payload).hexdigest() != asset_id:
+        raise ValueError("private_asset_integrity_failed")
+    return payload

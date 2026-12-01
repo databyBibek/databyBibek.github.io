@@ -612,6 +612,43 @@ async function navigate(page) {
         }
         if (!items.length) addText(pagePanel, "p", releases ? "No packages have been staged." : "No private media descriptors yet.");
         else pagePanel.appendChild(list);
+        if (releases) {
+            const index = await request("/api/preview-index");
+            if (sequence !== navigationRequest || !csrfToken) return;
+            const panel = document.createElement("section");
+            pagePanel.appendChild(panel);
+            const renderIndex = state => {
+                panel.replaceChildren();
+                addText(panel, "h3", "Master Content Index rehearsal");
+                for (const entry of state.entries) {
+                    addText(panel, "p", entry.title + " · " + entry.status + " · Revision " + entry.revision);
+                }
+                if (state.sample_controls && result.some(entry => entry.preview_synchronized)) {
+                    const current = state.entries.find(entry => entry.canonical_path === "/blog/sample-routing-validation/");
+                    const archive = current?.status === "preview";
+                    const label = archive ? "Archive sample index entry" : "Synchronize sample index";
+                    const control = addText(panel, "button", label);
+                    control.type = "button";
+                    control.addEventListener("click", async () => {
+                        if (sequence !== navigationRequest || !csrfToken || !window.confirm(label + "?")) return;
+                        control.disabled = true;
+                        try {
+                            const updated = await request("/api/demo-index", {
+                                method: "POST", headers: {"Content-Type": "application/json"},
+                                body: JSON.stringify({confirmed: true, generation: current?.generation ?? 0, archived: archive})
+                            });
+                            if (sequence === navigationRequest && csrfToken) renderIndex(updated);
+                        } catch {
+                            if (sequence === navigationRequest && csrfToken) {
+                                addText(panel, "p", "Index change unavailable. Reopen the release view to retry.");
+                                control.disabled = false;
+                            }
+                        }
+                    });
+                }
+            };
+            renderIndex(index);
+        }
 
     } else if (page === "Offline Queue") {
         const queue = await request("/api/offline-queue");

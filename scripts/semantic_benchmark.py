@@ -59,18 +59,21 @@ def report(label, predictions, examples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     providers = parser.add_mutually_exclusive_group(required=True)
+    providers.add_argument("--baseline-only", action="store_true", help="Measure deterministic V3 without a model")
     providers.add_argument("--static", help="Path to the pinned spaCy model wheel")
     providers.add_argument("--onnx", help="Path to a separately reviewed model manifest")
     parser.add_argument("--workload", action="store_true", help="Also benchmark 326 repeated synthetic units")
     args = parser.parse_args()
-    from semantic_backends import LocalOnnxEmbedder, StaticWordVectors
+    index = None
+    if not args.baseline_only:
+        from semantic_backends import LocalOnnxEmbedder, StaticWordVectors
 
-    started = perf_counter()
-    provider = StaticWordVectors(args.static) if args.static else LocalOnnxEmbedder(args.onnx)
-    loaded = perf_counter()
-    index = SemanticIndex(provider, load_profiles(), BENCHMARK_POLICY)
-    indexed = perf_counter()
-    print(f"Provider setup: {loaded - started:.3f}s; profile indexing: {indexed - loaded:.3f}s")
+        started = perf_counter()
+        provider = StaticWordVectors(args.static) if args.static else LocalOnnxEmbedder(args.onnx)
+        loaded = perf_counter()
+        index = SemanticIndex(provider, load_profiles(), BENCHMARK_POLICY)
+        indexed = perf_counter()
+        print(f"Provider setup: {loaded - started:.3f}s; profile indexing: {indexed - loaded:.3f}s")
     classifier = KnowledgeClassifier(load_taxonomy())
     cohorts = [("Development", DEVELOPMENT), ("Held-out", HOLDOUT), ("Continuity", CONTINUITY)]
     if args.workload:
@@ -81,15 +84,18 @@ def main():
         v2 = [classifier.classify(unit) for unit in units]
         v3, _ = compare_topic_classification(classifier, units, paths, v2)
         direct_time = perf_counter() - start
+        print(f"\n{label}: {len(units)} units")
+        report("V3", [SemanticDecision(x.status, x.primary_category, x.primary_dimension, "deterministic")
+                      for x in v3], examples)
+        if index is None:
+            print(f"V3 {direct_time:.3f}s")
+            continue
         start = perf_counter()
         semantic = [index.classify(unit) for unit in units]
         semantic_time = perf_counter() - start
         start = perf_counter()
         hybrid = [hybrid_decision(index, unit, baseline) for unit, baseline in zip(units, v3, strict=True)]
         hybrid_time = perf_counter() - start
-        print(f"\n{label}: {len(units)} units")
-        report("V3", [SemanticDecision(x.status, x.primary_category, x.primary_dimension, "deterministic")
-                      for x in v3], examples)
         report("Semantic", semantic, examples)
         report("Hybrid", hybrid, examples)
         print(f"V3 {direct_time:.3f}s; semantic {semantic_time:.3f}s; hybrid increment {hybrid_time:.3f}s")
