@@ -1,6 +1,7 @@
-"""Bounded, process-local broker for synthetic inference experiments."""
+"""Bounded broker for synthetic inference experiments."""
 
 import re
+import sqlite3
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
@@ -67,6 +68,7 @@ class InferenceStatus(str, Enum):
     PROVIDER_NOT_APPROVED = "provider_not_approved"
     INVALID_REQUEST = "invalid_request"
     BUDGET_EXHAUSTED = "budget_exhausted"
+    BUDGET_UNAVAILABLE = "budget_unavailable"
     PROVIDER_FAILED = "provider_failed"
     INVALID_OUTPUT = "invalid_output"
 
@@ -83,6 +85,41 @@ class InferenceUsage:
     reserved_output_bytes: int = 0
     reserved_cost_units: int = 0
 
+
+
+class BudgetLedger(Protocol):
+    def reserve(self, limits: InferenceLimits, output: int, cost: int) -> bool: ...
+    def usage(self, limits: InferenceLimits) -> InferenceUsage: ...
+
+
+def reserve_usage(limits, usage, output, cost):
+    if type(output) is not int or type(cost) is not int or not 0 < output <= limits.max_output_bytes or cost < 0:
+        raise ValueError("invalid_reservation")
+    next_usage = InferenceUsage(usage.requests + 1, usage.reserved_output_bytes + output,
+                                usage.reserved_cost_units + cost)
+    if (next_usage.requests > limits.max_requests
+            or next_usage.reserved_output_bytes > limits.total_output_bytes
+            or next_usage.reserved_cost_units > limits.total_cost_units):
+        return None
+    return next_usage
+
+
+class MemoryBudget:
+    def __init__(self):
+        self._usage = InferenceUsage()
+        self._lock = Lock()
+
+    def reserve(self, limits, output, cost):
+        with self._lock:
+            updated = reserve_usage(limits, self._usage, output, cost)
+            if updated is None:
+                return False
+            self._usage = updated
+            return True
+
+    def usage(self, limits):
+        with self._lock:
+            return self._usage
 
 def _valid_identifier(value: str) -> bool:
     return type(value) is str and _IDENTIFIER.fullmatch(value) is not None
@@ -106,19 +143,18 @@ class InferenceBroker:
         providers: Mapping[str, ApprovedProvider],
         *,
         enabled: bool = False,
+        budget: BudgetLedger | None = None,
     ):
         if any(not _valid_identifier(provider_id) for provider_id in providers):
             raise ValueError("Invalid provider identifier")
         self._limits = limits
         self._providers = MappingProxyType(dict(providers))
         self._enabled = enabled is True
-        self._usage = InferenceUsage()
-        self._lock = Lock()
+        self._budget = budget if budget is not None else MemoryBudget()
 
     @property
     def usage(self) -> InferenceUsage:
-        with self._lock:
-            return self._usage
+        return self._budget.usage(self._limits)
 
     def infer(
         self, provider_id: str, model_id: str, request: SyntheticRequest
@@ -138,19 +174,12 @@ class InferenceBroker:
         ):
             return InferenceResult(InferenceStatus.INVALID_REQUEST)
 
-        with self._lock:
-            next_usage = InferenceUsage(
-                self._usage.requests + 1,
-                self._usage.reserved_output_bytes + request.max_output_bytes,
-                self._usage.reserved_cost_units + provider.cost_units_per_call,
-            )
-            if (
-                next_usage.requests > self._limits.max_requests
-                or next_usage.reserved_output_bytes > self._limits.total_output_bytes
-                or next_usage.reserved_cost_units > self._limits.total_cost_units
-            ):
-                return InferenceResult(InferenceStatus.BUDGET_EXHAUSTED)
-            self._usage = next_usage
+        try:
+            reserved = self._budget.reserve(self._limits, request.max_output_bytes, provider.cost_units_per_call)
+        except (OSError, ValueError, sqlite3.Error):
+            return InferenceResult(InferenceStatus.BUDGET_UNAVAILABLE)
+        if not reserved:
+            return InferenceResult(InferenceStatus.BUDGET_EXHAUSTED)
 
         try:
             output = provider.adapter.infer(request)
