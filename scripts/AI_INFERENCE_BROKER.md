@@ -7,3 +7,9 @@ The broker reserves request count, maximum UTF-8 output bytes and synthetic cost
 The standard-library implementation includes no model loading, service clients, authenticated workflow integration or automatic retry. Budget accounting is local to one process and broker instance. The byte limit verifies an adapter response after delivery. A Python protocol cannot stop arbitrary code, cap its peak allocation or enforce network isolation.
 
 Before processing real source material, require independently verified rights for the exact revision, approved model licenses and pinned assets, an egress-denied worker separated from source acquisition, hard process time and memory limits, and protected operation-scoped storage. Any future metered service needs separately approved billing and a persistent reservation ledger across workers and restarts. Keep V3 and authenticated workflows unchanged until the applicable reviews are complete.
+
+## Durable synthetic budget
+
+Create an owner-only directory outside any checkout and explicitly initialize `SQLiteBudget(path)` with the approved `InferenceLimits`. Inject the initialized ledger as `budget` when constructing the synthetic broker. All processes using that allowance must share one local SQLite file. Reservations become durable before dispatch and retain the maximum output and configured synthetic cost even on an error or interruption. A missing, unreadable, corrupt or policy-incompatible ledger blocks dispatch. The ledger persists counters and limits alone. The in-memory version remains available for isolated fixtures.
+
+A production budget must be reconciled after restoring from backup so an older ledger cannot reissue spent allowance. Production also requires independently enforced model isolation, reviewed price and output bounds, a documented budget period and reset authority, and approved providers. The present SQLite store contains no provider usage receipts or billing integration.

@@ -12,3 +12,5 @@ The [project vision](PROJECT_VISION.md) and [Phase C dependency roadmap](scripts
 | I | Rehearse leases, retries and aggregate reporting over a synthetic private registry. | Approved infrastructure, recovery drills and explicit scheduling approval. |
 
 D, E, F, H and I can develop against synthetic contracts concurrently. G consumes F’s release result. Integration must test each handoff before wiring a live provider. V3 remains the production classifier. Private preservation must accept unclassified material.
+
+The [consolidated private pilot continuation](scripts/PRIVATE_PILOT_CONTINUATION.md) records implementation and acceptance checkpoints. Approve host and identity isolation before live commissioning. The completion-stage project book will consolidate verified architecture, operation, testing, costs and recovery evidence in editable and PDF formats.

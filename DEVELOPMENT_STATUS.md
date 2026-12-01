@@ -28,3 +28,13 @@ Before production, review the [pull request description](scripts/AUTONOMOUS_PROG
 - The production-mode site and browser checks passed with no workflow, taxonomy, template, asset or post changes. Both checkpoints and private tools were absent from Jekyll output.
 
 The next gated milestone is a private synthetic hosting pilot with HTTPS owner identity, recovery and least-privilege validation. After separate Drive and model approvals, commission read-only intake and isolated private generation. Trusted release evidence, an explicit owner action and an isolated publisher are prerequisites for the first real public release.
+
+## Consolidated private pilot checkpoint
+
+Remote PR #8 integrated at `0379c46`, preserving `b3b7059` and the deployment preparation commit `d2abef1`. The local catalog navigation fix `ddd8db5` was recovered and merged. The active review branch is now `development/consolidated-private-pilot`.
+
+The subsequent checkpoint adds a durable synthetic SQLite budget with process-safe pre-dispatch reservations and explicit initialization, plus a minimized checksum-verified staged content index. Changes and milestones are listed in the [continuation review](scripts/PRIVATE_PILOT_CONTINUATION.md).
+
+Verification completed with 174 Python regression tests, Actionlint, production Jekyll comparison across 27 outputs, Chromium public navigation and consent at four sizes, Studio and catalog checks at desktop and mobile sizes, and an encrypted synthetic restore with two valid SQLite databases and ciphertext tampering rejected.
+
+Production acceptance remains pending. Next isolate an approved synthetic host, then commission owner identity and recovery before requesting any live access.
