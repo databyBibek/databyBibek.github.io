@@ -56,3 +56,14 @@ class BudgetTests(unittest.TestCase):
         self.path.unlink()
         self.assertEqual(self.call(self.broker()), InferenceStatus.BUDGET_UNAVAILABLE)
         self.assertFalse(self.path.exists())
+
+    def test_recovery_reconciliation_never_reduces_usage(self):
+        from inference_broker import InferenceUsage
+        ledger = SQLiteBudget(self.path)
+        self.assertEqual(self.call(self.broker()), InferenceStatus.COMPLETE)
+        self.assertEqual(ledger.reconcile_recovery(self.limits, InferenceUsage()), InferenceUsage(1, 8, 3))
+        self.assertEqual(ledger.reconcile_recovery(self.limits, InferenceUsage(4, 32, 12)), InferenceUsage(4, 32, 12))
+        self.assertEqual(self.call(self.broker()), InferenceStatus.BUDGET_EXHAUSTED)
+        with self.assertRaisesRegex(ValueError, "trusted_usage_required"):
+            ledger.reconcile_recovery(self.limits, None)
+        self.assertEqual(self.broker().usage, InferenceUsage(4, 32, 12))
