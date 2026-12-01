@@ -162,6 +162,8 @@ aside .nav-button {
     font-size: 15px;
 }
 
+aside a.nav-button { box-sizing: border-box; }
+
 aside .nav-button:hover {
     background: #1e3a55;
 }
@@ -380,7 +382,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     outline-offset: 3px;
 }
 
-header button:focus-visible, aside button:focus-visible {
+header button:focus-visible, aside button:focus-visible, aside a:focus-visible {
     outline-color: #bfdbfe;
 }
 
