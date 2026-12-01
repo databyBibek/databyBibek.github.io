@@ -163,7 +163,33 @@ async function loadHistory() {
             navigate("Draft Articles").then(() => title.focus());
         });
 
-        row.append(name, date, button, restore);
+        const compare = addText(row, "button", "Compare with current");
+        compare.type = "button";
+        compare.disabled = item.revision === version;
+        compare.addEventListener("click", () => {
+            if (busy || id !== activeDraftId || version !== revision) return;
+            const current = revisions.find(existing => existing.revision === version);
+            if (!current) return;
+            const entry = document.createElement("section");
+            entry.id = "revision-comparison";
+            entry.setAttribute("aria-labelledby", "revision-comparison-heading");
+            entry.tabIndex = -1;
+            const heading = addText(entry, "h3", "Saved revision comparison");
+            heading.id = "revision-comparison-heading";
+            const pair = document.createElement("div");
+            pair.className = "revision-diff";
+            for (const draft of [item, current]) {
+                const side = document.createElement("div");
+                addText(side, "h4", "Revision " + draft.revision + ": " + draft.title);
+                addText(side, "pre", draft.content);
+                pair.appendChild(side);
+            }
+            entry.appendChild(pair);
+            revisionHistory.querySelector("#revision-comparison")?.remove();
+            revisionHistory.appendChild(entry);
+            entry.focus();
+        });
+        row.prepend(name, date, button, restore);
         revisionHistory.appendChild(row);
     }
 }

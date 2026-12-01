@@ -16,3 +16,5 @@ D, E, F, H and I can develop against synthetic contracts concurrently. G consume
 The [consolidated private pilot continuation](scripts/PRIVATE_PILOT_CONTINUATION.md) records implementation and acceptance checkpoints. Approve host and identity isolation before live commissioning. The completion-stage project book will consolidate verified architecture, operation, testing, costs and recovery evidence in editable and PDF formats.
 
 The [consolidated local acceptance tracker](scripts/PLATFORM_ACCEPTANCE.md) covers both platform integration requests. Keep pending local software work eligible while cloud authorization is deferred. Start with the enrichment review surface, then extend persistent scheduling and isolated destination reconciliation.
+
+The master-development scope uses the [single acceptance tracker](scripts/PLATFORM_ACCEPTANCE.md). The [illustrated book master](scripts/project_book/MASTER.md) records verified milestones and rationale. Local owner acceptance precedes hosting. Pending independent work includes editor compatibility, native offline models, claims and relationships, accessibility and sandboxed website synchronization.

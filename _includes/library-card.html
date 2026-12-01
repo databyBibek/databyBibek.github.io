@@ -1,5 +1,5 @@
 {% assign entry = include.post %}
-<article class="post-card" {% if include.searchable %}data-library-entry{% endif %}>
+<article class="post-card" {% if include.searchable %}data-library-entry data-dimension="{{ entry.dimension | escape }}"{% endif %}>
     <div class="post-categories">
         {% for category in entry.categories %}<span class="category-label">{{ category | escape }}</span>{% endfor %}
     </div>

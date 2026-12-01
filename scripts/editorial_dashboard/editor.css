@@ -456,3 +456,7 @@ textarea:focus-visible, [contenteditable]:focus-visible { outline: 3px solid #21
 #catalog-raster-preview { margin: 1rem 0; }
 #catalog-raster-preview img { height: auto; max-width: 100%; border-radius: 8px; }
 #catalog-raster-caption { margin-top: .4rem; }
+
+.revision-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.revision-diff pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; background: #f3f6fb; }
+@media (max-width: 650px) { .revision-diff { grid-template-columns: 1fr; } }

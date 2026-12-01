@@ -44,3 +44,14 @@ The native FFmpeg and OCR regressions still pass. The integrated audio scenarios
 ## Intelligent knowledge and editorial checkpoint
 
 The latest [intelligent editorial milestone](INTELLIGENT_EDITORIAL.md) verifies private, source-revision-bound taxonomy decisions, injected semantic relationship suggestions that preserve duplicate and conflict decisions, and original lesson wording accepted by an independent synthetic citation verifier. Chromium exercised taxonomy verification and the private lesson before enrichment review, owner-controlled release and index rehearsal. Native diagram-label OCR reached the registry with typed regions and uncertainty. General visual interpretation, verified ASR and real-model semantic or claim evaluation remain pending. The held-out deterministic benchmark reports zero of 18 eligible labels recalled, zero of 24 covered, and undefined precision because the model made no assignments.
+
+## Master-instruction development checkpoint
+
+| Requirement | Status | Current evidence and scope |
+| --- | --- | --- |
+| Public library filtering | Verified locally | Dimension selection and text search use existing public article metadata. Chromium checks the matching and empty states. No new routes were added. |
+| Saved revision comparison | Verified locally | An authenticated owner compares the previous and latest saved draft revisions, with keyboard focus moved to a labeled region. The comparison uses text-only rendering and does not modify revisions. Existing restore and exact approval remain separate. |
+| Illustrated documentation and owner review | In progress | An editable development edition now records the implementation, a rendered architecture, actual screenshots, history, recovery, commands and gaps. This is not the final platform book. |
+| Overall software completion | In progress | Existing model-free V3 held-out coverage remains zero. Broader private library and cross-format editing, reviewed offline speech and semantic models, generalized claim and diagram verification, broad accessibility evaluation, and a protected real publication destination remain open. |
+
+Owner acceptance can begin with the [Intel MacBook preview](LOCAL_VISUAL_REVIEW.md). Try the baseline public routes, the dimension filter, private source/queue/index controls, and saved revision comparison. Confirm that discarding or restoring a draft requires an explicit choice. Test no private data or sample output in public artifacts. Review limitations before commissioning. Production requires separate approvals for site hosting and TLS, real OAuth and least-privilege Drive scope, inference workloads, production timers, backup key custody and public release.

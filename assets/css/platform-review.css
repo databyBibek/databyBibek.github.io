@@ -65,3 +65,5 @@ body { background: #f5f7fb; color: #26374c; }
 .learning-path-grid li { padding-block: 4px; }
 .post-discovery { margin-block: 2rem; border-top: 1px solid #d8e1ee; }
 @media (max-width: 580px) { .learning-path-grid { grid-template-columns: 1fr; } }
+#library-dimension { width: min(100%, 34rem); min-height: 44px; border: 1px solid #aab9cd; border-radius: 8px; font: inherit; padding: 7px 12px; }
+label[for="library-dimension"] { margin-top: .7rem; }
