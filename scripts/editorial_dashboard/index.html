@@ -11,8 +11,18 @@
 <header>
     <h2>Data by Bibek</h2>
     <span>Editorial Studio · Local Prototype</span>
+    <button id="sign-out" type="button" hidden>Sign out</button>
 </header>
-<div class="workspace">
+<section id="owner-sign-in" class="auth-panel" aria-labelledby="owner-sign-in-title">
+    <h1 id="owner-sign-in-title">Owner sign-in</h1>
+    <form id="sign-in-form" method="post" autocomplete="off">
+        <label for="owner-secret">Owner access secret</label>
+        <input id="owner-secret" type="password" required autocomplete="off">
+        <button id="sign-in" type="submit" disabled>Sign in</button>
+        <p id="auth-status" role="status">Checking the local session…</p>
+    </form>
+</section>
+<div class="workspace" hidden>
     <aside>
         <h3>Editorial Studio</h3>
         <p>Dashboard</p>
@@ -30,20 +40,23 @@
             <div>Published Online<strong>0</strong></div>
         </div>
         <section>
-            <span class="status" id="status">Synthetic private draft</span>
+            <span class="status" id="status" role="status">Loading private draft</span>
             <h2>Article Editor</h2>
             <label for="title">Article Title</label>
-            <input id="title" value="Understanding Cloud Printing Architecture">
-            <label for="content">Article Content</label>
-            <textarea id="content" rows="12">Cloud printing provides a centralized approach to managing enterprise printing services.
-
-This is a synthetic demonstration article.</textarea>
-            <div class="actions">
-                <button id="save">Save Draft</button>
-                <button id="preview">Preview</button>
-                <button id="publish" disabled>Simulate Publish</button>
+            <input id="title">
+            <div class="editor-comparison">
+                <div class="editor-source">
+                    <label for="content">Article Content</label>
+                    <p id="formatting-help" class="editor-help">The editor saves Markdown. Select text to format it, or open a live preview.</p>
+                    <textarea id="content" rows="12" aria-describedby="formatting-help"></textarea>
+                </div>
+                <article id="preview-area" aria-label="Article preview" hidden></article>
             </div>
-            <article id="preview-area" hidden></article>
+            <div class="actions">
+                <button id="save" type="button">Save Draft</button>
+                <button id="preview" type="button" aria-controls="preview-area" aria-expanded="false">Preview</button>
+                <button id="publish" type="button" disabled>Simulate Publish</button>
+            </div>
         </section>
     </main>
 </div>
