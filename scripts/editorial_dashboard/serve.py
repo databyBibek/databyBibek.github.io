@@ -26,6 +26,7 @@ from .preview_index import IndexAction, IndexMetadata, index_digest, preview_mas
 from .publication import OwnerAction, ReleaseRejected, preview_content_index, stage_owner_release, staged_content_index
 from release_validation.gate import digest_candidate
 from private_library.relationship_contracts import Evidence
+from private_library.taxonomy_proposals import read_taxonomy_proposal, review_taxonomy_proposal
 from private_operations.intake import SyntheticOperationsRegistry
 from private_operations.scheduler import read_queue_snapshot
 from time import time
@@ -40,7 +41,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/private-raster", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/staged-releases", "/api/preview-index", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/private-raster", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/demo-taxonomy", "/api/staged-releases", "/api/preview-index", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -184,6 +185,8 @@ class Handler(SimpleHTTPRequestHandler):
                     self.respond({"enabled": False})
                 else:
                     self.respond({"enabled": True, **read_queue_snapshot(self.server.offline_queue_path)})
+            elif url.path == "/api/demo-taxonomy":
+                self.demo_taxonomy()
             elif url.path == "/api/demo-enrichment":
                 self.demo_enrichment()
             elif url.path == "/api/studio-activity":
@@ -257,6 +260,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         local_actions = {"/api/demo-release": self.server.demo_release,
                          "/api/demo-index": self.server.demo_release,
+                         "/api/demo-taxonomy": self.server.demo_taxonomy,
                          "/api/demo-enrichment": self.server.demo_enrichment}
         if self.path not in WRITE_ROUTES | {"/api/logout"} and not local_actions.get(self.path):
             self.respond({"error": "Not found"}, 404)
@@ -285,6 +289,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.server.owner_auth.logout(self.token())
             self.respond({"authenticated": False}, cookie=session_cookie())
             return
+        if self.path == "/api/demo-taxonomy":
+            self.demo_taxonomy(data)
+            return
         if self.path == "/api/demo-enrichment":
             try:
                 self.demo_enrichment(data)
@@ -298,6 +305,23 @@ class Handler(SimpleHTTPRequestHandler):
             self.stage_demo_release(data)
             return
         self.write_private(data)
+
+    def demo_taxonomy(self, decision=None):
+        if not self.server.demo_taxonomy:
+            self.respond({"error": "Sample taxonomy review is unavailable."}, 404)
+            return
+        path, identifier = self.server.demo_taxonomy
+        try:
+            with SyntheticOperationsRegistry(path, supported_mime_types={"text/plain"}, clock=time) as registry:
+                if decision is not None:
+                    if set(decision) != {"count", "outcome"}:
+                        raise ValueError("invalid_review")
+                    review_taxonomy_proposal(registry, identifier, decision["outcome"], expected_count=decision["count"])
+                self.respond(read_taxonomy_proposal(registry, identifier))
+        except (ValueError, KeyError, PermissionError):
+            self.respond({"error": "Current proposal could not be reviewed."}, 409)
+        except (OSError, sqlite3.Error):
+            self.respond({"error": "Private proposal storage unavailable."}, 503)
 
     def demo_enrichment(self, decision=None):
         if not self.server.demo_enrichment:
@@ -415,7 +439,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Storage operation failed"}, 500)
 
 
-def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None, demo_enrichment=None, offline_queue_path=None):
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None, demo_enrichment=None, offline_queue_path=None, demo_taxonomy=None):
     if address[0] != LOOPBACK:
         raise ValueError("editor_must_bind_loopback")
     server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
@@ -425,6 +449,7 @@ def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_revie
     server.demo_release = demo_release if server.visual_review else None
     server.demo_enrichment = demo_enrichment if server.visual_review else None
     server.offline_queue_path = offline_queue_path if server.visual_review else None
+    server.demo_taxonomy = demo_taxonomy if server.visual_review else None
     server.authority = f"{LOOPBACK}:{server.server_address[1]}"
     server.origin = f"http://{server.authority}"
     return server

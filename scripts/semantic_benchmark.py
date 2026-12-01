@@ -49,7 +49,9 @@ def report(label, predictions, examples):
         correct_category += result.category_id == example.category
         correct_dimension += result.dimension_id == example.category.split("-", 1)[0]
     status = Counter(result.status for result in predictions)
+    eligible = sum(example.category is not None for example in examples)
     print(f"{label}: category precision {correct_category}/{assigned}; dimension precision {correct_dimension}/{assigned}; "
+          f"category recall {correct_category}/{eligible}; dimension recall {correct_dimension}/{eligible}; "
           f"coverage {assigned}/{len(examples)}; abstention {len(examples) - assigned}/{len(examples)} "
           f"({status['ambiguous']} ambiguous, {status['unclassified']} unclassified)")
     reasons = Counter(result.reason for result in predictions)

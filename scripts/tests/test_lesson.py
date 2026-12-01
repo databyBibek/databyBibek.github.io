@@ -1,0 +1,54 @@
+from dataclasses import replace
+import unittest
+
+from grounded_drafts.contracts import DraftKind, DraftRequest, EvidenceItem, EvidenceKind, EvidenceRef, SectionRole
+from grounded_drafts.lesson import LessonKind, ProposedClaim, compose_lesson
+from private_library.contracts import Page, Rights
+
+
+class LessonTests(unittest.TestCase):
+    def setUp(self):
+        self.ref = EvidenceRef("synthetic-reference-id", "5", "unit", Page(2))
+        self.excerpt = "A queue holds pending tasks."
+        evidence = EvidenceItem(self.ref, self.excerpt, EvidenceKind.LEARNING, SectionRole.CONTEXT,
+                                Rights("owned", "internal", True, "denied"), "usable", True, True)
+        self.request = DraftRequest("fixture", "Queue basics", DraftKind.ARTICLE, (evidence,), (self.ref,),
+                                    approved_plan=True)
+
+    def test_new_teaching_text_requires_independent_support_and_keeps_revision(self):
+        class Proposer:
+            def propose(self, excerpts, kind):
+                assert excerpts == ("A queue holds pending tasks.",)
+                return (ProposedClaim("Pending tasks can wait in a queue.", (0,)),)
+
+        class ReviewedFixture:
+            def verify(self, text, evidence, kind):
+                return (text, evidence) == ("Pending tasks can wait in a queue.", ("A queue holds pending tasks.",))
+
+        for kind in (LessonKind.EXPLANATION, LessonKind.RESEARCH, LessonKind.RETROSPECTIVE, LessonKind.SERIES, LessonKind.TROUBLESHOOTING):
+            lesson = compose_lesson(self.request, kind, provider=Proposer(), verifier=ReviewedFixture())
+            self.assertTrue(lesson.review_required)
+            self.assertEqual(lesson.claims[0][1], (self.ref,))
+            self.assertNotEqual(lesson.claims[0][0], self.excerpt)
+            self.assertNotIn("synthetic-reference-id", repr(lesson))
+        self.assertIsNone(compose_lesson(self.request, LessonKind.CASE_STUDY,
+                                         provider=Proposer(), verifier=ReviewedFixture()))
+
+    def test_fabrication_sensitive_text_and_unreviewed_evidence_hold(self):
+        class Proposer:
+            def __init__(self, text):
+                self.text = text
+
+            def propose(self, excerpts, kind):
+                return (ProposedClaim(self.text, (0,)),)
+
+        class Reject:
+            def verify(self, *args):
+                return False
+
+        self.assertIsNone(compose_lesson(self.request, LessonKind.RESEARCH,
+                                         provider=Proposer("Queues guarantee instant execution."), verifier=Reject()))
+        denied = replace(self.request, evidence=(replace(self.request.evidence[0], approved_for_drafting=False),))
+        self.assertIsNone(compose_lesson(denied, LessonKind.TUTORIAL, provider=Proposer(self.excerpt), verifier=Reject()))
+        self.assertIsNone(compose_lesson(self.request, LessonKind.EXPLANATION,
+                                         provider=Proposer("Contact alice@example.org."), verifier=Reject()))

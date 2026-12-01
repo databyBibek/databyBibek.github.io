@@ -7,7 +7,10 @@ import json
 from document_intake.contracts import Source
 from document_intake.engine import DocumentExtractor
 from editorial_intelligence import Evidence, Finding, Proposal, plan_editorial
-from grounded_drafts.contracts import DraftKind, EvidenceKind, EvidenceRef, SectionRole
+from grounded_drafts.contracts import (
+    DraftKind, DraftRequest, EvidenceItem, EvidenceKind, EvidenceRef, SectionRole,
+)
+from grounded_drafts.lesson import LessonKind, ProposedClaim, compose_lesson
 from private_draft_handoff import HandoffRequest, UnitDesignation, handoff_private_draft
 from knowledge_classifier import KnowledgeClassifier, load_taxonomy
 from media_intelligence.contracts import MediaInfo, SourceRevision, Stream, TimeSpan, TranscriptSegment
@@ -15,6 +18,7 @@ from private_library.contracts import DiscoverySnapshot, Observation, Rights, So
 from private_library.document_bridge import project_document
 from private_library.multimodal_bridge import project_image, project_transcript
 from private_library.relationship_contracts import Ref
+from private_library.taxonomy_proposals import TaxonomyProposal, propose_taxonomy
 from private_operations.intake import (
     PROVIDER, SCOPE, Policy, RetryableSyntheticRead, SyntheticOperationsRegistry, run_synthetic_tick,
 )
@@ -124,6 +128,8 @@ def run_multimodal_demo(path, *, editor_database=None):
         ).to_json()))
         conflict = registry.assess_pair(before, Ref("revision", network.source_id, "2"))
         draft_id = None
+        lesson_preview = None
+        taxonomy_id = None
         if editor_database is not None:
             state = registry.get_revision(network.source_id, "2")
             rendition_unit, = registry.read_units(network.source_id, "2")
@@ -144,6 +150,34 @@ def run_multimodal_demo(path, *, editor_database=None):
             if imported.status not in {"staged", "reused"}:
                 raise RuntimeError("synthetic_draft_not_staged")
             draft_id = imported.draft_id
+            taxonomy_id = propose_taxonomy(registry, TaxonomyProposal(
+                "D01", "Forwarding verification labs",
+                "Review whether repeatable lab verification deserves a dedicated learning subcategory.",
+                Ref("unit", ref.source_id, ref.revision, ref.unit_key), "D01-routing-and-switching",
+            ))
+            lesson_evidence = EvidenceItem(ref, rendition_unit.unit.text, EvidenceKind.REFERENCE,
+                                           SectionRole.CONTEXT, state.rights, "usable", True, True)
+
+            class FixtureProposer:
+                def propose(self, excerpts, kind):
+                    return (ProposedClaim("Use the routing table to guide checks of packet forwarding.", (0,)),)
+
+            class FixtureVerifier:
+                def verify(self, claim_text, excerpts, kind):
+                    return (claim_text == "Use the routing table to guide checks of packet forwarding."
+                            and excerpts == (NETWORK.replace(b"30 seconds", b"60 seconds").decode("ascii"),))
+
+            lesson = compose_lesson(
+                DraftRequest("synthetic-routing-lesson", "Sample routing explanation", DraftKind.ARTICLE,
+                             (lesson_evidence,), (ref,), approved_plan=True),
+                LessonKind.EXPLANATION, provider=FixtureProposer(), verifier=FixtureVerifier(),
+            )
+            if lesson is None:
+                raise RuntimeError("synthetic_lesson_not_verified")
+            lesson_preview = {
+                "title": lesson.title, "claim": lesson.claims[0][0], "exercise": lesson.exercise,
+                "evidence_revision": ref.revision,
+            }
 
         classifier = KnowledgeClassifier(load_taxonomy())
         classification = {"classified": 0, "ambiguous": 0, "unclassified": 0, "held_evidence": 0}
@@ -163,5 +197,7 @@ def run_multimodal_demo(path, *, editor_database=None):
         "duplicate_verified": exact.disposition == "identical_source",
         "conflict_candidate": conflict.disposition == "conflict_candidate",
         "demo_draft_id": draft_id,
+        "lesson_preview": lesson_preview,
+        "taxonomy_proposal_id": taxonomy_id,
         "relationship_ids": conflict.relationship_ids,
     }

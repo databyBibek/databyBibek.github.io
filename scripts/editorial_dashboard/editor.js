@@ -516,6 +516,13 @@ async function navigate(page) {
                     for (const name of ["Queue capacity planning notes · Markdown", "Lab inventory · Spreadsheet",
                                         "Synthetic switch cabinet · Photograph"]) addText(examples, "li", name);
                     pagePanel.appendChild(examples);
+                    const lesson = overview.synthetic_intake?.lesson_preview;
+                    if (lesson) {
+                        addText(pagePanel, "h3", lesson.title);
+                        addText(pagePanel, "p", "Private fixture · Review required · Source revision " + lesson.evidence_revision);
+                        addText(pagePanel, "p", lesson.claim);
+                        addText(pagePanel, "p", lesson.exercise);
+                    }
                     const candidates = document.createElement("div");
                     pagePanel.appendChild(candidates);
                     const render = entries => {
@@ -548,7 +555,39 @@ async function navigate(page) {
                         }
                     };
                     const choices = await request("/api/demo-enrichment");
-                    if (sequence === navigationRequest) render(choices);
+                    if (sequence !== navigationRequest) return;
+                    render(choices);
+                    const taxonomy = await request("/api/demo-taxonomy");
+                    if (sequence !== navigationRequest || !csrfToken) return;
+                    const proposalPanel = document.createElement("section");
+                    pagePanel.appendChild(proposalPanel);
+                    const renderProposal = proposal => {
+                        proposalPanel.replaceChildren();
+                        addText(proposalPanel, "h3", "Private taxonomy proposal");
+                        addText(proposalPanel, "p", proposal.label + " · " + proposal.outcome);
+                        addText(proposalPanel, "p", proposal.rationale);
+                        if (proposal.outcome !== "proposed") return;
+                        for (const [outcome, label] of [["verified", "Verify proposal"], ["rejected", "Reject proposal"]]) {
+                            const button = addText(proposalPanel, "button", label);
+                            button.type = "button";
+                            button.addEventListener("click", async () => {
+                                if (sequence !== navigationRequest || !csrfToken) return;
+                                for (const control of proposalPanel.querySelectorAll("button")) control.disabled = true;
+                                try {
+                                    const updated = await request("/api/demo-taxonomy", {
+                                        method: "POST", headers: {"Content-Type": "application/json"},
+                                        body: JSON.stringify({count: proposal.count, outcome})
+                                    });
+                                    if (sequence === navigationRequest && csrfToken) renderProposal(updated);
+                                } catch {
+                                    if (sequence === navigationRequest && csrfToken) {
+                                        addText(proposalPanel, "p", "Review unavailable. Reopen the source library to reload.");
+                                    }
+                                }
+                            });
+                        }
+                    };
+                    renderProposal(taxonomy);
                 }
             } else {
                 addText(pagePanel, "h2", page === "Dashboard" ? "Recent drafts" : "Recent workspace activity");

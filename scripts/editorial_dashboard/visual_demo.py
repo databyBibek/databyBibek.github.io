@@ -90,6 +90,7 @@ def main():
         registry_path = root / "sample-intake.sqlite3"
         intake = run_multimodal_demo(registry_path, editor_database=storage.DATABASE)
         relationships = intake.pop("relationship_ids")
+        taxonomy_id = intake.pop("taxonomy_proposal_id")
         draft_id = intake.pop("demo_draft_id")
         text = NETWORK.replace(b"30 seconds", b"60 seconds").decode("ascii")
         candidate = ReleaseCandidate(
@@ -99,7 +100,7 @@ def main():
         )
         with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port),
                                visual_review=True, intake_report=intake, demo_release=(draft_id, candidate),
-                               demo_enrichment=(registry_path, relationships), offline_queue_path=queue_path) as server:
+                               demo_enrichment=(registry_path, relationships), offline_queue_path=queue_path, demo_taxonomy=(registry_path, taxonomy_id)) as server:
             print(server.origin, flush=True)
             if provided is None:
                 print("Temporary owner secret:", secret, flush=True)
