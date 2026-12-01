@@ -155,3 +155,48 @@ class StudioPublicationTests(unittest.TestCase):
         with storage.connect() as db:
             self.assertEqual(db.execute("SELECT count(*) FROM editorial_release_rehearsals").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT count(*) FROM editorial_release_packages").fetchone()[0], 1)
+
+    def test_editorial_audit_survives_withdrawal_and_excludes_draft_content(self):
+        from editorial_dashboard.activity import recent_activity
+        from editorial_dashboard.website_settings import initialize_settings
+
+        initialize_settings()
+        self.approve(1)
+        transition(self.draft["id"], 1, "return")
+        transition(self.draft["id"], 1, "return")
+        with storage.connect() as db:
+            rows = db.execute("SELECT action, previous_state, next_state FROM editorial_review_events ORDER BY id")
+            self.assertEqual([tuple(row) for row in rows], [
+                ("submit", "draft", "review"), ("approve", "review", "approved"),
+                ("return", "approved", "draft"),
+            ])
+        activity = recent_activity()
+        self.assertIn("Editorial review updated · return", {item["kind"] for item in activity})
+        self.assertNotIn(self.candidate.title, repr(activity))
+        self.assertNotIn(self.candidate.body, repr(activity))
+
+    def test_preview_recovery_rebuilds_missing_pointer_from_exact_verified_history(self):
+        from editorial_dashboard.publication import preview_content_index, recover_preview_destination
+
+        self.approve(1)
+        staged = stage_owner_release(self.action, self.candidate, authenticate_owner=lambda _: "owner",
+                                     synchronize_preview=True)
+        with storage.connect() as db:
+            db.execute("DELETE FROM editorial_preview_destinations")
+        options = dict(credential="session", confirmed=True, authenticate_owner=lambda _: "owner")
+        with self.assertRaisesRegex(ReleaseRejected, "preview_history_unavailable"):
+            recover_preview_destination(staged.canonical_path, "wrong-revision", **options)
+        self.assertEqual(preview_content_index(), ())
+        self.assertTrue(recover_preview_destination(staged.canonical_path, staged.revision_id, **options))
+        self.assertEqual(preview_content_index(), staged_content_index())
+        self.assertFalse(recover_preview_destination(staged.canonical_path, staged.revision_id, **options))
+        with storage.connect() as db:
+            self.assertEqual([row[0] for row in db.execute(
+                "SELECT action FROM editorial_preview_journal ORDER BY sequence"
+            )], ["synchronized", "restored"])
+            db.execute("DELETE FROM editorial_preview_destinations")
+            db.execute("UPDATE editorial_release_packages SET markdown = ?", (b"altered",))
+        with self.assertRaisesRegex(ReleaseRejected, "release_package_unavailable"):
+            recover_preview_destination(staged.canonical_path, staged.revision_id, **options)
+        with storage.connect() as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM editorial_preview_destinations").fetchone()[0], 0)

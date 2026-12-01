@@ -602,7 +602,14 @@ async function navigate(page) {
             : result.items.map(entry => entry.item_key + " · Revision " + entry.revision);
         const list = document.createElement("ul");
         list.className = "studio-rows";
-        for (const item of items) addText(list, "li", item);
+        for (const [index, item] of items.entries()) {
+            const row = document.createElement("li");
+            list.appendChild(row);
+            addText(row, "span", item);
+            if (releases && result[index].preview_synchronized) {
+                addText(row, "small", " · Synchronized to the private preview");
+            }
+        }
         if (!items.length) addText(pagePanel, "p", releases ? "No packages have been staged." : "No private media descriptors yet.");
         else pagePanel.appendChild(list);
 

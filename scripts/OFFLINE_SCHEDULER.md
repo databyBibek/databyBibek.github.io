@@ -20,3 +20,9 @@ PYTHONPATH=scripts python -m private_pilot.offline_queue "$queue_dir/queue.sqlit
 The first run seeds only built-in fixtures. The second completes one task, holds one and leaves another queued for a future due time. The third reopens the same queue without repeating completed work. Run the existing [visual demo](LOCAL_VISUAL_REVIEW.md) and sign in to view **Offline Queue** in an isolated workspace.
 
 Tests cover a real process exit, expiry and restart, loss of acknowledgement after commitment, stale finalizers, concurrent claims, retry backoff, idempotent enqueue, capacity, changed revisions, revoked rights, and SQLite integrity and foreign keys. The read-only HTTP summary requires an authenticated session and contains no source content, source identifiers, or lease credentials.
+
+## Audit and preview recovery follow-up
+
+The existing Activity Logs view includes append-only submit, approve and return events for each exact draft revision. Event writes share the review transaction, so rejected or stale actions cannot add an audit record. Older database rows still appear as legacy snapshots. No previous event history is inferred or backdated.
+
+A synchronization journal records the exact owner-authorized revisions applied to the private preview destination. Recovery can rebuild a missing pointer from the latest journal entry only after authorization, revision matching, and package integrity checks. Replaying the repair is idempotent. Recovery refuses tampered packages, a mismatched current pointer, or a revoked owner session. The private preview index checks its destination pointers against the original release and package. The Studio marks staged entries that match that synchronized index. No public destination or unattended publisher is enabled.

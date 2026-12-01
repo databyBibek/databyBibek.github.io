@@ -43,6 +43,30 @@ def initialize_review():
         """)
 
 
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS editorial_review_events (
+                id INTEGER PRIMARY KEY,
+                draft_id INTEGER NOT NULL REFERENCES drafts(id),
+                revision INTEGER NOT NULL,
+                content_digest TEXT NOT NULL,
+                action TEXT NOT NULL CHECK(action IN ('submit', 'approve', 'return')),
+                previous_state TEXT NOT NULL,
+                next_state TEXT NOT NULL,
+                occurred_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        db.execute("""CREATE INDEX IF NOT EXISTS editorial_review_events_revision
+                      ON editorial_review_events(draft_id, revision)""")
+
+
+def _record_event(db, draft_id, revision, fingerprint, action, previous_state, next_state):
+    db.execute("""
+        INSERT INTO editorial_review_events
+              (draft_id, revision, content_digest, action, previous_state, next_state)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (draft_id, revision, fingerprint, action, previous_state, next_state))
+
+
 def get_review(draft_id):
     with connect() as db:
         draft = db.execute(
@@ -118,6 +142,8 @@ def transition(draft_id, expected_revision, action):
                 WHERE draft_id = ? AND revision = ?
             """, (draft_id, expected_revision))
 
+            if state != "draft":
+                _record_event(db, draft_id, expected_revision, fingerprint, action, state, "draft")
             return {
                 "draft_id": draft_id,
                 "revision": expected_revision,
@@ -140,6 +166,7 @@ def transition(draft_id, expected_revision, action):
             next_state
         ))
 
+        _record_event(db, draft_id, expected_revision, fingerprint, action, state, next_state)
         return {
             "draft_id": draft_id,
             "revision": expected_revision,

@@ -68,3 +68,9 @@ Follow-up on `ecca291` completed the synthetic relationship review surface in So
 Verified remote starting tip `a8151a7`. Tasks now persist alongside the private registry and recover after process exit or lost acknowledgements. Exact-revision and rights fences cover the pre-read and commit boundaries. The explicitly invoked fixture runner installs no schedules. The authenticated Studio exposes a bounded read-only queue and audit view. See [scheduler details and reproduction](scripts/OFFLINE_SCHEDULER.md).
 
 192 Python tests passed with zero failures or skips. Workflow lint, the production Jekyll build, and desktop, tablet and mobile Chromium acceptance passed, including owner-only queue visibility and the earlier review and release workflow. Next extend the append-only editorial audit and the recoverable private destination index.
+
+### Editorial audit and preview recovery
+
+The scheduler checkpoint is `eddbf0d`. The follow-up added transactional append-only editorial review events and an exact-revision recovery journal for the private preview destination. The audit tests exercise withdrawal and verify that activity excludes draft wording. The recovery tests exercise a missing destination pointer, idempotency, stale input and package tampering. Review these mechanisms in [scheduler and recovery notes](scripts/OFFLINE_SCHEDULER.md). The next independent work is the full cross-store recovery of the offline queue and review journal, then the sandboxed export of the private preview index into a temporary Jekyll output tree. Hosting and live authorizations remain deferred.
+
+The follow-up passed 194 Python regression tests with zero failures or skips, plus Actionlint and the encrypted commissioning drill. Chromium repeated private queue, editorial review, enrichment and release rehearsal at desktop, tablet and mobile sizes. The refreshed public screens were captured separately at 1440×1024 and 390×844 without modifying website code for the capture.

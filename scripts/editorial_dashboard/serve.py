@@ -22,7 +22,7 @@ from .activity import recent_activity
 from .catalog import catalog_history, list_catalog, save_catalog
 from .media_catalog import import_synthetic_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
-from .publication import OwnerAction, ReleaseRejected, stage_owner_release, staged_content_index
+from .publication import OwnerAction, ReleaseRejected, preview_content_index, stage_owner_release, staged_content_index
 from release_validation.gate import digest_candidate
 from private_library.relationship_contracts import Evidence
 from private_operations.intake import SyntheticOperationsRegistry
@@ -185,7 +185,9 @@ class Handler(SimpleHTTPRequestHandler):
                     "synthetic_intake": self.server.intake_report,
                 })
             elif url.path == "/api/staged-releases":
-                self.respond([{"title": entry.title, "path": entry.canonical_path}
+                synchronized = set(preview_content_index())
+                self.respond([{"title": entry.title, "path": entry.canonical_path,
+                               "preview_synchronized": entry in synchronized}
                               for entry in staged_content_index()])
             elif url.path == "/api/catalog-items":
                 query = parse_qs(url.query, max_num_fields=2)
