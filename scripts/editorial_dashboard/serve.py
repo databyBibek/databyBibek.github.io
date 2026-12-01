@@ -26,6 +26,7 @@ from .publication import OwnerAction, ReleaseRejected, stage_owner_release, stag
 from release_validation.gate import digest_candidate
 from private_library.relationship_contracts import Evidence
 from private_operations.intake import SyntheticOperationsRegistry
+from private_operations.scheduler import read_queue_snapshot
 from time import time
 from .review import get_review, initialize_review, transition
 from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
@@ -38,7 +39,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/demo-enrichment", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -164,7 +165,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/demo-enrichment":
+            if url.path == "/api/offline-queue":
+                if self.server.offline_queue_path is None:
+                    self.respond({"enabled": False})
+                else:
+                    self.respond({"enabled": True, **read_queue_snapshot(self.server.offline_queue_path)})
+            elif url.path == "/api/demo-enrichment":
                 self.demo_enrichment()
             elif url.path == "/api/studio-activity":
                 self.respond(recent_activity())
@@ -364,7 +370,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Storage operation failed"}, 500)
 
 
-def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None, demo_enrichment=None):
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None, demo_enrichment=None, offline_queue_path=None):
     if address[0] != LOOPBACK:
         raise ValueError("editor_must_bind_loopback")
     server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
@@ -373,6 +379,7 @@ def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_revie
     server.intake_report = intake_report if server.visual_review else None
     server.demo_release = demo_release if server.visual_review else None
     server.demo_enrichment = demo_enrichment if server.visual_review else None
+    server.offline_queue_path = offline_queue_path if server.visual_review else None
     server.authority = f"{LOOPBACK}:{server.server_address[1]}"
     server.origin = f"http://{server.authority}"
     return server

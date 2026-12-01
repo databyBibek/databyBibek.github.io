@@ -27,9 +27,17 @@ mkdirSync(output, {recursive:true});
    await page.getByRole('link',{name:'Introduction to Xerox Workplace Cloud',exact:true}).click();
    await page.getByRole('link',{name:'Enterprise printing learning path'}).waitFor();
    assert.equal((await page.request.get(studio+'/api/studio-activity')).status(),401);
+   assert.equal((await page.request.get(studio+'/api/offline-queue')).status(),401);
    await page.goto(studio);
    await page.getByLabel('Owner access secret').fill(process.env.DBB_VISUAL_DEMO_SECRET);
    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+   await page.getByRole('button',{name:'Offline Queue',exact:true}).click();
+   await page.getByRole('heading',{name:'Tasks and attempts'}).waitFor();
+   for (const state of ['queued', 'completed', 'held']) {
+    await page.getByText(state + ' · 1',{exact:true}).waitFor();
+   }
+   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+   await page.screenshot({path:join(output, 'offline-queue-'+name+'.png')});
    await page.getByRole('button',{name:'Activity Logs',exact:true}).click();
    await page.getByRole('heading',{name:'Sample intake runs'}).waitFor();
    await page.getByText('2 held for evidence review',{exact:false}).waitFor();

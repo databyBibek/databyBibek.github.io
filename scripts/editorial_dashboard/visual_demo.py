@@ -6,7 +6,10 @@ from pathlib import Path
 from secrets import token_urlsafe
 from shutil import copyfile
 from tempfile import TemporaryDirectory
+from time import time
 
+from private_operations.scheduler import OfflineScheduler
+from private_pilot.offline_queue import MIME, extract, initialize
 from private_pilot.multimodal_demo import NETWORK, run_multimodal_demo
 from release_validation.gate import Claim, Evidence, ReleaseCandidate
 
@@ -69,6 +72,10 @@ def main():
         for route in serve.STATIC_ROUTES - {"/"}:
             name = route.lstrip("/")
             copyfile(serve.ROOT / name, static / name)
+        queue_path = root / "offline-queue.sqlite3"
+        with OfflineScheduler(queue_path, supported_mime_types=MIME, clock=time) as queue:
+            initialize(queue)
+            queue.run_due(extract)
         registry_path = root / "sample-intake.sqlite3"
         intake = run_multimodal_demo(registry_path, editor_database=storage.DATABASE)
         relationships = intake.pop("relationship_ids")
@@ -81,7 +88,7 @@ def main():
         )
         with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port),
                                visual_review=True, intake_report=intake, demo_release=(draft_id, candidate),
-                               demo_enrichment=(registry_path, relationships)) as server:
+                               demo_enrichment=(registry_path, relationships), offline_queue_path=queue_path) as server:
             print(server.origin, flush=True)
             if provided is None:
                 print("Temporary owner secret:", secret, flush=True)

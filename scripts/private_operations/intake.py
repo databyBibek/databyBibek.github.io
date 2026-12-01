@@ -222,7 +222,8 @@ def _run(registry, snapshot, extract, policy, counts):
             counts["job_limit"] += 1
             continue
         claims += 1
-        lease = registry.claim(item.source_id, lease_seconds=policy.lease_seconds, retry_failed=status == "failed")
+        lease = registry.claim(item.source_id, lease_seconds=policy.lease_seconds, retry_failed=status == "failed",
+                               expected_revision=item.revision)
         if lease is None:
             state = registry.get_revision(item.source_id, item.revision)
             if state.status == "duplicate":

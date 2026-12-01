@@ -436,6 +436,7 @@ const navigation = [
     "Media Library",
     "Revision History",
     "Website Settings",
+    "Offline Queue",
     "Activity Logs"
 ];
 
@@ -605,6 +606,40 @@ async function navigate(page) {
         if (!items.length) addText(pagePanel, "p", releases ? "No packages have been staged." : "No private media descriptors yet.");
         else pagePanel.appendChild(list);
 
+    } else if (page === "Offline Queue") {
+        const queue = await request("/api/offline-queue");
+        if (sequence !== navigationRequest || !csrfToken) return;
+        addText(pagePanel, "h2", "Offline processing queue");
+        addText(pagePanel, "p", "Work runs only when explicitly invoked.");
+        if (queue.enabled) {
+            const totals = document.createElement("ul");
+            totals.className = "studio-rows";
+            for (const [state, count] of Object.entries(queue.counts)) {
+                addText(totals, "li", state.replaceAll("_", " ") + " · " + count);
+            }
+            pagePanel.appendChild(totals);
+            addText(pagePanel, "h3", "Tasks and attempts");
+            const tasks = document.createElement("ul");
+            tasks.className = "studio-rows";
+            for (const task of queue.tasks) {
+                const date = new Date((task.expires_at ?? task.due_at) * 1000);
+                const when = Number.isFinite(date.getTime()) ? date.toISOString() : "out of date range";
+                const timing = task.status === "queued" ? " · due " + when
+                    : task.status === "leased" ? " · lease ends " + when : "";
+                addText(tasks, "li", task.task_id.slice(0, 8) + " · " + task.status.replaceAll("_", " ")
+                    + " · " + task.attempts + (task.attempts === 1 ? " attempt" : " attempts") + timing);
+            }
+            pagePanel.appendChild(tasks);
+            addText(pagePanel, "h3", "Recent queue events");
+            const events = document.createElement("ol");
+            events.className = "studio-rows";
+            for (const entry of queue.events) {
+                addText(events, "li", entry.event.replaceAll("_", " ") + " · " + entry.task_id.slice(0, 8));
+            }
+            pagePanel.appendChild(events);
+        } else {
+            addText(pagePanel, "p", "No offline queue is attached to this workspace.");
+        }
     } else if (page === "Revision History") {
         await loadHistory();
 
