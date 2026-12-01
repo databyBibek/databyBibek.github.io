@@ -17,6 +17,7 @@ class BudgetTests(unittest.TestCase):
     def setUp(self):
         self.path = Path(self.enterContext(TemporaryDirectory())) / "budget.db"
         self.limits = InferenceLimits(4, 16, 16, 32, 12)
+        SQLiteBudget(self.path).initialize(self.limits)
 
     def broker(self, limits=None, adapter=None):
         return InferenceBroker(limits or self.limits, {"fixture": ApprovedProvider("echo", adapter or Echo(), 3)},
@@ -50,3 +51,8 @@ class BudgetTests(unittest.TestCase):
         self.path.write_bytes(b"corrupt")
         self.path.chmod(0o600)
         self.assertEqual(self.call(self.broker()), InferenceStatus.BUDGET_UNAVAILABLE)
+
+    def test_missing_ledger_does_not_reset_budget(self):
+        self.path.unlink()
+        self.assertEqual(self.call(self.broker()), InferenceStatus.BUDGET_UNAVAILABLE)
+        self.assertFalse(self.path.exists())

@@ -14,21 +14,31 @@ class SQLiteBudget:
     def __init__(self, path):
         self.path = Path(path)
 
-    def _open(self, limits):
-        db = sqlite3.connect(_private_database(self.path), timeout=2)
+    def initialize(self, limits):
+        """Explicit synthetic commissioning. Runtime never provisions a missing quota."""
+        connection, _ = self._open(limits, initialize=True)
+        with closing(connection) as db, db:
+            pass
+
+    def _open(self, limits, *, initialize=False):
+        if not initialize and not self.path.is_file():
+            raise ValueError("budget_missing")
+        path = _private_database(self.path, create=initialize)
+        db = sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=2)
         try:
             db.execute("PRAGMA trusted_schema = OFF")
             db.execute("PRAGMA synchronous = FULL")
             db.execute("BEGIN IMMEDIATE")
             policy = json.dumps(astuple(limits), separators=(",", ":"))
-            db.execute("""CREATE TABLE IF NOT EXISTS inference_budget(
+            if initialize:
+                db.execute("""CREATE TABLE IF NOT EXISTS inference_budget(
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 policy TEXT NOT NULL,
                 requests INTEGER NOT NULL CHECK (requests >= 0),
                 output INTEGER NOT NULL CHECK (output >= 0),
                 cost INTEGER NOT NULL CHECK (cost >= 0)
             )""")
-            db.execute("INSERT OR IGNORE INTO inference_budget VALUES (1, ?, 0, 0, 0)", (policy,))
+                db.execute("INSERT OR IGNORE INTO inference_budget VALUES (1, ?, 0, 0, 0)", (policy,))
             saved, *values = db.execute(
                 "SELECT policy, requests, output, cost FROM inference_budget WHERE id = 1"
             ).fetchone()

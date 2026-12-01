@@ -34,7 +34,7 @@ class LeaseRejected(RuntimeError):
     """The worker no longer owns a valid and authorized claim."""
 
 
-def _private_database(path):
+def _private_database(path, *, create=True):
     path = Path(path)
     parent = path.parent.resolve(strict=True)
     if (
@@ -47,11 +47,12 @@ def _private_database(path):
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise PermissionError("Private registry directory must be owner-only.")
     path = parent / path.name
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        os.close(fd)
-    except FileExistsError:
-        pass
+    if create:
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            os.close(fd)
+        except FileExistsError:
+            pass
     info = path.lstat()
     if (
         not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
