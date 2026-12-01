@@ -1,0 +1,68 @@
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from editorial_dashboard import storage
+from editorial_dashboard.publication import OwnerAction, stage_owner_release
+from editorial_dashboard.review import initialize_review, transition
+from publication_rehearsal import ReleaseRejected
+from release_validation.gate import Claim, Evidence, ReleaseCandidate, digest_candidate
+
+
+class StudioPublicationTests(unittest.TestCase):
+    def setUp(self):
+        sandbox = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.multiple(storage, ROOT=sandbox, DATABASE=sandbox / "studio.db"))
+        storage.initialize()
+        initialize_review()
+        body = "A queue holds pending jobs."
+        self.draft = storage.create_draft("Queue basics", body)
+        self.candidate = ReleaseCandidate(
+            "synthetic", self.draft["title"], body, "/blog/queue-basics/",
+            (Claim(body, ("public-evidence",)),),
+            (Evidence("public-evidence", body, "https://example.org/queue", True, True),),
+        )
+        self.action = OwnerAction(self.draft["id"], 1, digest_candidate(self.candidate),
+                                  None, "synthetic-session", True)
+
+    def stage(self, action=None, candidate=None):
+        return stage_owner_release(
+            action or self.action, candidate or self.candidate,
+            authenticate_owner=lambda token: "owner" if token == "synthetic-session" else None,
+        )
+
+    def approve(self, revision):
+        transition(self.draft["id"], revision, "submit")
+        transition(self.draft["id"], revision, "approve")
+
+    def test_owner_action_editorial_approval_and_retry(self):
+        self.approve(1)
+        with self.assertRaisesRegex(ReleaseRejected, "explicit_owner_action_required"):
+            self.stage(replace(self.action, confirm_publication=False))
+        with self.assertRaisesRegex(ReleaseRejected, "owner_authentication_required"):
+            self.stage(replace(self.action, session_credential="expired"))
+        first = self.stage()
+        self.assertEqual(first, self.stage())
+        with storage.connect() as db:
+            count = db.execute("SELECT count(*) FROM editorial_release_rehearsals").fetchone()[0]
+        self.assertEqual(count, 1)
+
+    def test_review_and_exact_revision_and_grounding_required(self):
+        with self.assertRaisesRegex(ReleaseRejected, "editorial_review_required"):
+            self.stage()
+        self.approve(1)
+        with self.assertRaisesRegex(ReleaseRejected, "release_validation_failed"):
+            self.stage(replace(self.action, candidate_digest="forged"))
+        with self.assertRaisesRegex(ReleaseRejected, "candidate_content_mismatch"):
+            self.stage(candidate=replace(self.candidate, title="Changed"))
+        storage.save_draft("Updated", self.draft["content"], 1, self.draft["id"])
+        with self.assertRaisesRegex(ReleaseRejected, "draft_revision_mismatch"):
+            self.stage()
+
+    def test_approval_does_not_make_private_evidence_publishable(self):
+        self.approve(1)
+        prohibited = replace(self.candidate, evidence=(replace(self.candidate.evidence[0], rights_authorized=False),))
+        with self.assertRaisesRegex(ReleaseRejected, "release_validation_failed"):
+            self.stage(replace(self.action, candidate_digest=digest_candidate(prohibited)), prohibited)

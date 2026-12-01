@@ -1,7 +1,10 @@
 """Private website configuration drafts."""
 
 import json
-from storage import connect
+if __package__:
+    from .storage import connect
+else:
+    from storage import connect
 
 DEFAULTS = {
     "site_name": "Data by Bibek",

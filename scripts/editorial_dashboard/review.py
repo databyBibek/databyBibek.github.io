@@ -5,7 +5,10 @@ Not a production release authorization mechanism.
 
 import hashlib
 import json
-from storage import connect
+if __package__:
+    from .storage import connect
+else:
+    from storage import connect
 
 
 def digest(row):
