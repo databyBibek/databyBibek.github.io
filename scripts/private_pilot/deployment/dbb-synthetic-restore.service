@@ -12,7 +12,7 @@ WorkingDirectory=/opt/dbb-synthetic/release
 Environment=PYTHONPATH=/opt/dbb-synthetic/release/scripts
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStartPre=/usr/bin/mountpoint --quiet /srv/dbb-synthetic
-ExecStart=/opt/dbb-synthetic/venv/bin/python -m private_pilot.restore_drill --scratch /srv/dbb-synthetic/scratch
+ExecStart=/opt/dbb-synthetic/venv/bin/python -m private_pilot.commission --scratch /srv/dbb-synthetic/scratch
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=

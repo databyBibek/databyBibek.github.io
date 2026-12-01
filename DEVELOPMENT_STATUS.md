@@ -38,3 +38,11 @@ The subsequent checkpoint adds a durable synthetic SQLite budget with process-sa
 Verification completed with 174 Python regression tests, Actionlint, production Jekyll comparison across 27 outputs, Chromium public navigation and consent at four sizes, Studio and catalog checks at desktop and mobile sizes, and an encrypted synthetic restore with two valid SQLite databases and ciphertext tampering rejected.
 
 Production acceptance remains pending. Next isolate an approved synthetic host, then commission owner identity and recovery before requesting any live access.
+
+## Private commissioning handoff
+
+Recovered `6f80c5d` as the verified remote tip before development. It includes the full Phase C CI dependency set, staged package-to-ledger consistency validation, and conservative budget reconciliation. The local commissioning command now exercises a stale budget restore alongside the encrypted two-store recovery. A missing budget policy row blocks provider dispatch. The dormant service invokes the combined synthetic exercise.
+
+178 Python tests passed, including local OCR and media tests. Both workflows passed Actionlint. The production Jekyll build retained all 27 baseline outputs after normalizing generated XML metadata. Chromium passed the Studio and catalog checks at desktop and mobile sizes, the real loopback owner API smoke, and public navigation and consent checks at four viewport sizes. The commissioning command reported two restored stores, two integrity checks, one cross-store check, success reconciling the budget and ciphertext tampering rejected.
+
+Software is ready to commission on a separately approved **synthetic-only private cloud host**. The host, TLS, identity, storage and backup controls still require target-environment verification. See the [pilot commissioning plan](scripts/PRIVATE_SYNTHETIC_PILOT.md).

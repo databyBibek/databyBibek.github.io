@@ -67,3 +67,17 @@ class BudgetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "trusted_usage_required"):
             ledger.reconcile_recovery(self.limits, None)
         self.assertEqual(self.broker().usage, InferenceUsage(4, 32, 12))
+
+    def test_initialized_ledger_with_missing_policy_row_holds(self):
+        from contextlib import closing
+        import sqlite3
+
+        with closing(sqlite3.connect(self.path)) as conn, conn:
+            conn.execute("DELETE FROM inference_budget")
+        self.assertEqual(self.call(self.broker()), InferenceStatus.BUDGET_UNAVAILABLE)
+
+    def test_pilot_reconciles_stale_budget_before_dispatch(self):
+        from private_pilot.commission import exercise_budget
+
+        exercise_budget(self.path.parent)
+        self.assertEqual(list(self.path.parent.iterdir()), [self.path])

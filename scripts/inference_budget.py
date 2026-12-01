@@ -39,12 +39,12 @@ class SQLiteBudget:
                 cost INTEGER NOT NULL CHECK (cost >= 0)
             )""")
                 db.execute("INSERT OR IGNORE INTO inference_budget VALUES (1, ?, 0, 0, 0)", (policy,))
-            saved, *values = db.execute(
+            row = db.execute(
                 "SELECT policy, requests, output, cost FROM inference_budget WHERE id = 1"
             ).fetchone()
-            if saved != policy or any(type(value) is not int or value < 0 for value in values):
+            if row is None or row[0] != policy or any(type(value) is not int or value < 0 for value in row[1:]):
                 raise ValueError("budget_policy_unavailable")
-            return db, InferenceUsage(*values)
+            return db, InferenceUsage(*row[1:])
         except BaseException:
             db.close()
             raise
