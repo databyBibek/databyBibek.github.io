@@ -107,3 +107,20 @@ class StudioPublicationTests(unittest.TestCase):
             db.execute("UPDATE editorial_release_packages SET markdown = ?", (b"changed",))
         with self.assertRaisesRegex(ReleaseRejected, "release_package_unavailable"):
             staged_content_index()
+
+    def test_staged_index_rejects_release_row_metadata_or_body_mismatch(self):
+        self.approve(1)
+        self.stage()
+        for column, original, changed in (
+            ("title", self.candidate.title, "Changed title"),
+            ("canonical_path", self.candidate.canonical_path, "/blog/changed/"),
+            ("body", self.candidate.body, "Changed body"),
+        ):
+            with self.subTest(column=column):
+                with storage.connect() as db:
+                    db.execute(f"UPDATE editorial_release_rehearsals SET {column} = ?", (changed,))
+                with self.assertRaisesRegex(ReleaseRejected, "release_package_unavailable"):
+                    staged_content_index()
+                with storage.connect() as db:
+                    db.execute(f"UPDATE editorial_release_rehearsals SET {column} = ?", (original,))
+                self.assertEqual(len(staged_content_index()), 1)
