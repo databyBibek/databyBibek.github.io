@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data by Bibek | Editorial Studio</title>
+    <link rel="stylesheet" href="editor.css">
+    <script src="editor.js" defer></script>
+</head>
+<body>
+<header>
+    <h2>Data by Bibek</h2>
+    <span>Editorial Studio · Local Prototype</span>
+</header>
+<div class="workspace">
+    <aside>
+        <h3>Editorial Studio</h3>
+        <p>Dashboard</p>
+        <p class="active">Draft Articles</p>
+        <p>Review Queue</p>
+        <p>Published Articles</p>
+        <p>Revision History</p>
+        <p>Website Settings</p>
+    </aside>
+    <main>
+        <h1>Editorial Workspace</h1>
+        <p>Connecting Technology, Knowledge &amp; Experience.</p>
+        <div class="metrics">
+            <div>Draft Articles<strong>1</strong></div>
+            <div>Published Online<strong>0</strong></div>
+        </div>
+        <section>
+            <span class="status" id="status">Synthetic private draft</span>
+            <h2>Article Editor</h2>
+            <label for="title">Article Title</label>
+            <input id="title" value="Understanding Cloud Printing Architecture">
+            <label for="content">Article Content</label>
+            <textarea id="content" rows="12">Cloud printing provides a centralized approach to managing enterprise printing services.
+
+This is a synthetic demonstration article.</textarea>
+            <div class="actions">
+                <button id="save">Save Draft</button>
+                <button id="preview">Preview</button>
+                <button id="publish" disabled>Simulate Publish</button>
+            </div>
+            <article id="preview-area" hidden></article>
+        </section>
+    </main>
+</div>
+</body>
+</html>
