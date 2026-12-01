@@ -529,6 +529,11 @@ for (const page of navigation) {
 
     sidebar.appendChild(button);
 }
+const catalogLink = document.createElement("a");
+catalogLink.className = "nav-button";
+catalogLink.href = "/catalog.html";
+catalogLink.textContent = "Private Content Catalog";
+sidebar.appendChild(catalogLink);
 
 // Multiple article management.
 const library = document.createElement("section");
