@@ -44,11 +44,35 @@
             <h2>Article Editor</h2>
             <label for="title">Article Title</label>
             <input id="title">
+            <div class="editor-mode">
+                <button id="visual-mode" type="button" aria-pressed="false">Visual editing</button>
+                <button id="restore-visual" type="button" hidden>Restore last synced draft</button>
+                <p id="visual-mode-status" class="editor-help" role="status"></p>
+            </div>
             <div class="editor-comparison">
                 <div class="editor-source">
                     <label for="content">Article Content</label>
                     <p id="formatting-help" class="editor-help">The editor saves Markdown. Select text to format it, or open a live preview.</p>
                     <textarea id="content" rows="12" aria-describedby="formatting-help"></textarea>
+                </div>
+                <div id="visual-source" class="editor-source" hidden>
+                    <p id="visual-help" class="editor-help">Edit the rendered draft. Pasted content is inserted as plain text.</p>
+                    <div id="visual-controls" role="group" aria-label="Visual formatting">
+                        <label for="visual-block-format">Block type</label>
+                        <select id="visual-block-format">
+                            <option value="">Choose format</option>
+                            <option value="p">Paragraph</option>
+                            <option value="h1">Heading 1</option>
+                            <option value="h2">Heading 2</option>
+                            <option value="h3">Heading 3</option>
+                            <option value="blockquote">Quote</option>
+                        </select>
+                        <button type="button" data-command="bold">Bold</button>
+                        <button type="button" data-command="italic">Italic</button>
+                        <button type="button" data-command="insertUnorderedList">Bullet list</button>
+                        <button type="button" data-command="insertOrderedList">Numbered list</button>
+                    </div>
+                    <div id="visual-content" role="textbox" aria-label="Visual article content" aria-multiline="true" aria-describedby="visual-help" contenteditable="false" spellcheck="false"></div>
                 </div>
                 <article id="preview-area" aria-label="Article preview" hidden></article>
             </div>

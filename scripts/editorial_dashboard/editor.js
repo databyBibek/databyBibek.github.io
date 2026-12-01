@@ -14,6 +14,19 @@ const signOut = document.getElementById("sign-out");
 const ownerSecret = document.getElementById("owner-secret");
 const authStatus = document.getElementById("auth-status");
 
+const visualModeButton = document.getElementById("visual-mode");
+const restoreVisualButton = document.getElementById("restore-visual");
+const visualStatus = document.getElementById("visual-mode-status");
+const visualSource = document.getElementById("visual-source");
+const visualContent = document.getElementById("visual-content");
+const visualControls = document.getElementById("visual-controls");
+const visualBlockFormat = document.getElementById("visual-block-format");
+const markdownSource = content.parentElement;
+let visualMode = false;
+let visualSyncFailed = false;
+let visualRange = null;
+let visualEnvelope = { leading: "", trailing: "" };
+
 let csrfToken = null;
 let sessionEpoch = 0;
 
@@ -72,10 +85,13 @@ function invalidate() {
 }
 
 function applyDraft(draft) {
+    const remainVisual = visualMode && activeDraftId === draft.id;
+    exitVisualMode();
     activeDraftId = draft.id;
     title.value = draft.title;
     content.value = draft.content;
     revision = draft.revision;
+    if (remainVisual) prepareVisualMode();
 
     saved = {
         title: draft.title,
@@ -133,6 +149,7 @@ async function loadHistory() {
                 " into the editor? Unsaved changes will be replaced."
             )) return;
 
+            exitVisualMode();
             title.value = item.title;
             content.value = item.content;
             hidePreview();
@@ -179,7 +196,7 @@ title.addEventListener("input", invalidate);
 content.addEventListener("input", invalidate);
 
 save.addEventListener("click", async () => {
-    if (busy || revision === null) return;
+    if (busy || revision === null || visualSyncFailed) return;
 
     if (!title.value.trim() || !content.value.trim()) {
         status.textContent = "Title and content are required";
@@ -544,7 +561,7 @@ let articlesRequest = 0;
 function canSwitchArticle() {
     if (busy || revision === null) return false;
 
-    if (!saved ||
+    if (!saved || visualSyncFailed ||
         saved.title !== title.value ||
         saved.content !== content.value) {
         return window.confirm(
@@ -614,7 +631,13 @@ function lockEditor(locked) {
     busy = locked;
     title.disabled = locked;
     content.disabled = locked;
-    save.disabled = locked;
+    save.disabled = locked || visualSyncFailed;
+    visualModeButton.disabled = locked;
+    restoreVisualButton.disabled = locked;
+    visualContent.contentEditable = String(visualMode && !locked);
+    for (const control of visualControls.querySelectorAll("select, button")) {
+        control.disabled = locked;
+    }
     newArticle.disabled = locked;
     previewButton.disabled = locked;
     for (const control of toolbar.querySelectorAll("button")) {
@@ -693,51 +716,213 @@ newArticle.addEventListener("click", async () => {
 });
 
 window.addEventListener("beforeunload", event => {
-    if (revision !== null && !saved) {
+    if (revision !== null && (!saved || visualSyncFailed)) {
         event.preventDefault();
         event.returnValue = "";
     }
 });
 
+// Only the supported Markdown subset may enter the editable DOM.
+function escapeVisualText(value) {
+    return value.replace(/[\\`*_\[\]<>~&|]/g, "\\$&");
+}
+
+function visualMarkdown(root) {
+    function inline(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            return escapeVisualText(node.textContent.replace(/\u00a0/g, " "));
+        }
+        const body = () => Array.from(node.childNodes, inline).join("");
+        if (node.nodeName === "BR" && node.parentNode.childNodes.length === 1) return "";
+        if (["B", "STRONG"].includes(node.nodeName)) return "**" + body() + "**";
+        if (["I", "EM"].includes(node.nodeName)) return "*" + body() + "*";
+        if (node.nodeName === "CODE" && /^[^`\r\n]+$/.test(node.textContent)) {
+            return "`" + node.textContent + "`";
+        }
+        throw new Error("Unsupported inline formatting");
+    }
+    function paragraph(node) {
+        return Array.from(node.childNodes, inline).join("")
+            .replace(/^(\s*)([#>]|[+-](?=\s)|\d+\.(?=\s))/, (_, spaces, marker) =>
+                spaces + (marker.endsWith(".") ? marker.slice(0, -1) + "\\." : "\\" + marker));
+    }
+    try {
+        const blocks = [];
+        let pending = [];
+        for (const node of root.childNodes) {
+            const tag = node.nodeName;
+            const heading = /^H([1-6])$/.exec(tag);
+            if (["P", "DIV", "BLOCKQUOTE", "UL", "OL"].includes(tag) || heading) {
+                if (pending.length) blocks.push(paragraph({ childNodes: pending }));
+                pending = [];
+                if (tag === "UL" || tag === "OL") {
+                    const start = tag === "OL" ? Number(node.getAttribute("start") || 1) : 1;
+                    const items = Array.from(node.childNodes, (item, index) => {
+                        if (item.nodeName !== "LI") throw new Error("Unsupported list");
+                        return (tag === "UL" ? "- " : (start + index) + ". ") + paragraph(item);
+                    });
+                    blocks.push(items.join("\n"));
+                } else {
+                    const prefix = heading ? "#".repeat(Number(heading[1])) + " " : tag === "BLOCKQUOTE" ? "> " : "";
+                    blocks.push(prefix + paragraph(node));
+                }
+            } else {
+                pending.push(node);
+            }
+        }
+        if (pending.length) blocks.push(paragraph({ childNodes: pending }));
+        return blocks.join("\n\n");
+    } catch {
+        return null;
+    }
+}
+
+function exitVisualMode() {
+    visualMode = false;
+    visualSyncFailed = false;
+    visualRange = null;
+    visualContent.contentEditable = "false";
+    visualContent.replaceChildren();
+    visualSource.hidden = true;
+    markdownSource.hidden = false;
+    visualModeButton.setAttribute("aria-pressed", "false");
+    restoreVisualButton.hidden = true;
+    visualStatus.textContent = "";
+    save.disabled = busy;
+}
+
+function prepareVisualMode() {
+    const leading = content.value.match(/^\n*/)[0];
+    const rest = content.value.slice(leading.length);
+    const trailing = rest.match(/\n*$/)[0];
+    const core = rest.slice(0, rest.length - trailing.length);
+    const rendered = renderMarkdown(core, 0);
+    if (/^(?: {4}|\t|=+\s*$)/m.test(core) || visualMarkdown(rendered) !== core) {
+        visualStatus.textContent = "This draft contains Markdown outside the visual editor’s supported formats. Continue editing in Markdown.";
+        return;
+    }
+    visualEnvelope = { leading, trailing };
+    visualMode = true;
+    visualContent.replaceChildren(...rendered.childNodes);
+    visualContent.contentEditable = String(!busy);
+    visualSource.hidden = false;
+    markdownSource.hidden = true;
+    visualModeButton.setAttribute("aria-pressed", "true");
+    visualStatus.textContent = "Visual editing is active. Changes are saved as Markdown.";
+}
+
+function syncVisual() {
+    if (!visualMode || busy) return;
+    const raw = visualMarkdown(visualContent);
+    const core = raw?.replace(/^\n+|\n+$/g, "");
+    visualSyncFailed = core == null || visualMarkdown(renderMarkdown(core, 0)) !== core;
+    restoreVisualButton.hidden = !visualSyncFailed;
+    save.disabled = visualSyncFailed;
+    if (visualSyncFailed) {
+        invalidate();
+        visualStatus.textContent = "This edit cannot be saved as Markdown. Undo it or restore the last synced draft.";
+        return;
+    }
+    const markdown = visualEnvelope.leading + raw + visualEnvelope.trailing;
+    if (markdown !== content.value) {
+        content.value = markdown;
+        invalidate();
+    }
+    visualStatus.textContent = "Visual editing is active. Changes are saved as Markdown.";
+}
+
+visualModeButton.addEventListener("click", () => {
+    if (visualMode && !visualSyncFailed) {
+        exitVisualMode();
+        content.focus();
+    } else if (!visualMode) {
+        prepareVisualMode();
+        if (visualMode) visualContent.focus();
+    }
+});
+
+restoreVisualButton.addEventListener("click", () => {
+    exitVisualMode();
+    prepareVisualMode();
+    if (visualMode) visualContent.focus();
+});
+
+document.addEventListener("selectionchange", () => {
+    const selection = window.getSelection();
+    if (visualMode && selection.rangeCount && visualContent.contains(selection.anchorNode) &&
+            visualContent.contains(selection.focusNode)) {
+        visualRange = selection.getRangeAt(0).cloneRange();
+    }
+});
+
+function visualCommand(command, value = null) {
+    if (!visualMode || busy) return;
+    visualContent.focus();
+    if (visualRange && visualContent.contains(visualRange.commonAncestorContainer)) {
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(visualRange);
+    }
+    document.execCommand("styleWithCSS", false, false);
+    document.execCommand(command, false, value);
+    syncVisual();
+}
+
+for (const button of visualControls.querySelectorAll("button")) {
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", () => visualCommand(button.dataset.command));
+}
+visualBlockFormat.addEventListener("change", () => {
+    if (visualBlockFormat.value) visualCommand("formatBlock", visualBlockFormat.value);
+    visualBlockFormat.value = "";
+});
+
+visualContent.addEventListener("input", syncVisual);
+visualContent.addEventListener("paste", event => {
+    event.preventDefault();
+    if (!visualMode || busy) return;
+    const value = event.clipboardData?.getData("text/plain") || "";
+    if (value) document.execCommand("insertText", false, value);
+});
+visualContent.addEventListener("drop", event => event.preventDefault());
+visualContent.addEventListener("beforeinput", event => {
+    if (["insertFromPaste", "insertFromDrop", "insertLineBreak"].includes(event.inputType) ||
+        (event.inputType.startsWith("format") && !["formatBold", "formatItalic"].includes(event.inputType))) {
+        event.preventDefault();
+    }
+});
+
 // Safe Markdown preview using DOM elements.
-function renderMarkdown(markdown) {
+const inlineEscape = /\\([\\`*_\[\]<>~&|#.+-])/g;
+
+function renderMarkdown(markdown, headingOffset = 2) {
     const root = document.createElement("div");
     root.className = "rendered-article";
 
     const lines = markdown.split(/\r?\n/);
 
     function inline(parent, value) {
-        const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+        const pattern = /\\[\\`*_\[\]<>~&|#.+-]|`[^`]+`|\*\*\*(?:\\.|[^*\\])+\*\*\*|\*\*(?:\\.|[^*\\])+\*\*|\*(?:\\.|[^*\\])+\*/g;
         let cursor = 0;
-
         for (const match of value.matchAll(pattern)) {
-            parent.append(
-                document.createTextNode(
-                    value.slice(cursor, match.index)
-                )
-            );
-
+            parent.append(document.createTextNode(value.slice(cursor, match.index)));
             const token = match[0];
-            let element;
-
-            if (token.startsWith("**")) {
-                element = document.createElement("strong");
-                element.textContent = token.slice(2, -2);
-            } else if (token.startsWith("*")) {
-                element = document.createElement("em");
-                element.textContent = token.slice(1, -1);
+            if (token.startsWith("\\")) {
+                parent.append(document.createTextNode(token.slice(1)));
+            } else if (token.startsWith("`")) {
+                addText(parent, "code", token.slice(1, -1));
+            } else if (token.startsWith("***")) {
+                const strong = document.createElement("strong");
+                addText(strong, "em", token.slice(3, -3).replace(inlineEscape, "$1"));
+                parent.appendChild(strong);
             } else {
-                element = document.createElement("code");
-                element.textContent = token.slice(1, -1);
+                const bold = token.startsWith("**");
+                const width = bold ? 2 : 1;
+                addText(parent, bold ? "strong" : "em", token.slice(width, -width).replace(inlineEscape, "$1"));
             }
-
-            parent.appendChild(element);
             cursor = match.index + token.length;
         }
-
-        parent.append(
-            document.createTextNode(value.slice(cursor))
-        );
+        parent.append(document.createTextNode(value.slice(cursor)));
     }
 
     let i = 0;
@@ -774,7 +959,7 @@ function renderMarkdown(markdown) {
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
 
         if (heading) {
-            const level = Math.min(6, heading[1].length + 2);
+            const level = Math.min(6, heading[1].length + headingOffset);
             const element = document.createElement("h" + level);
 
             inline(element, heading[2]);
@@ -836,6 +1021,9 @@ function renderMarkdown(markdown) {
             const list = document.createElement(
                 numbered ? "ol" : "ul"
             );
+            if (numbered) {
+                list.start = Number(line.match(/^\d+/)[0]);
+            }
 
             while (i < lines.length && pattern.test(lines[i])) {
                 const item = document.createElement("li");
@@ -1253,6 +1441,7 @@ function clearSession(message) {
     signInPanel.hidden = false;
     signOut.hidden = true;
     signIn.disabled = false;
+    exitVisualMode();
     title.value = "";
     content.value = "";
     searchInput.value = "";
@@ -1318,7 +1507,7 @@ document.getElementById("sign-in-form").addEventListener("submit", async event =
 
 signOut.addEventListener("click", async () => {
     if (!csrfToken || signOut.disabled) return;
-    const unsaved = (revision !== null && !saved) || settingsDirty;
+    const unsaved = (revision !== null && !saved) || visualSyncFailed || settingsDirty;
     if (unsaved && !window.confirm("Discard unsaved changes and sign out?")) return;
     signOut.disabled = true;
     try {
