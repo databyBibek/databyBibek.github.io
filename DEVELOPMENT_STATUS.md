@@ -1,0 +1,30 @@
+# Autonomous development status
+
+Upstream `main` was verified at `c88fff8` (PR #6). The Phase C consolidation at `419369a` has the same tree. The Editorial Studio checkpoint `460b4d7` was verified on GitHub and integrated with its history. The development review head is `development/autonomous-program`.
+
+| Workstream | Branch | Checkpoint | Verified development capability |
+| --- | --- | --- | --- |
+| D | `development/phase-d-editorial-intelligence` | `de8d93a` | Reviewed editorial plans, dependency holds, typed provenance and bounded novelty hints. |
+| E | `development/phase-e-grounded-drafts` | `d51b92b` | Synthetic private excerpt drafting, replaceable evidence selection and conceptual visual scaffolds. |
+| F | `development/phase-f-release-validation` | `251443a` | Fail-closed rights, claims, disclosure and exact-content review validation. |
+| G | `development/phase-g-publication-rehearsal` | `69ddaf6` | Offline URL-preserving revisions, rollback and replay checks. |
+| H | `development/phase-h-professional-portfolio` | `deb1778` | Isolated synthetic portfolio and contextual inquiry preview. |
+| H.2 | `development/phase-h2-editorial-dashboard` | `460b4d7` | Original private Studio and editable site settings prototype. |
+| H.2 | `development/phase-h2-owner-auth` | `90605f4` | Loopback owner login, expiring sessions, protected APIs and CSRF checks. |
+| H.2 | `development/phase-h2-editor-ux` | `862a82b` | Private login UI, visual Markdown formatting and inert preview, revision history and settings editing. |
+| H.2 | `development/phase-h2-publication-control` | `19fe76c` | Private owner-action audit ledger, current editorial revision fencing, and staged release. |
+| I | `development/phase-i-private-operations` | `ffb8ac3` | Synthetic scheduler tick, bounded retries, leases, typed intake and aggregate reporting. |
+| I | `development/phase-i-private-draft-handoff` | `46d4591` | Synthetic revision-fenced intake-to-draft handoff with private provenance and retry-safe staging. |
+
+Local restore rehearsal recovered both synthetic databases and preserved source rights, typed unclassified evidence, private settings, and revision-specific editorial approval. The public Jekyll build matched its baseline across 27 outputs after normalizing generated feed time, sitemap ordering and static verification files' modification times. Chromium exercised all eight dimension routes, Octal Network navigation, an existing article relationship, responsive layouts and the consent/privacy flow.
+
+Before production, review the [pull request description](scripts/AUTONOMOUS_PROGRAM_PR.md) and the [hosting readiness checklist](scripts/EDITORIAL_STUDIO_HOSTING.md). The first production decision is approval of the hosting, identity and recovery boundary. An authenticated owner must separately initiate every subsequent publication.
+
+## Combined verification on 2026-12-01
+
+- 142 Python regression tests passed with the pinned optional Phase C dependencies and local media and OCR tools. This includes lease recovery, SQLite restore, exact-revision checks, release approval tamper detection, and exclusion of private data. Both workflows passed actionlint.
+- The existing synthetic classifier precision was 17/17 with coverage 17/19 and abstention 2/19. The production-pattern fixture precision was 22/22 with coverage 22/34 and abstention 12/34. These fixtures make no new production accuracy claim.
+- The Studio passed mocked desktop/mobile Chromium tests and a real loopback Chromium check using temporary SQLite for sign-in, draft revision, review, settings and sign-out. The editor has visual Markdown formatting controls and a live preview. Full WYSIWYG editing remains outside this prototype.
+- The production-mode site and browser checks passed with no workflow, taxonomy, template, asset or post changes. Both checkpoints and private tools were absent from Jekyll output.
+
+The next gated milestone is a private synthetic hosting pilot with HTTPS owner identity, recovery and least-privilege validation. After separate Drive and model approvals, commission read-only intake and isolated private generation. Trusted release evidence, an explicit owner action and an isolated publisher are prerequisites for the first real public release.

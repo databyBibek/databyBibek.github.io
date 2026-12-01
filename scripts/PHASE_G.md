@@ -1,0 +1,5 @@
+# Phase G offline release rehearsal
+
+Rehearse a release by submitting the exact candidate, its trusted approval and the expected current revision to the Phase F validator. The in-memory result contains a stable article identifier, canonical path, reviewed title and body, and revision history. Candidate evidence and reviewer details are absent from snapshots. The rehearsal preserves published URL identity, reserves canonical paths, rejects stale writes, and makes identical retries idempotent while they remain the latest revision. Restoring old content creates a fresh revision and requires a valid exact-content approval and fresh validation under the current policy.
+
+The caller owns the synthetic history. This module supplies no durable store, atomic compare-and-swap, Jekyll writer, deployment connector, or production publisher. A future worker must load history from a trusted, transactionally protected registry, resolve reviewer authorization via an independent identity, audit releases in private storage, and enforce explicit deployment approval with a separately scoped publishing identity.

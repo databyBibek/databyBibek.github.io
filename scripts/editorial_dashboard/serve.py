@@ -1,0 +1,294 @@
+"""Local authenticated synthetic editorial dashboard."""
+
+from functools import partial
+from hmac import compare_digest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import re
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlsplit
+
+if __package__:
+    from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
+    from .review import get_review, initialize_review, transition
+    from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
+    from .website_settings import get_settings, initialize_settings, save_settings, settings_history
+else:
+    from owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
+    from review import get_review, initialize_review, transition
+    from storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
+    from website_settings import get_settings, initialize_settings, save_settings, settings_history
+
+
+ROOT = Path(__file__).resolve().parent
+LOOPBACK = "127.0.0.1"
+PORT = 8767
+MAX_BODY_BYTES = 500_000
+FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings"}
+READ_ROUTES = FORM_ROUTES | {"/api/settings-history", "/api/review-queue", "/api/revisions"}
+STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js"}
+
+
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError
+    return result
+
+
+def reject_constant(value):
+    raise ValueError
+
+
+class Handler(SimpleHTTPRequestHandler):
+    timeout = 5
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'self'; "
+            "script-src 'self'; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'none'; "
+            "form-action 'none'"
+        )
+        super().end_headers()
+
+    def log_message(self, format, *args):
+        pass
+
+    def respond(self, data, status=200, *, cookie=None):
+        payload = json.dumps(data).encode("utf-8")
+        self.close_connection = True
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Connection", "close")
+        if cookie is not None:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def valid_boundary(self, *, mutation=False):
+        hosts = self.headers.get_all("Host", [])
+        origins = self.headers.get_all("Origin", [])
+        fetch_sites = self.headers.get_all("Sec-Fetch-Site", [])
+        if fetch_sites not in ([], ["same-origin"], ["none"]):
+            return False
+        return (
+            hosts == [self.server.authority]
+            and (origins == [self.server.origin] or not mutation and not origins)
+        )
+
+    def request_url(self):
+        if not self.path.startswith("/") or self.path.startswith("//"):
+            raise ValueError
+        url = urlsplit(self.path)
+        if url.netloc or url.scheme or url.fragment:
+            raise ValueError
+        return url
+
+    def token(self):
+        return cookie_token(self.headers.get_all("Cookie", []))
+
+    def session(self):
+        return self.server.owner_auth.session(self.token())
+
+    def json_body(self, *, limit=MAX_BODY_BYTES):
+        lengths = self.headers.get_all("Content-Length", [])
+        if (
+            self.headers.get_all("Transfer-Encoding", [])
+            or self.headers.get_all("Content-Type", []) != ["application/json"]
+            or len(lengths) != 1
+            or not re.fullmatch(r"[1-9][0-9]{0,5}", lengths[0])
+        ):
+            raise ValueError
+        length = int(lengths[0])
+        if length > limit:
+            raise OverflowError
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise ValueError
+        payload = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=reject_constant)
+        if not isinstance(payload, dict):
+            raise ValueError
+        return payload
+
+    def do_HEAD(self):
+        self.send_error(405)
+
+    def do_GET(self):
+        if not self.valid_boundary():
+            self.respond({"error": "Request rejected"}, 403)
+            return
+        try:
+            url = self.request_url()
+        except ValueError:
+            self.respond({"error": "Invalid request"}, 400)
+            return
+        if url.path == "/api/session":
+            session = self.session()
+            data = {"authenticated": session is not None}
+            if session is not None:
+                data["csrf_token"] = session.csrf_token
+            self.respond(data)
+            return
+        if url.path in READ_ROUTES:
+            if self.session() is None:
+                self.respond({"error": "Owner login required"}, 401)
+                return
+            self.read_private(url)
+            return
+        if self.path in STATIC_ROUTES:
+            super().do_GET()
+        else:
+            self.respond({"error": "Not found"}, 404)
+
+    def read_private(self, url):
+        try:
+            if url.path == "/api/settings":
+                self.respond(get_settings())
+            elif url.path == "/api/settings-history":
+                self.respond(settings_history())
+            elif url.path == "/api/review-queue":
+                queue = []
+                for draft in list_drafts():
+                    record = get_review(draft["id"])
+                    if record["state"] in ("review", "approved"):
+                        queue.append({**draft, "review_state": record["state"]})
+                self.respond(queue)
+            elif url.path == "/api/drafts":
+                self.respond(list_drafts())
+            else:
+                draft_id = int(parse_qs(url.query, max_num_fields=8).get("id", ["1"])[0])
+                if draft_id <= 0:
+                    raise ValueError
+                draft = get_draft(draft_id)
+                if draft is None:
+                    self.respond({"error": "Article not found"}, 404)
+                elif url.path == "/api/draft":
+                    self.respond(draft)
+                elif url.path == "/api/review":
+                    self.respond(get_review(draft_id))
+                else:
+                    self.respond(get_revisions(draft_id))
+        except ValueError:
+            self.respond({"error": "Invalid article ID"}, 400)
+        except Exception:
+            self.respond({"error": "Storage operation failed"}, 500)
+
+    def do_POST(self):
+        if not self.valid_boundary(mutation=True):
+            self.respond({"error": "Request rejected"}, 403)
+            return
+        if self.path == "/api/login":
+            self.login()
+            return
+        if self.path not in FORM_ROUTES | {"/api/logout"}:
+            self.respond({"error": "Not found"}, 404)
+            return
+
+        session = self.session()
+        if session is None:
+            self.respond({"error": "Owner login required"}, 401)
+            return
+        csrf_values = self.headers.get_all("X-DBB-CSRF", [])
+        if (len(csrf_values) != 1 or not csrf_values[0].isascii()
+                or not compare_digest(csrf_values[0], session.csrf_token)):
+            self.respond({"error": "Request rejected"}, 403)
+            return
+
+        try:
+            data = self.json_body()
+        except OverflowError:
+            self.respond({"error": "Request too large"}, 413)
+            return
+        except (ValueError, TimeoutError, RecursionError):
+            self.respond({"error": "Invalid request"}, 400)
+            return
+
+        if self.path == "/api/logout":
+            self.server.owner_auth.logout(self.token())
+            self.respond({"authenticated": False}, cookie=session_cookie())
+            return
+        self.write_private(data)
+
+    def login(self):
+        try:
+            data = self.json_body(limit=1024)
+            result = self.server.owner_auth.login(data.get("owner_secret"), self.token())
+        except LoginThrottled:
+            self.respond({"error": "Try again later"}, 429)
+            return
+        except OverflowError:
+            self.respond({"error": "Request too large"}, 413)
+            return
+        except (ValueError, TimeoutError, RecursionError):
+            self.respond({"error": "Invalid request"}, 400)
+            return
+        if result is None:
+            self.respond({"error": "Owner login failed"}, 401)
+            return
+        token, session = result
+        self.respond({"authenticated": True, "csrf_token": session.csrf_token}, cookie=session_cookie(token))
+
+    def write_private(self, data):
+        try:
+            if self.path == "/api/settings":
+                self.respond(save_settings(data["configuration"], data["revision"]))
+            elif self.path == "/api/review":
+                if type(data.get("id")) is not int or type(data.get("revision")) is not int:
+                    raise ValueError
+                self.respond(transition(data["id"], data["revision"], data["action"]))
+            elif self.path == "/api/drafts":
+                self.respond(create_draft(data["title"], data["content"]), 201)
+            else:
+                if type(data.get("id", 1)) is not int or type(data.get("revision")) is not int:
+                    raise ValueError
+                self.respond(save_draft(data["title"], data["content"], data["revision"],
+                                        draft_id=data.get("id", 1)))
+        except (ValueError, KeyError, TypeError):
+            self.respond({"error": "Invalid or stale draft. Check content and reload."}, 400)
+        except Exception:
+            self.respond({"error": "Storage operation failed"}, 500)
+
+
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT)):
+    if address[0] != LOOPBACK:
+        raise ValueError("editor_must_bind_loopback")
+    server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
+    server.owner_auth = owner_auth
+    server.authority = f"{LOOPBACK}:{server.server_address[1]}"
+    server.origin = f"http://{server.authority}"
+    return server
+
+
+def main():
+    try:
+        owner_auth = OwnerAuth(os.environ.pop(SECRET_ENV, None))
+    except ValueError:
+        raise SystemExit(f"Set {SECRET_ENV} to a generated owner secret before starting the local studio.") from None
+    initialize()
+    initialize_review()
+    initialize_settings()
+
+    with TemporaryDirectory() as directory:
+        for name in ("index.html", "editor.css", "editor.js"):
+            copyfile(ROOT / name, Path(directory) / name)
+
+        with make_server(owner_auth, directory) as server:
+            print("Editorial Studio:", server.origin, flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+
+
+if __name__ == "__main__":
+    main()
