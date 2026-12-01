@@ -92,3 +92,29 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(calls[-1], ("/drive/v3/files/fixture", {"alt": "media"}, 30))
         with self.assertRaises(ValueError):
             transport.manifest("invalid scope", 10)
+
+    def test_synthetic_raster_import_deduplicates_stripped_preview(self):
+        from base64 import b64encode
+        from io import BytesIO
+        from PIL import Image, PngImagePlugin
+
+        from editorial_dashboard.media_catalog import import_synthetic_raster
+
+        def fixture(label):
+            metadata = PngImagePlugin.PngInfo()
+            metadata.add_text("comment", label)
+            out = BytesIO()
+            with Image.new("RGB", (8, 8)) as image:
+                image.save(out, format="PNG", pnginfo=metadata)
+            return b64encode(out.getvalue()).decode("ascii")
+
+        with patch.multiple(storage, ROOT=self.root, DATABASE=self.root / "editorial"):
+            with self.assertRaisesRegex(ValueError, "synthetic_media_required"):
+                import_synthetic_raster(fixture("one"), synthetic=False)
+            first = import_synthetic_raster(fixture("one"), synthetic=True)
+            second = import_synthetic_raster(fixture("two"), synthetic=True)
+            self.assertEqual(first, second)
+            with storage.connect() as db:
+                png, = db.execute("SELECT png FROM catalog_rasters").fetchone()
+                with Image.open(BytesIO(png)) as image:
+                    self.assertEqual(image.info, {})

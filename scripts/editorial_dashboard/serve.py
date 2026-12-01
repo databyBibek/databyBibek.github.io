@@ -18,6 +18,7 @@ if not __package__:
     __package__ = "editorial_dashboard"
 
 from .catalog import catalog_history, save_catalog
+from .media_catalog import import_synthetic_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
 from .review import get_review, initialize_review, transition
 from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
@@ -29,6 +30,7 @@ LOOPBACK = "127.0.0.1"
 PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
+WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
 READ_ROUTES = FORM_ROUTES | {"/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
@@ -196,7 +198,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/login":
             self.login()
             return
-        if self.path not in FORM_ROUTES | {"/api/logout"}:
+        if self.path not in WRITE_ROUTES | {"/api/logout"}:
             self.respond({"error": "Not found"}, 404)
             return
 
@@ -246,7 +248,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def write_private(self, data):
         try:
-            if self.path == "/api/catalog":
+            if self.path == "/api/catalog-media":
+                self.respond(import_synthetic_raster(data["base64"], synthetic=data["synthetic"]), 201)
+            elif self.path == "/api/catalog":
                 self.respond(save_catalog(data["kind"], data["key"], data["payload"], data["revision"]))
             elif self.path == "/api/settings":
                 self.respond(save_settings(data["configuration"], data["revision"]))

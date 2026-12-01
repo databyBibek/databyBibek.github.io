@@ -24,6 +24,9 @@ function reset() {
     current = null;
     history = [];
     fieldset.disabled = true;
+    byId("catalog-upload").hidden = true;
+    byId("raster").value = "";
+    byId("synthetic").checked = false;
     historyMenu.disabled = true;
     historyButton.disabled = true;
     historyMenu.replaceChildren();
@@ -72,6 +75,7 @@ function show(revisions, item) {
     historyMenu.disabled = history.length === 0;
     historyButton.disabled = history.length === 0;
     render(revisions[0]?.payload);
+    byId("catalog-upload").hidden = item.kind !== "media";
     status.textContent = current.revision ? "Private revision " + current.revision : "New private item.";
     fieldset.disabled = false;
 }
@@ -132,4 +136,34 @@ request("/api/session").then(session => {
     status.textContent = "Load a private item or enter a new key.";
 }).catch(() => {
     status.textContent = "Owner session unavailable.";
+});
+
+byId("import-raster").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const file = byId("raster").files[0];
+    if (!current || current.kind !== "media" || !file || !byId("synthetic").checked || file.size > 100000) {
+        status.textContent = "Select a synthetic raster no larger than 100 KB and confirm it is synthetic.";
+        return;
+    }
+    const id = generation;
+    button.disabled = true;
+    try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let binary = "";
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        if (id !== generation) return;
+        const result = await request("/api/catalog-media", {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "X-DBB-CSRF": csrf},
+            body: JSON.stringify({base64: btoa(binary), synthetic: true})
+        });
+        if (id === generation) {
+            byId("catalog-private_asset_id").value = result.asset_id;
+            status.textContent = "Synthetic raster imported. Save the descriptor to link it.";
+        }
+    } catch (_) {
+        if (csrf && id === generation) status.textContent = "Could not import the synthetic raster.";
+    } finally {
+        button.disabled = false;
+    }
 });
