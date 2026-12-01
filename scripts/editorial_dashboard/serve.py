@@ -17,9 +17,10 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "editorial_dashboard"
 
-from .catalog import catalog_history, save_catalog
+from .catalog import catalog_history, list_catalog, save_catalog
 from .media_catalog import import_synthetic_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
+from .publication import staged_content_index
 from .review import get_review, initialize_review, transition
 from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
 from .website_settings import get_settings, initialize_settings, save_settings, settings_history
@@ -31,7 +32,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -155,7 +156,25 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/catalog":
+            if url.path == "/api/studio-overview":
+                drafts = list_drafts()
+                self.respond({
+                    "draft_count": len(drafts),
+                    "review_count": sum(get_review(draft["id"])["state"] == "review" for draft in drafts),
+                    "latest": [{"title": draft["title"], "revision": draft["revision"]}
+                               for draft in drafts[:4]],
+                    "sample_sources": self.server.visual_review,
+                })
+            elif url.path == "/api/staged-releases":
+                self.respond([{"title": entry.title, "path": entry.canonical_path}
+                              for entry in staged_content_index()])
+            elif url.path == "/api/catalog-items":
+                query = parse_qs(url.query, max_num_fields=2)
+                if ("kind" not in query or set(query) - {"kind", "after"}
+                        or any(len(values) != 1 for values in query.values())):
+                    raise ValueError
+                self.respond(list_catalog(query["kind"][0], after=query.get("after", [""])[0]))
+            elif url.path == "/api/catalog":
                 query = parse_qs(url.query, max_num_fields=2)
                 if set(query) != {"kind", "key"} or any(len(values) != 1 for values in query.values()):
                     raise ValueError
@@ -271,11 +290,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Storage operation failed"}, 500)
 
 
-def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT)):
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False):
     if address[0] != LOOPBACK:
         raise ValueError("editor_must_bind_loopback")
     server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
     server.owner_auth = owner_auth
+    server.visual_review = visual_review is True
     server.authority = f"{LOOPBACK}:{server.server_address[1]}"
     server.origin = f"http://{server.authority}"
     return server

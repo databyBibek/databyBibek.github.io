@@ -481,19 +481,51 @@ async function navigate(page) {
         refreshReview().catch(() => { publish.disabled = true; });
     }
 
-    if (page === "Dashboard") {
-        addText(pagePanel, "h2", "Editorial overview");
-
+    if (page === "Dashboard" || page === "Activity Logs" || page === "Source Library") {
         try {
-            const draft = await request("/api/draft");
+            const overview = await request("/api/studio-overview");
             if (sequence !== navigationRequest) return;
-            addText(pagePanel, "p", "Latest saved article");
-            addText(pagePanel, "h3", draft.title);
-            addText(pagePanel, "p",
-                "Saved revision: " + draft.revision);
+            if (page === "Source Library") {
+                addText(pagePanel, "h2", "Source intake");
+                addText(pagePanel, "p", "Read-only Drive integration is disconnected in this workspace.");
+                if (overview.sample_sources) {
+                    addText(pagePanel, "h3", "Sample sources");
+                    const examples = document.createElement("ul");
+                    examples.className = "studio-rows";
+                    for (const name of ["Queue capacity planning notes · Markdown", "Lab inventory · Spreadsheet",
+                                        "Synthetic switch cabinet · Photograph"]) addText(examples, "li", name);
+                    pagePanel.appendChild(examples);
+                }
+            } else {
+                addText(pagePanel, "h2", page === "Dashboard" ? "Recent drafts" : "Recent saved revisions");
+                const count = metrics.querySelectorAll("strong");
+                count[0].textContent = overview.draft_count;
+                count[1].textContent = overview.review_count;
+                const list = document.createElement("ul");
+                list.className = "studio-rows";
+                for (const item of overview.latest) addText(list, "li", item.title + " · Revision " + item.revision);
+                pagePanel.appendChild(list);
+            }
         } catch {
-            if (sequence === navigationRequest) addText(pagePanel, "p", "Unable to load draft.");
+            if (sequence === navigationRequest && csrfToken) addText(pagePanel, "p", "Workspace summary unavailable.");
         }
+    } else if (page === "Published Articles" || page === "Media Library") {
+        const releases = page === "Published Articles";
+        addText(pagePanel, "h2", releases ? "Staged release packages" : "Private media catalog");
+        addText(pagePanel, "p", releases ? "Packages in this view remain private." : "Manage captions, alternative text and synthetic raster imports.");
+        if (!releases) {
+            const manage = addText(pagePanel, "a", "Open media catalog");
+            manage.href = "/catalog.html";
+        }
+        const result = await request(releases ? "/api/staged-releases" : "/api/catalog-items?kind=media");
+        if (sequence !== navigationRequest) return;
+        const items = releases ? result.map(entry => entry.title + " · " + entry.path)
+            : result.items.map(entry => entry.item_key + " · Revision " + entry.revision);
+        const list = document.createElement("ul");
+        list.className = "studio-rows";
+        for (const item of items) addText(list, "li", item);
+        if (!items.length) addText(pagePanel, "p", releases ? "No packages have been staged." : "No private media descriptors yet.");
+        else pagePanel.appendChild(list);
 
     } else if (page === "Revision History") {
         await loadHistory();
@@ -1460,7 +1492,7 @@ function clearSession(message) {
     revisionHistory.replaceChildren();
     reviewPanel.replaceChildren();
     articleList.replaceChildren();
-    metrics.querySelector("strong").textContent = "0";
+    for (const counter of metrics.querySelectorAll("strong")) counter.textContent = "0";
     pagePanel.replaceChildren();
     ownerSecret.value = "";
     authStatus.textContent = message;

@@ -19,6 +19,9 @@
     <option value="articles">Article metadata</option>
     <option value="media">Media descriptor</option>
   </select></p>
+  <p><label for="catalog-items">Saved private items</label>
+  <select id="catalog-items"></select>
+  <button id="catalog-next" type="button" hidden>Next items</button></p>
   <p><label for="key">Existing or new key</label> <input id="key" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*">
   <button id="load" type="submit">Load</button></p>
   <fieldset id="catalog-fields" disabled><legend>Private revision</legend><div id="fields"></div>

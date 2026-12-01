@@ -64,6 +64,7 @@ layout: default
                      id="{{ category | slugify }}">
 
                 <h3>{{ category | escape }}</h3>
+                <p class="category-scope">{{ dimension.category_metadata[category].scope | escape }}</p>
 
                 {% if category_posts.size > 0 %}
 

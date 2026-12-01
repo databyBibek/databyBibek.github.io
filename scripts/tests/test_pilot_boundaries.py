@@ -118,3 +118,20 @@ class PilotTests(unittest.TestCase):
                 png, = db.execute("SELECT png FROM catalog_rasters").fetchone()
                 with Image.open(BytesIO(png)) as image:
                     self.assertEqual(image.info, {})
+
+    def test_catalog_browse_is_paginated_and_never_returns_payloads(self):
+        from editorial_dashboard.catalog import list_catalog
+
+        with patch.multiple(storage, ROOT=self.root, DATABASE=self.root / "editorial"):
+            storage.initialize()
+            payload = dict(title="Synthetic", markdown="Body", seo_title="", description="")
+            for index in range(51):
+                save_catalog("pages", f"page-{index:02}", payload, 0)
+            save_catalog("pages", "page-00", dict(payload, title="Updated"), 1)
+            first = list_catalog("pages")
+            self.assertEqual(first["items"][0], {"item_key": "page-00", "revision": 2})
+            self.assertEqual(first["next_after"], "page-49")
+            self.assertEqual(list_catalog("pages", after=first["next_after"]), {
+                "items": [{"item_key": "page-50", "revision": 1}], "next_after": None,
+            })
+            self.assertEqual(list_catalog("media")["items"], [])

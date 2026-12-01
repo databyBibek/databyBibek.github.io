@@ -116,3 +116,27 @@ def save_catalog(kind, key, data, expected_revision):
             (kind, key, current + 1, payload),
         ).fetchone()
         return _result(row)
+
+
+def list_catalog(kind, *, after=""):
+    """List one page of private catalog keys without returning revision bodies."""
+    if type(kind) is not str or kind not in _LIMITS:
+        raise ValueError("invalid_catalog_kind")
+    if after:
+        _check_key(kind, after)
+    elif after != "":
+        raise ValueError("invalid_catalog_cursor")
+    with connect() as db:
+        _ensure(db)
+        rows = db.execute("""
+            SELECT item_key, max(revision) AS revision
+            FROM catalog_versions
+            WHERE kind = ? AND item_key > ?
+            GROUP BY item_key
+            ORDER BY item_key
+            LIMIT 51
+        """, (kind, after)).fetchall()
+        return {
+            "items": [dict(row) for row in rows[:50]],
+            "next_after": rows[49]["item_key"] if len(rows) > 50 else None,
+        }

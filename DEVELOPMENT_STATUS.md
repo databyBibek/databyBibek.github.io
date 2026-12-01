@@ -46,3 +46,9 @@ Recovered `6f80c5d` as the verified remote tip before development. It includes t
 178 Python tests passed, including local OCR and media tests. Both workflows passed Actionlint. The production Jekyll build retained all 27 baseline outputs after normalizing generated XML metadata. Chromium passed the Studio and catalog checks at desktop and mobile sizes, the real loopback owner API smoke, and public navigation and consent checks at four viewport sizes. The commissioning command reported two restored stores, two integrity checks, one cross-store check, success reconciling the budget and ciphertext tampering rejected.
 
 Software is ready to commission on a separately approved **synthetic-only private cloud host**. The host, TLS, identity, storage and backup controls still require target-environment verification. See the [pilot commissioning plan](scripts/PRIVATE_SYNTHETIC_PILOT.md).
+
+## Local visual milestone
+
+The verified starting point was `7e07cf0`. Cloud hosting and billing are deferred while software development continues. The public design and private Studio now share the Octal Network visual palette. The public site renders existing article records and all eight dimensions. Synthetic sources, drafts and media metadata are available only in a temporary authenticated Studio demo. The [Intel MacBook walkthrough](scripts/LOCAL_VISUAL_REVIEW.md) documents both local interfaces. The [platform gap analysis](scripts/PLATFORM_GAP_ANALYSIS.md) separates unfinished software from live-service authorization.
+
+The 181-test regression run verified draft staging, revoked sessions, catalog pagination and a private evidence-to-release scenario. Workflow lint passed. The public build retained the previous output paths and sitemap URLs, and excluded private tools and sample markers. Chromium validated desktop, tablet and mobile visual views, public search and no-results behavior, signed-in Studio workflows and catalog selection.

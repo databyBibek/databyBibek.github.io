@@ -1,0 +1,80 @@
+"""Start a loopback Studio with a temporary SQLite database and labeled sample data."""
+
+import argparse
+import os
+from pathlib import Path
+from secrets import token_urlsafe
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+
+from . import serve, storage
+from .catalog import save_catalog
+from .owner_auth import OwnerAuth
+from .review import transition
+
+
+def _seed():
+    serve.initialize()
+    serve.initialize_review()
+    serve.initialize_settings()
+    storage.save_draft(
+        "Sample · Queue capacity planning for an intake worker",
+        "## Start with the workload\n\nMeasure arrival rate, processing time and tolerable queue age. "
+        "A queue can absorb short bursts while a bounded worker protects the host.\n\n"
+        "## Choose a recovery strategy\n\nUse short leases and retry transient errors with backoff. "
+        "Review exhausted work before restarting it.\n\n"
+        "This article is synthetic demonstration content.",
+        1,
+    )
+    draft = storage.create_draft(
+        "Sample · Comparing encrypted SQLite snapshots",
+        "## Recovery checklist\n\nVerify integrity after restoring into an isolated directory. "
+        "Keep the old writer fenced during the exercise.\n\nSynthetic demonstration content.",
+    )
+    transition(draft["id"], 1, "submit")
+    storage.create_draft(
+        "Sample · Document evidence and page locators",
+        "Capture the page and revision alongside each excerpt. "
+        "Synthetic demonstration content.",
+    )
+    save_catalog("media", "sample-switch-cabinet", {
+        "title": "Sample · Switch cabinet diagram", "alt": "Fictional equipment rack with labeled slots",
+        "caption": "Sample metadata for a fictional laboratory diagram", "private_asset_id": "sample-asset",
+    }, 0)
+    save_catalog("pages", "sample-lab-notes", {
+        "title": "Sample · Lab notes", "markdown": "This is a synthetic page draft.",
+        "seo_title": "", "description": "",
+    }, 0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8767)
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("port must be between 0 and 65535")
+    provided = os.environ.pop("DBB_VISUAL_DEMO_SECRET", None)
+    secret = provided or token_urlsafe(32)
+    auth = OwnerAuth(secret)
+    with TemporaryDirectory(prefix="dbb-studio-demo-") as directory:
+        root = Path(directory).resolve()
+        storage.ROOT = root / "state"
+        storage.DATABASE = storage.ROOT / "demo.sqlite3"
+        _seed()
+        static = root / "ui"
+        static.mkdir(mode=0o700)
+        for route in serve.STATIC_ROUTES - {"/"}:
+            name = route.lstrip("/")
+            copyfile(serve.ROOT / name, static / name)
+        with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port), visual_review=True) as server:
+            print(server.origin, flush=True)
+            if provided is None:
+                print("Temporary owner secret:", secret, flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+
+
+if __name__ == "__main__":
+    main()

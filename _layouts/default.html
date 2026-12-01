@@ -22,14 +22,15 @@
     <link rel="stylesheet" href="{{ '/assets/css/dimensions.css' | relative_url }}">
     <script src="{{ '/assets/js/knowledge-network.js' | relative_url }}" defer></script>
 
+    <link rel="stylesheet" href="{{ '/assets/css/platform-review.css' | relative_url }}">
+
     <!-- Privacy and Analytics Consent -->
     <script src="{{ '/assets/js/consent.js' | relative_url }}"
             defer></script>
 
-{% include knowledge-network.html %}
-
-</body>
-</html>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
     <!-- ==========================================
          Website Header
@@ -56,11 +57,11 @@
 
                 <div class="brand-text">
 
-                    <h1>
+                    <p class="site-name">
                         <a href="{{ '/' | relative_url }}">
                             {{ site.title }}
                         </a>
-                    </h1>
+                    </p>
 
                     <p>{{ site.tagline }}</p>
 
@@ -86,15 +87,15 @@
             </a>
 
             <a href="{{ '/blog/' | relative_url }}">
-                Blog
+                Knowledge Library
             </a>
 
             <a href="{{ '/categories/' | relative_url }}">
-                Categories
+                Octal Network
             </a>
 
             <a href="{{ '/about/' | relative_url }}">
-                About
+                About &amp; Portfolio
             </a>
 
         </div>
@@ -106,7 +107,7 @@
          Main Website Content
          ========================================== -->
 
-    <main class="container">
+    <main class="container" id="main-content" tabindex="-1">
 
         {{ content }}
 
@@ -187,6 +188,7 @@
 
     </div>
 
+{% include knowledge-network.html %}
 </body>
 
 </html>

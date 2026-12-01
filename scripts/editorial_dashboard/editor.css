@@ -415,3 +415,40 @@ header button:focus-visible, aside button:focus-visible, aside a:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
+
+/* Local Studio and public site share the Octal navy and mint palette. */
+body { background: #f1f5fa; color: #25364d; }
+body > header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 15px clamp(16px, 4vw, 46px);
+    background: #101d33;
+    border-bottom: 1px solid #3b4a62;
+}
+body > header h2 { margin: 0; font-size: 1.25rem; }
+body > header span { color: #9deed8; font-size: .85rem; }
+body > header a { color: #fff; }
+body > header #sign-out { margin-inline-start: auto; }
+.workspace aside { width: 238px; flex: 0 0 auto; background: #14263e; padding: 22px 15px; }
+.workspace aside h3 { color: #8eeccf; font-size: .82rem; letter-spacing: .09em; text-transform: uppercase; margin: 5px 12px 14px; }
+.workspace aside .nav-button { border-radius: 8px; padding: 10px 12px; font-size: .88rem; }
+.workspace aside .nav-button.active { background: #d5f7ed; color: #14343b; font-weight: 700; }
+.workspace main { padding: clamp(16px, 4vw, 46px); max-width: 1250px; }
+.workspace main > h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.055em; margin: 0 0 8px; color: #14263e; }
+.workspace main > p { color: #4e617a; margin: 0 0 24px; }
+.workspace main section, .metrics div { border: 1px solid #d8e3ee; border-radius: 14px; box-shadow: 0 5px 18px #203b6010; }
+.metrics div { background: #fff; border-top: 4px solid #398b7e; }
+.metrics strong { color: #152a44; }
+.studio-rows { list-style: none; padding: 0; margin: 12px 0 0; }
+.studio-rows li { border-top: 1px solid #e0e8f0; padding: 14px 6px; overflow-wrap: anywhere; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [contenteditable]:focus-visible { outline: 3px solid #217969; outline-offset: 3px; }
+.workspace aside :focus-visible { outline-color: #8eeccf; }
+@media (max-width: 700px) {
+    .workspace aside { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 7px; }
+    .workspace aside h3 { grid-column: 1 / -1; }
+    .workspace aside .nav-button { margin: 1px 0; min-height: 43px; }
+    .workspace main { width: 100%; }
+}

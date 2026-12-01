@@ -38,6 +38,9 @@ async function request(path, options) {
     if (response.status === 401) {
         reset();
         form.hidden = true;
+        key.value = "";
+        catalogItems.replaceChildren();
+        catalogNext.hidden = true;
         csrf = undefined;
         status.textContent = "Your owner session ended. Sign in from Editorial Studio.";
         throw new Error("session");
@@ -110,6 +113,7 @@ byId("catalog-save").addEventListener("click", async () => {
             body: JSON.stringify({...current, payload})
         });
         if (id === generation) show([saved, ...history.filter(item => item.revision !== saved.revision)], current);
+        if (id === generation) browse();
     } catch (_) {
         if (csrf && id === generation) {
             status.textContent = "Could not save. Verify fields or reload if another editor changed this item.";
@@ -134,6 +138,7 @@ request("/api/session").then(session => {
     csrf = session.csrf_token;
     form.hidden = false;
     status.textContent = "Load a private item or enter a new key.";
+    browse();
 }).catch(() => {
     status.textContent = "Owner session unavailable.";
 });
@@ -166,4 +171,36 @@ byId("import-raster").addEventListener("click", async event => {
     } finally {
         button.disabled = false;
     }
+});
+
+const catalogItems = byId("catalog-items");
+const catalogNext = byId("catalog-next");
+let browseGeneration = 0;
+let nextAfter = null;
+
+async function browse(after = "") {
+    const sequence = ++browseGeneration;
+    catalogItems.replaceChildren(new Option("Select a saved item", ""));
+    catalogItems.disabled = true;
+    catalogNext.hidden = true;
+    try {
+        const page = await request("/api/catalog-items?" + new URLSearchParams({kind: kind.value, after}));
+        if (sequence !== browseGeneration || !csrf) return;
+        for (const item of page.items) {
+            catalogItems.add(new Option(item.item_key + " · r" + item.revision, item.item_key));
+        }
+        catalogItems.disabled = page.items.length === 0;
+        nextAfter = page.next_after;
+        catalogNext.hidden = !nextAfter;
+    } catch (_) {
+        if (sequence === browseGeneration && csrf) status.textContent = "Could not list private items.";
+    }
+}
+
+kind.addEventListener("change", () => browse());
+catalogNext.addEventListener("click", () => browse(nextAfter));
+catalogItems.addEventListener("change", () => {
+    if (!catalogItems.value) return;
+    key.value = catalogItems.value;
+    form.requestSubmit();
 });

@@ -124,3 +124,10 @@ class StudioPublicationTests(unittest.TestCase):
                 with storage.connect() as db:
                     db.execute(f"UPDATE editorial_release_rehearsals SET {column} = ?", (original,))
                 self.assertEqual(len(staged_content_index()), 1)
+
+    def test_session_revocation_during_staging_rolls_back_output(self):
+        self.approve(1)
+        identities = iter(("owner", None))
+        with self.assertRaisesRegex(ReleaseRejected, "owner_authentication_required"):
+            stage_owner_release(self.action, self.candidate, authenticate_owner=lambda _: next(identities))
+        self.assertEqual(staged_content_index(), ())

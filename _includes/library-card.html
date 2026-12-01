@@ -1,0 +1,11 @@
+{% assign entry = include.post %}
+<article class="post-card" {% if include.searchable %}data-library-entry{% endif %}>
+    <div class="post-categories">
+        {% for category in entry.categories %}<span class="category-label">{{ category | escape }}</span>{% endfor %}
+    </div>
+    <h3><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h3>
+    <time class="post-meta" datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%B %d, %Y" }}</time>
+    <p>{{ entry.description | default: entry.excerpt | strip_html | truncatewords: 32 | escape }}</p>
+    {% if include.searchable %}<span hidden>{{ entry.tags | join: " " | escape }} {{ entry.dimension | escape }}</span>{% endif %}
+    <a class="read-more" href="{{ entry.url | relative_url }}" aria-label="Read {{ entry.title | escape }}">Read article →</a>
+</article>

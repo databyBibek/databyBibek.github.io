@@ -115,6 +115,8 @@ def stage_owner_release(
                   snapshot.title, snapshot.body, snapshot.previous_revision, snapshot.restores_revision,
                   owner, action.draft_revision, action.candidate_digest))
         _release_package(db, snapshot)
+        if authenticate_owner(action.session_credential) != owner:
+            raise ReleaseRejected("owner_authentication_required")
         return snapshot
 
 

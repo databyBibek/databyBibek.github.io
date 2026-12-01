@@ -237,3 +237,49 @@ class PrivateDraftHandoffTests(unittest.TestCase):
         with sqlite3.connect(self.editor) as db:
             provenance, = db.execute("SELECT provenance FROM private_draft_handoffs").fetchone()
         self.assertEqual(json.loads(provenance)["target"]["canonical_url"], revised.article.canonical_url)
+
+
+    def test_private_intake_to_owner_release_index_keeps_source_provenance_private(self):
+        from editorial_dashboard.owner_auth import OwnerAuth
+        from editorial_dashboard.publication import OwnerAction, stage_owner_release, staged_content_index
+        from editorial_dashboard.review import initialize_review, transition
+        from publication_rehearsal import ReleaseRejected
+        from release_validation.gate import Claim, Evidence as ReleaseEvidence, ReleaseCandidate, digest_candidate
+
+        imported = self.handoff()
+        initialize_review()
+        body = "A queue holds pending jobs."
+        draft = self.storage.save_draft("Queues", body, imported.imported_revision, imported.draft_id)
+        release = ReleaseCandidate(
+            "public-fixture", draft["title"], draft["content"], "/blog/queue-basics/",
+            (Claim(body, ("fixture-reference",)),),
+            (ReleaseEvidence("fixture-reference", body, "https://example.org/queues", True, True),),
+        )
+        auth = OwnerAuth("synthetic_owner_secret_for_pipeline_123456")
+        token, _ = auth.login("synthetic_owner_secret_for_pipeline_123456")
+        action = OwnerAction(draft["id"], draft["revision"], digest_candidate(release), None, token, True)
+
+        def owner(credential):
+            return "synthetic-owner" if auth.session(credential) else None
+
+        with self.assertRaisesRegex(ReleaseRejected, "editorial_review_required"):
+            stage_owner_release(action, release, authenticate_owner=owner)
+
+        transition(draft["id"], draft["revision"], "submit")
+        transition(draft["id"], draft["revision"], "approve")
+        self.assertEqual(staged_content_index(), ())
+        with self.assertRaisesRegex(ReleaseRejected, "explicit_owner_action_required"):
+            stage_owner_release(replace(action, confirm_publication=False), release, authenticate_owner=owner)
+
+        staged = stage_owner_release(action, release, authenticate_owner=owner)
+        entry, = staged_content_index()
+        self.assertEqual(entry.canonical_path, staged.canonical_path)
+        with self.storage.connect() as db:
+            package = db.execute("SELECT markdown FROM editorial_release_packages").fetchone()[0]
+        self.assertNotIn(self.request.designations[0].reference.source_id.encode(), package)
+        self.assertNotIn(b"fixture-reference", package)
+        self.assertEqual(self.handoff().status, "reused")
+        self.assertEqual(self.storage.get_draft(imported.draft_id)["content"], body)
+        auth.logout(token)
+        with self.assertRaisesRegex(ReleaseRejected, "owner_authentication_required"):
+            stage_owner_release(action, release, authenticate_owner=owner)
