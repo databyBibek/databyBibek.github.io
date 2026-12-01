@@ -5,20 +5,47 @@ const content = document.getElementById("content");
 const status = document.getElementById("status");
 const publish = document.getElementById("publish");
 const preview = document.getElementById("preview-area");
+const previewButton = document.getElementById("preview");
 const save = document.getElementById("save");
+const workspace = document.querySelector(".workspace");
+const signInPanel = document.getElementById("owner-sign-in");
+const signIn = document.getElementById("sign-in");
+const signOut = document.getElementById("sign-out");
+const ownerSecret = document.getElementById("owner-secret");
+const authStatus = document.getElementById("auth-status");
+
+let csrfToken = null;
+let sessionEpoch = 0;
+
 
 let revision = null;
 let activeDraftId = 1;
 let saved = null;
 let busy = false;
+let draftPreview = false;
+let previewFrame = 0;
+let historyRequest = 0;
 
-const history = document.createElement("section");
-history.id = "revision-history";
-document.querySelector("main").appendChild(history);
+const revisionHistory = document.createElement("section");
+revisionHistory.id = "revision-history";
+document.querySelector("main").appendChild(revisionHistory);
 
 async function request(path, options = {}) {
-    const response = await fetch(path, options);
+    const epoch = sessionEpoch;
+    const publicRequest = path === "/api/session" || path === "/api/login";
+    if (!publicRequest && !csrfToken) throw new Error("Sign in required");
+    const headers = new Headers(options.headers);
+    if (options.method === "POST" && !publicRequest) {
+        headers.set("X-DBB-CSRF", csrfToken);
+    }
+    const response = await fetch(path, { ...options, headers, cache: "no-store" });
+    if (epoch !== sessionEpoch) throw new Error("Session changed");
+    if (response.status === 401 && !publicRequest) {
+        clearSession("The local session expired or was closed. Sign in to continue.");
+        throw new Error("Session ended");
+    }
     const data = await response.json();
+    if (epoch !== sessionEpoch) throw new Error("Session changed");
 
     if (!response.ok) {
         throw new Error(data.error || "Request failed");
@@ -30,8 +57,15 @@ async function request(path, options = {}) {
 function invalidate() {
     saved = null;
     publish.disabled = true;
-    preview.hidden = true;
-    status.textContent = "Unsaved private draft";
+    if (draftPreview && !preview.hidden) {
+        window.cancelAnimationFrame(previewFrame);
+        previewFrame = window.requestAnimationFrame(() => showPreview(title.value, content.value));
+    } else {
+        hidePreview();
+    }
+    if (status.textContent !== "Unsaved private draft") {
+        status.textContent = "Unsaved private draft";
+    }
     if (typeof reviewPanel !== "undefined") {
         reviewPanel.replaceChildren();
     }
@@ -55,12 +89,16 @@ function applyDraft(draft) {
 }
 
 async function loadHistory() {
-    const revisions = await request("/api/revisions?id=" + activeDraftId);
+    const sequence = ++historyRequest;
+    const id = activeDraftId;
+    const version = revision;
+    const revisions = await request("/api/revisions?id=" + id);
+    if (sequence !== historyRequest || id !== activeDraftId || version !== revision) return;
 
     const heading = document.createElement("h2");
     heading.textContent = "Revision History";
 
-    history.replaceChildren(heading);
+    revisionHistory.replaceChildren(heading);
 
     for (const item of revisions) {
         const row = document.createElement("div");
@@ -76,14 +114,19 @@ async function loadHistory() {
         button.textContent = "View revision";
 
         button.addEventListener("click", () => {
-            showPreview(item.title, item.content);
+            if (busy || id !== activeDraftId) return;
+            navigate("Draft Articles").then(() => {
+                draftPreview = false;
+                showPreview(item.title, item.content, "Saved revision " + item.revision);
+                preview.focus();
+            });
         });
 
         const restore = document.createElement("button");
         restore.textContent = "Restore revision";
 
         restore.addEventListener("click", () => {
-            if (busy || revision === null) return;
+            if (busy || revision === null || id !== activeDraftId) return;
 
             if (!window.confirm(
                 "Load revision " + item.revision +
@@ -92,28 +135,44 @@ async function loadHistory() {
 
             title.value = item.title;
             content.value = item.content;
+            hidePreview();
             invalidate();
 
             status.textContent =
                 "Revision " + item.revision +
                 " restored into editor. Save Draft to preserve it.";
 
-            title.focus();
+            navigate("Draft Articles").then(() => title.focus());
         });
 
         row.append(name, date, button, restore);
-        history.appendChild(row);
+        revisionHistory.appendChild(row);
     }
 }
 
-function showPreview(articleTitle, articleContent) {
-    const heading = document.createElement("h1");
+function showPreview(articleTitle, articleContent, label = "Current draft preview") {
+    const heading = document.createElement("h2");
     heading.textContent = articleTitle;
+    const source = document.createElement("p");
+    source.className = "editor-help";
+    source.textContent = label;
 
     const body = renderMarkdown(articleContent);
-
-    preview.replaceChildren(heading, body);
+    preview.replaceChildren(source, heading, body);
+    preview.tabIndex = -1;
     preview.hidden = false;
+    preview.parentElement.classList.add("has-preview");
+    previewButton.setAttribute("aria-expanded", "true");
+    previewButton.textContent = "Hide Preview";
+}
+
+function hidePreview() {
+    window.cancelAnimationFrame(previewFrame);
+    draftPreview = false;
+    preview.hidden = true;
+    preview.parentElement.classList.remove("has-preview");
+    previewButton.setAttribute("aria-expanded", "false");
+    previewButton.textContent = "Preview";
 }
 
 title.addEventListener("input", invalidate);
@@ -127,11 +186,7 @@ save.addEventListener("click", async () => {
         return;
     }
 
-    busy = true;
-    save.disabled = true;
-    publish.disabled = true;
-    title.disabled = true;
-    content.disabled = true;
+    lockEditor(true);
 
     try {
         const draft = await request("/api/draft", {
@@ -160,19 +215,20 @@ save.addEventListener("click", async () => {
         status.textContent = error.message;
 
     } finally {
-        busy = false;
-        save.disabled = false;
-        title.disabled = false;
-        content.disabled = false;
+        if (csrfToken) {
+            lockEditor(false);
+            refreshReview().catch(() => { publish.disabled = true; });
+        }
     }
 });
 
-document.getElementById("preview").addEventListener("click", () => {
+previewButton.addEventListener("click", () => {
     if (!preview.hidden) {
-        preview.hidden = true;
+        hidePreview();
         return;
     }
 
+    draftPreview = true;
     showPreview(title.value, content.value);
 });
 
@@ -185,27 +241,21 @@ publish.addEventListener("click", () => {
 
     if (window.confirm(
         "Simulate publication of revision " + revision +
-        "? Nothing will be published online."
+        " in this local studio?"
     )) {
         status.textContent =
-            "Publication simulated for revision " + revision;
+            "Publication simulated locally for revision " + revision;
         publish.disabled = true;
     }
 });
 
 async function initialize() {
-    save.disabled = true;
-    publish.disabled = true;
-    title.disabled = true;
-    content.disabled = true;
+    lockEditor(true);
 
     try {
         applyDraft(await request("/api/draft"));
-        await loadHistory();
-
-        save.disabled = false;
-        title.disabled = false;
-        content.disabled = false;
+        lockEditor(false);
+        await refreshReview();
 
     } catch {
         publish.disabled = true;
@@ -213,63 +263,125 @@ async function initialize() {
     }
 }
 
-initialize();
-
 // Markdown formatting controls.
 const toolbar = document.createElement("div");
 toolbar.className = "editor-toolbar";
 toolbar.setAttribute("role", "toolbar");
 toolbar.setAttribute("aria-label", "Article formatting");
 
-function formatSelection(before, after, placeholder) {
+function formatInline(before, after, placeholder) {
     if (content.disabled || busy) return;
-
     const start = content.selectionStart;
     const end = content.selectionEnd;
-    const selected = content.value.slice(start, end);
-    const value = selected || placeholder;
-
-    content.setRangeText(
-        before + value + after,
-        start,
-        end,
-        "end"
-    );
-
+    const value = content.value.slice(start, end) || placeholder;
+    content.setRangeText(before + value + after, start, end, "end");
     content.focus();
+    content.setSelectionRange(start + before.length, start + before.length + value.length);
     invalidate();
 }
 
+function formatLines(prefix, placeholder) {
+    if (content.disabled || busy) return;
+    const start = content.selectionStart === 0 ? 0 :
+        content.value.lastIndexOf("\n", content.selectionStart - 1) + 1;
+    // When the selection ends at the next line's start, leave that line alone.
+    const searchFrom = Math.max(start, content.selectionEnd -
+        Number(content.selectionEnd > start && content.value[content.selectionEnd - 1] === "\n"));
+    const nextBreak = content.value.indexOf("\n", searchFrom);
+    const end = nextBreak === -1 ? content.value.length : nextBreak;
+    const selected = content.value.slice(start, end);
+    let index = 0;
+    const formatted = (selected || placeholder).split("\n").map(line =>
+        line.trim() ? prefix(++index) + line : line
+    ).join("\n");
+    content.setRangeText(formatted, start, end, "end");
+    content.focus();
+    content.setSelectionRange(selected ? start : start + prefix(1).length, start + formatted.length);
+    invalidate();
+}
+
+function insertBlock(before, after, placeholder) {
+    if (content.disabled || busy) return;
+    const start = content.selectionStart;
+    const end = content.selectionEnd;
+    const value = content.value.slice(start, end) || placeholder;
+    const opening = (start && content.value[start - 1] !== "\n" ? "\n" : "") + before;
+    const closing = after + (end < content.value.length && content.value[end] !== "\n" ? "\n" : "");
+    content.setRangeText(opening + value + closing, start, end, "end");
+    content.focus();
+    content.setSelectionRange(start + opening.length, start + opening.length + value.length);
+    invalidate();
+}
+
+function insertTemplate(template) {
+    // Insert below the selected line and keep its source text intact.
+    const end = content.selectionEnd;
+    const lineBreak = content.value.indexOf("\n", end);
+    const position = lineBreak === -1 ? content.value.length : lineBreak;
+    content.setSelectionRange(position, position);
+    insertBlock("", "", template);
+}
+
+function formatCodeBlock() {
+    const selected = content.value.slice(content.selectionStart, content.selectionEnd);
+    let length = 3;
+    for (const [run] of selected.matchAll(/`+/g)) {
+        if (run.length >= length) length = run.length + 1;
+    }
+    const fence = "`".repeat(length);
+    insertBlock(fence + "\n", "\n" + fence, "code");
+}
+
 const tools = [
-    ["H1", "\n# ", "\n", "Heading"],
-    ["H2", "\n## ", "\n", "Subheading"],
-    ["H3", "\n### ", "\n", "Section"],
-    ["Bold", "**", "**", "Bold text"],
-    ["Italic", "*", "*", "Italic text"],
-    ["Bullet list", "\n- ", "\n", "List item"],
-    ["Numbered list", "\n1. ", "\n", "List item"],
-    ["Quote", "\n> ", "\n", "Quotation"],
-    ["Inline code", "`", "`", "command"],
-    ["Code block", "\n```\n", "\n```\n", "code"],
-    ["Table", "\n", "\n",
-        "| Feature | Description |\n" +
-        "| --- | --- |\n" +
-        "| Example | Details |"],
-    ["Divider", "\n", "\n", "---"]
+    ["H1", "Heading level 1", () => formatLines(() => "# ", "Heading")],
+    ["H2", "Heading level 2", () => formatLines(() => "## ", "Subheading")],
+    ["H3", "Heading level 3", () => formatLines(() => "### ", "Section")],
+    ["Bold", "Bold", () => formatInline("**", "**", "Bold text")],
+    ["Italic", "Italic", () => formatInline("*", "*", "Italic text")],
+    ["Bullet list", "Bullet list", () => formatLines(() => "- ", "List item")],
+    ["Numbered list", "Numbered list", () => formatLines(index => index + ". ", "List item")],
+    ["Quote", "Quote", () => formatLines(() => "> ", "Quotation")],
+    ["Inline code", "Inline code", () => formatInline("`", "`", "command")],
+    ["Code block", "Code block", formatCodeBlock],
+    ["Table", "Table", () => insertTemplate("| Feature | Description |\n| --- | --- |\n| Example | Details |")],
+    ["Divider", "Divider", () => insertTemplate("---")]
 ];
 
-for (const [label, before, after, placeholder] of tools) {
+for (const [index, [label, description, action]] of tools.entries()) {
     const button = document.createElement("button");
-
     button.type = "button";
     button.textContent = label;
-
-    button.addEventListener("click", () => {
-        formatSelection(before, after, placeholder);
-    });
-
+    button.setAttribute("aria-label", description);
+    button.tabIndex = index === 0 ? 0 : -1;
+    button.addEventListener("click", action);
     toolbar.appendChild(button);
 }
+
+toolbar.addEventListener("keydown", (event) => {
+    const buttons = [...toolbar.querySelectorAll("button")];
+    const current = buttons.indexOf(event.target);
+    if (current < 0) return;
+    const next = {
+        ArrowLeft: (current + buttons.length - 1) % buttons.length,
+        ArrowRight: (current + 1) % buttons.length,
+        Home: 0,
+        End: buttons.length - 1
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons.forEach((button, index) => { button.tabIndex = index === next ? 0 : -1; });
+    buttons[next].focus();
+});
+
+content.addEventListener("keydown", (event) => {
+    if ((!event.ctrlKey && !event.metaKey) || event.altKey || event.shiftKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "b" || key === "i") {
+        event.preventDefault();
+        const marker = key === "b" ? "**" : "*";
+        formatInline(marker, marker, key === "b" ? "Bold text" : "Italic text");
+    }
+});
 
 content.before(toolbar);
 
@@ -295,6 +407,7 @@ const navTitle = document.createElement("h3");
 navTitle.textContent = "Editorial Studio";
 sidebar.replaceChildren(navTitle);
 
+let navigationRequest = 0;
 const pagePanel = document.createElement("section");
 pagePanel.id = "page-panel";
 main.appendChild(pagePanel);
@@ -322,6 +435,7 @@ function addText(parent, tag, value) {
 }
 
 async function navigate(page) {
+    const sequence = ++navigationRequest;
     for (const button of sidebar.querySelectorAll("button")) {
         const active = button.textContent === page;
         button.classList.toggle("active", active);
@@ -337,7 +451,7 @@ async function navigate(page) {
 
     metrics.hidden = page !== "Dashboard";
     editorSection.hidden = page !== "Draft Articles";
-    history.hidden = page !== "Revision History";
+    revisionHistory.hidden = page !== "Revision History";
 
     pagePanel.hidden = [
         "Draft Articles",
@@ -345,28 +459,33 @@ async function navigate(page) {
     ].includes(page);
 
     pagePanel.replaceChildren();
+    library.hidden = editorSection.hidden;
+    if (page === "Draft Articles" && saved && !busy) {
+        refreshReview().catch(() => { publish.disabled = true; });
+    }
 
     if (page === "Dashboard") {
         addText(pagePanel, "h2", "Editorial overview");
 
         try {
             const draft = await request("/api/draft");
+            if (sequence !== navigationRequest) return;
             addText(pagePanel, "p", "Latest saved article");
             addText(pagePanel, "h3", draft.title);
             addText(pagePanel, "p",
                 "Saved revision: " + draft.revision);
         } catch {
-            addText(pagePanel, "p", "Unable to load draft.");
+            if (sequence === navigationRequest) addText(pagePanel, "p", "Unable to load draft.");
         }
 
     } else if (page === "Revision History") {
         await loadHistory();
 
     } else if (page === "Review Queue") {
-        await renderReviewQueue();
+        await renderReviewQueue(sequence);
 
     } else if (page === "Website Settings") {
-        await renderWebsiteSettings();
+        await renderWebsiteSettings(sequence);
 
     } else if (page !== "Draft Articles") {
         addText(pagePanel, "h2", page);
@@ -381,7 +500,11 @@ for (const page of navigation) {
     button.textContent = page;
 
     button.addEventListener("click", () => {
-        navigate(page).catch(() => {
+        if (settingsBusy) return;
+        const task = navigate(page);
+        const sequence = navigationRequest;
+        task.catch(() => {
+            if (sequence !== navigationRequest || !csrfToken) return;
             pagePanel.hidden = false;
             pagePanel.textContent = "Unable to load section.";
         });
@@ -389,8 +512,6 @@ for (const page of navigation) {
 
     sidebar.appendChild(button);
 }
-
-navigate("Dashboard");
 
 // Multiple article management.
 const library = document.createElement("section");
@@ -418,6 +539,7 @@ library.append(
 );
 
 let articles = [];
+let articlesRequest = 0;
 
 function canSwitchArticle() {
     if (busy || revision === null) return false;
@@ -475,8 +597,10 @@ function renderArticleList() {
 }
 
 async function refreshArticleList() {
-    articles = await request("/api/drafts");
-
+    const sequence = ++articlesRequest;
+    const results = await request("/api/drafts");
+    if (sequence !== articlesRequest) return;
+    articles = results;
     renderArticleList();
 
     const count = metrics.querySelector("strong");
@@ -492,6 +616,10 @@ function lockEditor(locked) {
     content.disabled = locked;
     save.disabled = locked;
     newArticle.disabled = locked;
+    previewButton.disabled = locked;
+    for (const control of toolbar.querySelectorAll("button")) {
+        control.disabled = locked;
+    }
     publish.disabled = true;
 }
 
@@ -502,8 +630,8 @@ async function switchArticle(id) {
         const draft = await request("/api/draft?id=" + id);
 
         applyDraft(draft);
-        preview.hidden = true;
-        history.replaceChildren();
+        hidePreview();
+        revisionHistory.replaceChildren();
 
         await loadHistory();
         await refreshArticleList();
@@ -512,7 +640,10 @@ async function switchArticle(id) {
         status.textContent = "Unable to load article";
 
     } finally {
-        lockEditor(false);
+        if (csrfToken) {
+            lockEditor(false);
+            refreshReview().catch(() => { publish.disabled = true; });
+        }
     }
 }
 
@@ -542,8 +673,8 @@ newArticle.addEventListener("click", async () => {
         });
 
         applyDraft(draft);
-        preview.hidden = true;
-        history.replaceChildren();
+        hidePreview();
+        revisionHistory.replaceChildren();
 
         await loadHistory();
         await refreshArticleList();
@@ -554,24 +685,11 @@ newArticle.addEventListener("click", async () => {
         status.textContent = error.message;
 
     } finally {
-        lockEditor(false);
+        if (csrfToken) {
+            lockEditor(false);
+            refreshReview().catch(() => { publish.disabled = true; });
+        }
     }
-});
-
-// Display the library only on the Draft Articles page.
-const navObserver = new MutationObserver(() => {
-    library.hidden = editorSection.hidden;
-});
-
-navObserver.observe(editorSection, {
-    attributes: true,
-    attributeFilter: ["hidden"]
-});
-
-library.hidden = editorSection.hidden;
-
-refreshArticleList().catch(() => {
-    addText(articleList, "p", "Unable to load article library.");
 });
 
 window.addEventListener("beforeunload", event => {
@@ -632,15 +750,16 @@ function renderMarkdown(markdown) {
             continue;
         }
 
-        if (line.startsWith("```")) {
+        const fence = line.match(/^ {0,3}(`{3,})[^`]*$/);
+        if (fence) {
+            const close = new RegExp("^ {0,3}`{" + fence[1].length + ",}\\s*$");
             const pre = document.createElement("pre");
             const code = document.createElement("code");
             const buffer = [];
 
             i++;
 
-            while (i < lines.length &&
-                   !lines[i].startsWith("```")) {
+            while (i < lines.length && !close.test(lines[i])) {
                 buffer.push(lines[i++]);
             }
 
@@ -655,7 +774,7 @@ function renderMarkdown(markdown) {
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
 
         if (heading) {
-            const level = Math.min(6, heading[1].length + 1);
+            const level = Math.min(6, heading[1].length + 2);
             const element = document.createElement("h" + level);
 
             inline(element, heading[2]);
@@ -682,6 +801,7 @@ function renderMarkdown(markdown) {
 
                 for (const cell of value.split("|").slice(1, -1)) {
                     const element = document.createElement(tag);
+                    if (tag === "th") element.scope = "col";
                     inline(element, cell.trim());
                     row.appendChild(element);
                 }
@@ -818,10 +938,10 @@ async function refreshReview() {
                 status.textContent = error.message;
 
             } finally {
-                lockEditor(false);
-                await refreshReview().catch(() => {
-                    publish.disabled = true;
-                });
+                if (csrfToken) {
+                    lockEditor(false);
+                    await refreshReview().catch(() => { publish.disabled = true; });
+                }
             }
         });
 
@@ -841,10 +961,10 @@ async function refreshReview() {
     }
 }
 
-async function renderReviewQueue() {
+async function renderReviewQueue(sequence) {
     const queue = await request("/api/review-queue");
 
-    if (main.querySelector("h1").textContent !== "Review Queue") {
+    if (sequence !== navigationRequest) {
         return;
     }
 
@@ -884,48 +1004,20 @@ async function renderReviewQueue() {
     }
 }
 
-// Refresh review controls when the saved article changes.
-const reviewObserver = new MutationObserver(() => {
-    if (!busy && saved) {
-        refreshReview().catch(() => {
-            publish.disabled = true;
-        });
-    }
-});
-
-reviewObserver.observe(status, {
-    childList: true,
-    characterData: true,
-    subtree: true
-});
-
-const reviewNavigationObserver = new MutationObserver(() => {
-    if (!editorSection.hidden && saved && !busy) {
-        refreshReview().catch(() => {
-            publish.disabled = true;
-        });
-    }
-});
-
-reviewNavigationObserver.observe(editorSection, {
-    attributes: true,
-    attributeFilter: ["hidden"]
-});
-
 // Private website configuration editor.
 let settingsDraft = null;
 let settingsDirty = false;
 let settingsBusy = false;
 
-async function renderWebsiteSettings() {
-    const record = await request("/api/settings");
-
-    if (main.querySelector("h1").textContent !==
-        "Website Settings") return;
-
-    if (!settingsDirty) {
+async function renderWebsiteSettings(sequence, { reload = false, useSaved = false } = {}) {
+    // Keep unsaved edits tied to their original base revision when navigating.
+    if (reload || (!settingsDirty && !useSaved)) {
+        const record = await request("/api/settings");
+        if (sequence !== navigationRequest) return;
         settingsDraft = record;
+        settingsDirty = false;
     }
+    if (sequence !== navigationRequest) return;
 
     const fields = {
         site_name: "Website Name",
@@ -946,6 +1038,9 @@ async function renderWebsiteSettings() {
         settingsDraft.revision
     );
 
+    notice.setAttribute("role", "status");
+    if (settingsDirty) notice.textContent = "Unsaved configuration changes";
+
     const inputs = {};
     const form = document.createElement("div");
     form.className = "settings-form";
@@ -964,9 +1059,11 @@ async function renderWebsiteSettings() {
     }
 
     const saveSettings = document.createElement("button");
+    saveSettings.type = "button";
     saveSettings.textContent = "Save Settings";
 
     const resetSettings = document.createElement("button");
+    resetSettings.type = "button";
     resetSettings.textContent = "Discard Changes";
 
     const actions = document.createElement("div");
@@ -1009,16 +1106,19 @@ async function renderWebsiteSettings() {
         });
     }
 
-    saveSettings.addEventListener("click", async () => {
-        if (settingsBusy) return;
-
-        settingsBusy = true;
-        saveSettings.disabled = true;
-        resetSettings.disabled = true;
-
-        for (const input of Object.values(inputs)) {
-            input.disabled = true;
+    function lockSettings(locked) {
+        settingsBusy = locked;
+        for (const input of [...Object.values(inputs), saveSettings, resetSettings]) {
+            input.disabled = locked;
         }
+        for (const button of sidebar.querySelectorAll("button")) {
+            button.disabled = locked;
+        }
+    }
+
+    saveSettings.addEventListener("click", async () => {
+        if (settingsBusy || sequence !== navigationRequest) return;
+        lockSettings(true);
 
         try {
             const configuration = {};
@@ -1039,19 +1139,16 @@ async function renderWebsiteSettings() {
             });
 
             settingsDirty = false;
-            await renderWebsiteSettings();
+            // The POST returned the authoritative revision. A second GET can
+            // fail or return a different revision, so render directly from it.
+            await renderWebsiteSettings(sequence, { reload: false, useSaved: true });
 
         } catch (error) {
-            notice.textContent = error.message;
-
-        } finally {
-            settingsBusy = false;
-            saveSettings.disabled = false;
-            resetSettings.disabled = false;
-
-            for (const input of Object.values(inputs)) {
-                input.disabled = false;
+            if (notice.isConnected) {
+                notice.textContent = error.message + (settingsDirty ? " · Edits retained." : "");
             }
+        } finally {
+            if (sequence === navigationRequest) lockSettings(false);
         }
     });
 
@@ -1062,11 +1159,14 @@ async function renderWebsiteSettings() {
             "Discard unsaved configuration changes?"
         )) return;
 
-        settingsDirty = false;
-
-        await renderWebsiteSettings().catch(() => {
-            notice.textContent = "Unable to reload settings";
-        });
+        lockSettings(true);
+        try {
+            await renderWebsiteSettings(sequence, { reload: true });
+        } catch {
+            if (notice.isConnected) notice.textContent = "Unable to reload settings · Edits retained.";
+        } finally {
+            if (sequence === navigationRequest) lockSettings(false);
+        }
     });
 
     pagePanel.append(form, actions);
@@ -1078,10 +1178,16 @@ async function renderWebsiteSettings() {
 
     addText(pagePanel, "h2", "Configuration History");
 
-    const versions = await request("/api/settings-history");
-
-    if (main.querySelector("h1").textContent !==
-        "Website Settings" || !pagePanel.contains(form)) return;
+    let versions;
+    try {
+        versions = await request("/api/settings-history");
+    } catch {
+        if (sequence === navigationRequest && pagePanel.contains(form)) {
+            addText(pagePanel, "p", "Unable to load configuration history.");
+        }
+        return;
+    }
+    if (sequence !== navigationRequest || !pagePanel.contains(form)) return;
 
     for (const version of versions) {
         const row = document.createElement("div");
@@ -1091,10 +1197,11 @@ async function renderWebsiteSettings() {
         addText(row, "small", version.created_at + " UTC");
 
         const restore = document.createElement("button");
+        restore.type = "button";
         restore.textContent = "Restore Settings";
 
         restore.addEventListener("click", () => {
-            if (settingsBusy) return;
+            if (settingsBusy || sequence !== navigationRequest) return;
 
             if (!window.confirm(
                 "Load this historical configuration?"
@@ -1126,4 +1233,110 @@ window.addEventListener("beforeunload", event => {
         event.preventDefault();
         event.returnValue = "";
     }
+});
+
+function clearSession(message) {
+    ++sessionEpoch;
+    ++navigationRequest;
+    ++historyRequest;
+    ++articlesRequest;
+    ++reviewRequest;
+    csrfToken = null;
+    revision = null;
+    activeDraftId = 1;
+    saved = null;
+    articles = [];
+    settingsDraft = null;
+    settingsDirty = false;
+    settingsBusy = false;
+    workspace.hidden = true;
+    signInPanel.hidden = false;
+    signOut.hidden = true;
+    signIn.disabled = false;
+    title.value = "";
+    content.value = "";
+    searchInput.value = "";
+    status.textContent = "Loading private draft";
+    lockEditor(true);
+    for (const button of sidebar.querySelectorAll("button")) {
+        button.disabled = false;
+    }
+    hidePreview();
+    preview.replaceChildren();
+    revisionHistory.replaceChildren();
+    reviewPanel.replaceChildren();
+    articleList.replaceChildren();
+    metrics.querySelector("strong").textContent = "0";
+    pagePanel.replaceChildren();
+    ownerSecret.value = "";
+    authStatus.textContent = message;
+    ownerSecret.focus();
+}
+
+function openSession(session) {
+    if (!session.authenticated || typeof session.csrf_token !== "string" || !session.csrf_token) {
+        clearSession("Sign in to open the studio.");
+        return;
+    }
+
+    ++sessionEpoch;
+    csrfToken = session.csrf_token;
+    ownerSecret.value = "";
+    authStatus.textContent = "";
+    signInPanel.hidden = true;
+    signOut.hidden = false;
+    workspace.hidden = false;
+    signOut.focus();
+    initialize();
+    navigate("Dashboard").catch(() => {});
+    refreshArticleList().catch(() => {
+        if (csrfToken) addText(articleList, "p", "Unable to load article library.");
+    });
+}
+
+document.getElementById("sign-in-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (signIn.disabled) return;
+    const ownerSecretValue = ownerSecret.value;
+    ownerSecret.value = "";
+    signIn.disabled = true;
+    authStatus.textContent = "Signing in…";
+    try {
+        const session = await request("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ owner_secret: ownerSecretValue })
+        });
+        openSession(session);
+    } catch {
+        authStatus.textContent = "Unable to sign in. Check the owner secret or try again later.";
+        ownerSecret.focus();
+    } finally {
+        signIn.disabled = false;
+    }
+});
+
+signOut.addEventListener("click", async () => {
+    if (!csrfToken || signOut.disabled) return;
+    const unsaved = (revision !== null && !saved) || settingsDirty;
+    if (unsaved && !window.confirm("Discard unsaved changes and sign out?")) return;
+    signOut.disabled = true;
+    try {
+        await request("/api/logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}"
+        });
+        clearSession("Signed out.");
+    } catch {
+        if (csrfToken) {
+            status.textContent = "Unable to confirm sign-out. Try again.";
+        }
+    } finally {
+        signOut.disabled = false;
+    }
+});
+
+request("/api/session").then(openSession).catch(() => {
+    clearSession("Unable to check the local session. Try signing in.");
 });
