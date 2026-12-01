@@ -24,14 +24,18 @@ class OwnerAction:
 
 
 
-def _release_package(db, snapshot):
+def _package_bytes(title, canonical_path, body):
     # JSON string literals are YAML-compatible and keep metadata within one line.
-    markdown = (
+    return (
         "---\nlayout: post\n"
-        f"title: {json.dumps(snapshot.title, ensure_ascii=True)}\n"
-        f"permalink: {json.dumps(snapshot.canonical_path)}\n"
-        f"---\n\n{snapshot.body}\n"
+        f"title: {json.dumps(title, ensure_ascii=True)}\n"
+        f"permalink: {json.dumps(canonical_path)}\n"
+        f"---\n\n{body}\n"
     ).encode("utf-8")
+
+
+def _release_package(db, snapshot):
+    markdown = _package_bytes(snapshot.title, snapshot.canonical_path, snapshot.body)
     db.execute("""CREATE TABLE IF NOT EXISTS editorial_release_packages (
         revision_id TEXT PRIMARY KEY REFERENCES editorial_release_rehearsals(revision_id),
         checksum TEXT NOT NULL,
@@ -131,7 +135,7 @@ def staged_content_index() -> tuple[StagedIndexEntry, ...]:
             return ()
         try:
             rows = db.execute("""
-                SELECT release.title, release.canonical_path, package.checksum, package.markdown
+                SELECT release.title, release.canonical_path, release.body, package.checksum, package.markdown
                 FROM editorial_release_rehearsals AS release
                 LEFT JOIN editorial_release_packages AS package ON package.revision_id = release.revision_id
                 WHERE release.rowid IN (
@@ -142,6 +146,8 @@ def staged_content_index() -> tuple[StagedIndexEntry, ...]:
         except sqlite3.OperationalError as error:
             raise ReleaseRejected("release_package_unavailable") from error
         if any(type(row["markdown"]) is not bytes
-               or sha256(row["markdown"]).hexdigest() != row["checksum"] for row in rows):
+               or sha256(row["markdown"]).hexdigest() != row["checksum"]
+               or row["markdown"] != _package_bytes(row["title"], row["canonical_path"], row["body"])
+               for row in rows):
             raise ReleaseRejected("release_package_unavailable")
         return tuple(StagedIndexEntry(row["title"], row["canonical_path"], row["checksum"]) for row in rows)
