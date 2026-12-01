@@ -391,3 +391,25 @@ header button:focus-visible, aside button:focus-visible {
 @media (max-width: 700px) {
     .auth-panel { margin: 2rem 1rem; }
 }
+
+.editor-mode,
+#visual-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-block: .75rem;
+}
+
+#visual-content {
+    min-height: 16rem;
+    padding: .75rem;
+    border: 1px solid currentColor;
+    border-radius: .35rem;
+    overflow-wrap: anywhere;
+}
+
+#visual-content:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

@@ -88,7 +88,7 @@ async function verify(browser, url, viewport) {
 
     const nav = name => page.getByRole("button", { name, exact: true });
     const title = page.getByLabel("Article Title");
-    const article = page.getByLabel("Article Content");
+    const article = page.getByLabel("Article Content", { exact: true });
     const setting = page.getByLabel("Website Name");
     const preview = page.locator("#preview-area");
     try {
@@ -100,6 +100,36 @@ async function verify(browser, url, viewport) {
         await nav("Sign in").click();
         await nav("Draft Articles").click();
         await page.locator("#status").getByText("Saved revision 1").waitFor();
+
+        const visualToggle = nav("Visual editing");
+        const visual = page.getByRole("textbox", { name: "Visual article content" });
+        await visualToggle.click();
+        assert.equal(await visual.getByText("Initial draft").isVisible(), true);
+        await visual.evaluate(element => {
+            const selection = window.getSelection();
+            selection.selectAllChildren(element.firstElementChild);
+        });
+        await page.locator("#visual-controls").getByRole("button", { name: "Bold" }).click();
+        assert.equal(await article.inputValue(), "**Initial draft**");
+        assert.equal(await visual.locator("b, strong").textContent(), "Initial draft");
+        await visual.evaluate(element => {
+            const selection = window.getSelection();
+            selection.selectAllChildren(element.firstElementChild);
+            const clipboardData = new DataTransfer();
+            clipboardData.setData("text/html", '<img src=x onerror="window.compromised=true">');
+            clipboardData.setData("text/plain", "<demo>");
+            element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+        });
+        assert.equal(await visual.locator("img, demo").count(), 0);
+        assert.match(await article.inputValue(), /\\<demo\\>/);
+        await visualToggle.click();
+        assert.equal(await article.isVisible(), true);
+        const unsupported = "```json\n{}\n```\n";
+        await article.fill(unsupported);
+        await visualToggle.click();
+        assert.equal(await article.inputValue(), unsupported);
+        assert.equal(await visual.isVisible(), false);
+        await page.getByText("This draft contains Markdown outside", { exact: false }).waitFor();
 
         await title.fill(inert);
         await article.fill("alpha\nbeta\n");
@@ -208,7 +238,7 @@ async function verify(browser, url, viewport) {
         for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
             await verify(browser, url.href, viewport);
         }
-        console.log("Studio sign-in, inert preview, edit/review/history, settings, and sign-out checks passed.");
+        console.log("Studio sign-in, inert preview, visual Markdown round-trip and paste, edit/review/history, settings, and sign-out passed at desktop and mobile sizes.");
     } finally {
         await browser.close();
     }
