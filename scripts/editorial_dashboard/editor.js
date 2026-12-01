@@ -515,6 +515,39 @@ async function navigate(page) {
                     for (const name of ["Queue capacity planning notes · Markdown", "Lab inventory · Spreadsheet",
                                         "Synthetic switch cabinet · Photograph"]) addText(examples, "li", name);
                     pagePanel.appendChild(examples);
+                    const candidates = document.createElement("div");
+                    pagePanel.appendChild(candidates);
+                    const render = entries => {
+                        candidates.replaceChildren();
+                        addText(candidates, "h3", "Sample relationship review");
+                        for (const entry of entries) {
+                            const row = document.createElement("section");
+                            candidates.appendChild(row);
+                            addText(row, "p", entry.kind.replaceAll("_", " ") + " · " + entry.status);
+                            if (entry.kind !== "conflicting_information" || entry.status !== "inferred") continue;
+                            for (const [action, label] of [["verified", "Confirm conflict"], ["rejected", "Dismiss candidate"]]) {
+                                const button = addText(row, "button", label);
+                                button.type = "button";
+                                button.addEventListener("click", async () => {
+                                    if (sequence !== navigationRequest || !csrfToken) return;
+                                    for (const control of row.querySelectorAll("button")) control.disabled = true;
+                                    try {
+                                        const choices = await request("/api/demo-enrichment", {
+                                            method: "POST", headers: {"Content-Type": "application/json"},
+                                            body: JSON.stringify({id: entry.id, count: entry.count, status: action})
+                                        });
+                                        if (sequence === navigationRequest && csrfToken) render(choices);
+                                    } catch {
+                                        if (sequence === navigationRequest && csrfToken) {
+                                            addText(row, "p", "Review could not be saved. Reopen Source Library to refresh.");
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                    };
+                    const choices = await request("/api/demo-enrichment");
+                    if (sequence === navigationRequest) render(choices);
                 }
             } else {
                 addText(pagePanel, "h2", page === "Dashboard" ? "Recent drafts" : "Recent workspace activity");

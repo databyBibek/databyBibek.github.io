@@ -69,7 +69,9 @@ def main():
         for route in serve.STATIC_ROUTES - {"/"}:
             name = route.lstrip("/")
             copyfile(serve.ROOT / name, static / name)
-        intake = run_multimodal_demo(root / "sample-intake.sqlite3", editor_database=storage.DATABASE)
+        registry_path = root / "sample-intake.sqlite3"
+        intake = run_multimodal_demo(registry_path, editor_database=storage.DATABASE)
+        relationships = intake.pop("relationship_ids")
         draft_id = intake.pop("demo_draft_id")
         text = NETWORK.replace(b"30 seconds", b"60 seconds").decode("ascii")
         candidate = ReleaseCandidate(
@@ -78,7 +80,8 @@ def main():
             (Evidence("synthetic-reference", text, "https://example.org/synthetic-routing", True, True),),
         )
         with serve.make_server(auth, static, address=(serve.LOOPBACK, args.port),
-                               visual_review=True, intake_report=intake, demo_release=(draft_id, candidate)) as server:
+                               visual_review=True, intake_report=intake, demo_release=(draft_id, candidate),
+                               demo_enrichment=(registry_path, relationships)) as server:
             print(server.origin, flush=True)
             if provided is None:
                 print("Temporary owner secret:", secret, flush=True)

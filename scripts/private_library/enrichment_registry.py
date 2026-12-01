@@ -194,11 +194,16 @@ class EnrichmentRegistry(SQLiteRegistry):
                     continue
             return tuple(visible)
 
-    def review_relationship(self, identifier, status, evidence):
+    def review_relationship(self, identifier, status, evidence, *, expected_review_count=None):
         if status not in ("verified", "rejected"):
             raise ValueError("Invalid review decision.")
         with self._transaction():
-            previous = self._relationship(identifier).reviews[-1]
+            reviews = self._relationship(identifier).reviews
+            if expected_review_count is not None and (
+                type(expected_review_count) is not int or expected_review_count != len(reviews)
+            ):
+                raise ValueError("Stale relationship review.")
+            previous = reviews[-1]
             encoded = self._checked_evidence(evidence)
             if (previous.status, previous.evidence) != (status, evidence):
                 self._db.execute(

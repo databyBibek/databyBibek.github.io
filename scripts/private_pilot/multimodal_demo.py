@@ -163,4 +163,5 @@ def run_multimodal_demo(path, *, editor_database=None):
         "duplicate_verified": exact.disposition == "identical_source",
         "conflict_candidate": conflict.disposition == "conflict_candidate",
         "demo_draft_id": draft_id,
+        "relationship_ids": conflict.relationship_ids,
     }

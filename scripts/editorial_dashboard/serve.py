@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
@@ -23,6 +24,9 @@ from .media_catalog import import_synthetic_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
 from .publication import OwnerAction, ReleaseRejected, stage_owner_release, staged_content_index
 from release_validation.gate import digest_candidate
+from private_library.relationship_contracts import Evidence
+from private_operations.intake import SyntheticOperationsRegistry
+from time import time
 from .review import get_review, initialize_review, transition
 from .storage import create_draft, get_draft, get_revisions, initialize, list_drafts, save_draft
 from .website_settings import get_settings, initialize_settings, save_settings, settings_history
@@ -34,7 +38,7 @@ PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
 WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/studio-activity", "/api/demo-enrichment", "/api/staged-releases", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -160,7 +164,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/studio-activity":
+            if url.path == "/api/demo-enrichment":
+                self.demo_enrichment()
+            elif url.path == "/api/studio-activity":
                 self.respond(recent_activity())
             elif url.path == "/api/studio-overview":
                 drafts = list_drafts()
@@ -224,9 +230,9 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/login":
             self.login()
             return
-        if self.path not in WRITE_ROUTES | {"/api/logout"} and (
-            self.path != "/api/demo-release" or not self.server.demo_release
-        ):
+        local_actions = {"/api/demo-release": self.server.demo_release,
+                         "/api/demo-enrichment": self.server.demo_enrichment}
+        if self.path not in WRITE_ROUTES | {"/api/logout"} and not local_actions.get(self.path):
             self.respond({"error": "Not found"}, 404)
             return
 
@@ -253,10 +259,43 @@ class Handler(SimpleHTTPRequestHandler):
             self.server.owner_auth.logout(self.token())
             self.respond({"authenticated": False}, cookie=session_cookie())
             return
+        if self.path == "/api/demo-enrichment":
+            try:
+                self.demo_enrichment(data)
+            except (OSError, KeyError, sqlite3.Error):
+                self.respond({"error": "Sample relationship review unavailable."}, 503)
+            return
         if self.path == "/api/demo-release":
             self.stage_demo_release(data)
             return
         self.write_private(data)
+
+    def demo_enrichment(self, decision=None):
+        if not self.server.demo_enrichment:
+            self.respond({"error": "Sample enrichment is unavailable."}, 404)
+            return
+        path, identifiers = self.server.demo_enrichment
+        with SyntheticOperationsRegistry(path, supported_mime_types={"text/plain"}, clock=time) as registry:
+            if decision is not None:
+                if (set(decision) != {"id", "count", "status"} or decision["id"] not in identifiers
+                        or decision["status"] not in ("verified", "rejected") or type(decision["count"]) is not int):
+                    self.respond({"error": "Invalid relationship review."}, 400)
+                    return
+                relation = registry.relationship(decision["id"])
+                if relation.kind != "conflicting_information":
+                    self.respond({"error": "Only sample conflict candidates can be reviewed."}, 400)
+                    return
+                try:
+                    registry.review_relationship(
+                        relation.id, decision["status"], Evidence("owner_fixture_review", (relation.left, relation.right)),
+                        expected_review_count=decision["count"],
+                    )
+                except ValueError:
+                    self.respond({"error": "The relationship review has changed. Reload it."}, 409)
+                    return
+            choices = [registry.relationship(identifier) for identifier in identifiers]
+        self.respond([{"id": item.id, "kind": item.kind, "status": item.status, "count": len(item.reviews)}
+                      for item in choices])
 
     def stage_demo_release(self, data):
         draft_id, candidate = self.server.demo_release
@@ -265,14 +304,16 @@ class Handler(SimpleHTTPRequestHandler):
                 or data["confirmed"] is not True):
             self.respond({"error": "An explicit synthetic fixture action is required."}, 400)
             return
-        action = OwnerAction(draft_id, data["revision"], digest_candidate(candidate), None, self.token(), True)
         try:
+            action = OwnerAction(draft_id, data["revision"], digest_candidate(candidate), None, self.token(), True)
             stage_owner_release(
                 action, candidate, synchronize_preview=True,
                 authenticate_owner=lambda token: "synthetic-owner" if self.server.owner_auth.session(token) else None,
             )
         except (ReleaseRejected, ValueError):
             self.respond({"error": "The sample needs its exact reviewed text and a current approval."}, 409)
+        except (OSError, sqlite3.Error):
+            self.respond({"error": "Private preview storage unavailable."}, 503)
         else:
             self.respond({"status": "staged_preview"})
 
@@ -323,7 +364,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond({"error": "Storage operation failed"}, 500)
 
 
-def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None):
+def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_review=False, intake_report=None, demo_release=None, demo_enrichment=None):
     if address[0] != LOOPBACK:
         raise ValueError("editor_must_bind_loopback")
     server = ThreadingHTTPServer(address, partial(Handler, directory=directory))
@@ -331,6 +372,7 @@ def make_server(owner_auth, directory, *, address=(LOOPBACK, PORT), visual_revie
     server.visual_review = visual_review is True
     server.intake_report = intake_report if server.visual_review else None
     server.demo_release = demo_release if server.visual_review else None
+    server.demo_enrichment = demo_enrichment if server.visual_review else None
     server.authority = f"{LOOPBACK}:{server.server_address[1]}"
     server.origin = f"http://{server.authority}"
     return server

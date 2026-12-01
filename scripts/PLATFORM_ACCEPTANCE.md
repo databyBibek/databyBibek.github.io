@@ -22,3 +22,5 @@ Use the [local visual review instructions](LOCAL_VISUAL_REVIEW.md) to start the 
 The fixture bench ran five fresh local database scenarios, including draft preparation. Median elapsed time was 119.6 ms, with a range of 112.8–126.1 ms. This measures the bounded unit-local fixture on the development machine. It excludes browser, native media decoding and model inference.
 
 The local report does not establish production readiness. Review the remaining software first. Host authorization, approved region and cost ceiling, production OAuth and scopes, resource isolation, backup and restore validation, production schedules, and a separately authorized owner-controlled release destination are subsequent decisions.
+
+On the follow-up checkpoint, Source Library gained a synthetic-only relationship review. The actual browser confirmed the conflict at desktop, tablet and mobile. This verifies the relationship exists. It does not endorse either source claim. The revision number of the review history prevents another editor from replacing a newer decision, and the synthetic metadata and review endpoint remain owner-only.

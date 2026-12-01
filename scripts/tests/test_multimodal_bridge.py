@@ -70,3 +70,20 @@ class MultimodalTests(unittest.TestCase):
         self.assertTrue(result["conflict_candidate"])
         self.assertEqual((changed["held"], authorized["completed"]), (2, 1))
         self.assertNotIn("synthetic-recording", repr(result))
+
+    def test_review_candidate_preserves_conflict_history_and_rejects_stale_change(self):
+        from private_library.relationship_contracts import Evidence
+        from private_operations.intake import SyntheticOperationsRegistry
+        from private_pilot.multimodal_demo import run_multimodal_demo
+
+        path = Path(self.enterContext(TemporaryDirectory())) / "registry.db"
+        result = run_multimodal_demo(path)
+        with SyntheticOperationsRegistry(path, supported_mime_types={"text/plain"}, clock=lambda: 10) as registry:
+            links = [registry.relationship(identifier) for identifier in result["relationship_ids"]]
+            conflict, = (link for link in links if link.kind == "conflicting_information")
+            proof = Evidence("owner_fixture_review", (conflict.left, conflict.right))
+            registry.review_relationship(conflict.id, "verified", proof, expected_review_count=1)
+            with self.assertRaisesRegex(ValueError, "Stale relationship review"):
+                registry.review_relationship(conflict.id, "rejected", proof, expected_review_count=1)
+            self.assertEqual([item.status for item in registry.relationship(conflict.id).reviews],
+                             ["inferred", "verified"])
