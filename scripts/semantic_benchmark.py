@@ -11,7 +11,7 @@ from knowledge_consolidator import consolidate_knowledge
 from knowledge_segmenter import segment_knowledge
 from knowledge_semantic import Policy, SemanticDecision, SemanticIndex, hybrid_decision, load_profiles
 from knowledge_topics import compare_topic_classification
-from semantic_fixtures import CONTINUITY, DEVELOPMENT, HOLDOUT, RELATIONSHIP_HOLDOUT
+from semantic_fixtures import CONTINUITY, DEVELOPMENT, HOLDOUT, PAIR_BOUNDARY_HOLDOUT, RELATIONSHIP_HOLDOUT
 
 
 # Prototype operating point, held fixed for both fixed fixture sets. Transformer
@@ -108,14 +108,15 @@ def main():
         matchers = {"Lexical": TokenShingleSimilarity()}
         if index is not None:
             matchers["Local embeddings"] = LocalEmbeddingSimilarity(provider, "benchmark")
-        for name, matcher in matchers.items():
-            decisions = [(truth, matcher.assess(left, right).kind in {"related_knowledge", "near_duplicate",
-                                                                     "supplementary_material"})
-                         for truth, left, right in RELATIONSHIP_HOLDOUT]
-            correct = sum(truth and prediction for truth, prediction in decisions)
-            print(f"{name} pair candidates: precision {correct}/{sum(prediction for _, prediction in decisions)}, "
-                  f"recall {correct}/{sum(truth for truth, _ in decisions)}, "
-                  f"coverage {sum(prediction for _, prediction in decisions)}/{len(decisions)}")
+        for label, pairs in (("Pair holdout", RELATIONSHIP_HOLDOUT), ("Boundary holdout", PAIR_BOUNDARY_HOLDOUT)):
+            for name, matcher in matchers.items():
+                candidates = {"related_knowledge", "near_duplicate", "supplementary_material"}
+                decisions = [(truth, matcher.assess(left, right).kind in candidates) for truth, left, right in pairs]
+                correct = sum(truth and prediction for truth, prediction in decisions)
+                print(f"{label}, {name}: precision {correct}/{sum(prediction for _, prediction in decisions)}, "
+                      f"recall {correct}/{sum(truth for truth, _ in decisions)}, "
+                      f"coverage {sum(prediction for _, prediction in decisions)}/{len(decisions)}, "
+                      f"false links {sum(not truth and prediction for truth, prediction in decisions)}")
     usage = resource.getrusage(resource.RUSAGE_SELF)
     mib = usage.ru_maxrss / (1024 ** 2 if sys.platform == "darwin" else 1024)
     print(f"Process peak RSS: {mib:.1f} MiB; user CPU {usage.ru_utime:.3f}s; system CPU {usage.ru_stime:.3f}s")

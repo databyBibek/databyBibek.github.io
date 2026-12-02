@@ -8,3 +8,6 @@
 - The configured GitHub client receives HTTP Forbidden on pull request API access. HTTPS Git fetch and push are available. Use the prepared description when opening the review through GitHub.
 
 The synthetic end-to-end rehearsal can continue without infrastructure. Real OAuth verification, Drive access, production inference, scheduling and the public destination remain separately authorized actions. The [acceptance tracker](scripts/PLATFORM_ACCEPTANCE.md) distinguishes these external gates from pending local software.
+
+- Chromium is available locally. Playwright's Firefox and WebKit download endpoints return HTTP 403, so completing cross-engine acceptance requires the reviewed engines on an authorized machine. Manual screen-reader review also remains open.
+- The pinned static embedding model has zero classification coverage on its held-out set and linked unrelated templates in the boundary benchmark. Reviewed offline model artifacts and independent evaluation are needed before using model outputs beyond private suggestions. Exact-sentence claim support leaves paraphrase and factual verification open.

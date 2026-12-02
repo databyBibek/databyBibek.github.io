@@ -2,13 +2,14 @@
 
 from hashlib import sha256
 from html import escape
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from release_validation.gate import _UNSAFE_MARKUP, _has_control, _valid_route
+from release_validation.gate import _HEADING, _UNSAFE_MARKUP, _has_control, _normalize, _valid_route
 from .preview_index import _read_index, _write_discovery_fixture
 from .publication import ReleaseRejected
 from .storage import connect
@@ -20,8 +21,45 @@ LAYOUT = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="{{ page.description | escape }}">
 <link rel="canonical" href="https://preview.invalid{{ page.url | escape }}">
-<main><h1>{{ page.title | escape }}</h1>{{ content }}</main></html>
+<main><h1>{{ page.title | escape }}</h1><article>{{ content }}</article></main></html>
 """
+
+
+class _RenderedBody(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.article_count = 0
+        self.inside_article = False
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "article":
+            self.article_count += 1
+            self.inside_article = True
+        if self.inside_article and tag in {"p", "br", "h1", "h2", "h3", "h4", "h5", "h6"}:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.inside_article = False
+
+    def handle_data(self, data):
+        if self.inside_article:
+            self.parts.append(data)
+
+
+def _body_matches(rendered, markdown):
+    parser = _RenderedBody()
+    parser.feed(rendered)
+    parser.close()
+    approved = " ".join(line.lstrip("# ") if _HEADING.fullmatch(line) else line
+                        for line in markdown.splitlines())
+    # Kramdown changes straight quotes, dashes and ellipses for display.
+    punctuation = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
+                                 "–": "--", "—": "---", "…": "..."})
+    rendered_text = _normalize("".join(parser.parts).translate(punctuation))
+    return (parser.article_count == 1 and not parser.inside_article
+            and rendered_text == _normalize(approved.translate(punctuation)))
 
 
 def _site_snapshot():
@@ -79,11 +117,15 @@ def rehearse_website(*, build=_build):
         output = root / "output"
         config = _prepare(root, snapshot)
         build(root, output, config)
-        manifest = json.loads((output / "master-index.json").read_text(encoding="utf-8"))
+        try:
+            manifest_bytes = (output / "master-index.json").read_bytes()
+            manifest = json.loads(manifest_bytes.decode("utf-8"))
+        except (OSError, ValueError):
+            raise ReleaseRejected("invalid_website_rehearsal_manifest") from None
         active = [entry for entry, _, _ in snapshot if entry["status"] == "preview"]
-        if manifest != {"articles": active} or _site_snapshot() != snapshot:
+        if manifest != {"articles": active}:
             raise ReleaseRejected("website_rehearsal_index_drift")
-        for entry, _, _ in snapshot:
+        for entry, markdown, _ in snapshot:
             route = entry["canonical_path"]
             if not _valid_route(route):
                 raise ReleaseRejected("invalid_website_rehearsal_package")
@@ -97,9 +139,15 @@ def rehearse_website(*, build=_build):
             text = page.read_text(encoding="utf-8")
             title = escape(entry["title"], quote=False)
             seo_title = escape(entry["metadata"]["seo_title"] or entry["title"], quote=False)
+            description = escape(entry["metadata"]["seo_description"]).replace("&#x27;", "&#39;")
             if (f"<h1>{title}</h1>" not in text or f"<title>{seo_title}</title>" not in text
                     or f'href="https://preview.invalid{route}"' not in text
+                    or f'<meta name="description" content="{description}">' not in text
                     or 'content="noindex, nofollow"' not in text):
                 raise ReleaseRejected("website_rehearsal_metadata_mismatch")
+            if not _body_matches(text, markdown):
+                raise ReleaseRejected("website_rehearsal_body_mismatch")
+        if _site_snapshot() != snapshot:
+            raise ReleaseRejected("website_rehearsal_index_drift")
         return {"routes_verified": len(active), "archived": len(snapshot) - len(active),
-                "index_sha256": sha256((output / "master-index.json").read_bytes()).hexdigest()}
+                "index_sha256": sha256(manifest_bytes).hexdigest()}

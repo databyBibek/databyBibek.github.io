@@ -31,3 +31,11 @@ The first scan found inadequate contrast in the current dimension breadcrumb and
 ## Visual table follow-up
 
 Canonical Markdown pipe tables with a consistent number of cells can now enter visual mode. The serializer preserves separator alignment markers and existing inline formatting. Chromium edited a real cell and checked the exact resulting Markdown. Ragged rows, merged cells, multiline cells, and pasted markup remain outside the supported subset. The editor falls back to Markdown or holds a change when it cannot round-trip without loss.
+
+## Visual references and rendered-body integrity
+
+The Studio can render and round-trip simple HTTPS links and canonical site paths. Links remain inert inside the editor. The image subset accepts an authenticated private raster route with a digest-shaped identifier and requires alternative text. Browser acceptance loads a real synthetic asset, checks that the corresponding anonymous request returns HTTP 401 and compares the exact Markdown at three viewport sizes.
+
+The sandbox verifies the visible rendered article body and SEO description as well as the existing title, index and route checks. It normalizes display whitespace and Kramdown typography. Three injected faults changed rendered text, corrupted the manifest and archived an index entry while the build ran. The checks rejected each inconsistent result, and a new run rendered a fresh snapshot. This exercises restart from the durable private index.
+
+The broader axe scan now checks 11 states at each of 1440, 768 and 390 pixels. It also activates the skip link by keyboard. All 33 Chromium scans passed after the Categories and Privacy fixes. Set `DBB_BROWSER_ENGINE=firefox` or `DBB_BROWSER_ENGINE=webkit` to run either Studio browser script with a locally installed Playwright engine. Both browser downloads returned HTTP 403 in the development environment. Cross-engine behavior and manual assistive-technology review remain open.

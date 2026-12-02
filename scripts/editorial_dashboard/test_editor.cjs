@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const playwright = require("playwright");
 
 const ownerSecret = "synthetic-preview-secret";
 const token = "synthetic-csrf";
@@ -143,6 +143,18 @@ async function verify(browser, url, viewport) {
         await page.evaluate(answers => { window.prompt = () => answers.shift(); }, linkAnswers);
         await nav("Add or edit link").click();
         assert.match(await article.inputValue(), /^\[Updated guide\]\(\/blog\/guide\/\)/);
+        await visual.getByRole("img", {name:"Sample equipment"}).evaluate(image => {
+            const range = document.createRange();
+            range.selectNode(image);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+        const raster = "/api/private-raster?id=" + "b".repeat(64);
+        await page.evaluate(answers => { window.prompt = () => answers.shift(); }, ["Revised sample", raster]);
+        await nav("Add or edit private image").click();
+        await visual.getByRole("img", {name:"Revised sample"}).waitFor();
+        assert.ok((await article.inputValue()).endsWith("![Revised sample](" + raster + ")"));
         await visualToggle.click();
 
         const fenced = "```json\n{\n  \"enabled\": true\n}\n```\n";
@@ -280,12 +292,17 @@ async function verify(browser, url, viewport) {
 (async () => {
     const url = new URL(process.argv[2]);
     assert.equal(url.hostname, "127.0.0.1");
-    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"] });
+    const engine = process.env.DBB_BROWSER_ENGINE || "chromium";
+    assert.ok(["chromium", "firefox", "webkit"].includes(engine));
+    const options = engine === "chromium"
+        ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"] }
+        : {};
+    const browser = await playwright[engine].launch(options);
     try {
-        for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+        for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
             await verify(browser, url.href, viewport);
         }
-        console.log("Studio sign-in, inert preview, visual Markdown round-trip and paste, edit/review/history, settings, and sign-out passed at desktop and mobile sizes.");
+        console.log("Studio sign-in, inert preview, visual Markdown round-trip and paste, edit/review/history, settings, and sign-out passed at desktop, tablet and mobile sizes on " + engine + ".");
     } finally {
         await browser.close();
     }

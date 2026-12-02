@@ -394,7 +394,12 @@ img {
 
 .page-header p {
     margin: 0;
-    color: var(--muted);
+    color: var(--text);
+}
+
+main.container > p a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
 }
 
 /* Individual Technical Articles */

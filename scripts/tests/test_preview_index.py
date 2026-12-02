@@ -96,6 +96,23 @@ class PreviewIndexTests(unittest.TestCase):
         self.assertEqual(self.sync(first, 0, metadata), 1)
         self.assertEqual(rehearse_website()["routes_verified"], 1)
 
+        def change_rendered_body(root, output, config):
+            _build(root, output, config)
+            path = next(output.rglob("index.html"))
+            text = path.read_text(encoding="utf-8").replace("<article>", "<article><p>Unexpected text.</p>")
+            path.write_text(text, encoding="utf-8")
+
+        with self.assertRaisesRegex(ReleaseRejected, "website_rehearsal_body_mismatch"):
+            rehearse_website(build=change_rendered_body)
+
+        def corrupt_manifest(root, output, config):
+            _build(root, output, config)
+            (output / "master-index.json").write_text("{", encoding="utf-8")
+
+        with self.assertRaisesRegex(ReleaseRejected, "invalid_website_rehearsal_manifest"):
+            rehearse_website(build=corrupt_manifest)
+        self.assertEqual(rehearse_website()["routes_verified"], 1)
+
         def archive_during_build(*args):
             _build(*args)
             self.sync(first, 1, replace(metadata, archived=True))

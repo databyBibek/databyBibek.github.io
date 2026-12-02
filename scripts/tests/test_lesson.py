@@ -2,7 +2,7 @@ from dataclasses import replace
 import unittest
 
 from grounded_drafts.contracts import DraftKind, DraftRequest, EvidenceItem, EvidenceKind, EvidenceRef, SectionRole
-from grounded_drafts.lesson import LessonKind, ProposedClaim, compose_lesson
+from grounded_drafts.lesson import LessonKind, OfflineSentenceVerifier, ProposedClaim, compose_lesson
 from private_library.contracts import Page, Rights
 
 
@@ -52,3 +52,15 @@ class LessonTests(unittest.TestCase):
         self.assertIsNone(compose_lesson(denied, LessonKind.TUTORIAL, provider=Proposer(self.excerpt), verifier=Reject()))
         self.assertIsNone(compose_lesson(self.request, LessonKind.EXPLANATION,
                                          provider=Proposer("Contact alice@example.org."), verifier=Reject()))
+
+    def test_offline_verifier_accepts_full_support_and_holds_changes(self):
+        verify = OfflineSentenceVerifier().verify
+        kind = LessonKind.RESEARCH
+        evidence = ("A queue holds pending tasks. The test included 12 tasks.",)
+        self.assertTrue(verify("The test included 12 tasks.", evidence, kind))
+        for claim in ("The test included 13 tasks.", "The test did not include 12 tasks.",
+                      "included 12 tasks.", "A queue holds pending tasks. The test included 13 tasks."):
+            self.assertFalse(verify(claim, evidence, kind))
+        self.assertFalse(verify("The test included 12 tasks.",
+                                evidence + ("The test included 13 tasks.",), kind))
+        self.assertFalse(verify("The test included 12 tasks.", (), kind))

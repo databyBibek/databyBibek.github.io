@@ -7,9 +7,12 @@ from typing import Protocol
 import unicodedata
 
 
-ALGORITHM = "text-shingle-v1"
+ALGORITHM = "text-shingle-v2"
 MAX_CHARACTERS = 200_000
 TOKENS = re.compile(r"[^\W\d_]+|\d+(?:[.:/-]\d+)*|[=<>!]+")
+NUMBER_WORDS = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                   "fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty "
+                   "ninety hundred thousand million billion".split())
 NEGATIONS = {"no", "not", "never", "without", "enable", "disable", "enabled", "disabled"}
 
 
@@ -32,9 +35,12 @@ def _shingles(tokens):
     return set(zip(tokens, tokens[1:], tokens[2:]))
 
 
+CRITICAL_WORDS = NEGATIONS | NUMBER_WORDS
+
+
 def _critical(tokens):
     return tuple(token.casefold() for token in tokens
-                 if token[0].isdigit() or token.casefold() in NEGATIONS or token[0] in "=<>!")
+                 if token[0].isdigit() or token.casefold() in CRITICAL_WORDS or token[0] in "=<>!")
 
 
 def _matching_paragraphs(first, second, threshold):
@@ -93,7 +99,7 @@ class LocalEmbeddingSimilarity:
         if type(provider_id) is not str or not re.fullmatch(r"[A-Za-z0-9._-]{1,50}", provider_id):
             raise ValueError("invalid_similarity_provider")
         self.embedder = embedder
-        self.version = f"embedding-corroborated-v1.{provider_id}"
+        self.version = f"embedding-corroborated-v2.{provider_id}"
         self.lexical = TokenShingleSimilarity()
 
     def assess(self, left, right):

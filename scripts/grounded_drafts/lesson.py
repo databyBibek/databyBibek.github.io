@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+import re
 from typing import Protocol
 import unicodedata
 
@@ -62,6 +63,24 @@ def safe_prose(text, limit):
     visible = unicodedata.normalize("NFKC", text)
     return not (_INJECTION.search(visible) or _SENSITIVE.search(visible)
                 or _UNSAFE_MARKUP.search(visible) or _has_private_address(visible))
+
+
+class OfflineSentenceVerifier:
+    """Require verbatim sentence-level support. Leave inference and truth review to the owner."""
+
+    def verify(self, claim: str, cited_excerpts: tuple[str, ...], kind: LessonKind) -> bool:
+        if not safe_prose(claim, 1200) or not cited_excerpts:
+            return False
+        expected = " ".join(claim.split())
+        for excerpt in cited_excerpts:
+            if not safe_prose(excerpt, 2000):
+                return False
+            # Keep case, units, numbers and negation intact. Only complete sentences qualify.
+            sentences = re.split(r"(?<=[.!?]) +", " ".join(excerpt.split()))
+            if expected != " ".join(excerpt.split()) and (not expected.endswith((".", "!", "?"))
+                    or expected not in sentences):
+                return False
+        return True
 
 
 def compose_lesson(request: DraftRequest, kind: LessonKind, *, provider: LessonProvider,

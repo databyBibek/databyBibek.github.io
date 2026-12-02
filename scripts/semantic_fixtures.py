@@ -93,3 +93,20 @@ RELATIONSHIP_HOLDOUT = (
     (False, "The operator checked a shared cupboard before moving the project supplies to another test room.",
      "Review site backup snapshot copy integrity before resuming the stateful processing worker."),
 )
+
+# Stress ambiguous pairs separately. Shared language alone does not establish that
+# two notes refer to the same project, artifact, setting change or observation.
+PAIR_BOUNDARY_HOLDOUT = (
+    (True, "Verify whether the queue still has outstanding jobs before restarting the print service.",
+     "Before restarting the printer scheduler, check its backlog for jobs that have yet to finish."),
+    (True, "Document the delay between a sensor alarm and the operator receiving a notification.",
+     "Record how long it takes for an alert to reach the operator after the sensor detects a fault."),
+    (False, "The lab policy requires emergency accounts to use a hardware authenticator after enrollment.",
+     "The lab policy does not require emergency accounts to use a hardware authenticator after enrollment."),
+    (False, "Measure recovery on the internal staging database after restoring a four-hour-old copy.",
+     "Measure recovery on the internal staging database after restoring a six-hour-old copy."),
+    (False, "The cooling pilot recorded intake temperature after switching to a lower fan speed.",
+     "The independent battery pilot recorded discharge duration after switching to a lower power load."),
+    (False, "Review the print queue backlog before restarting its scheduling service.",
+     "Review the video encoding backlog before restarting its scheduling service."),
+)
