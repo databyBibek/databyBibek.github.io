@@ -460,3 +460,13 @@ textarea:focus-visible, [contenteditable]:focus-visible { outline: 3px solid #21
 .revision-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .revision-diff pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; background: #f3f6fb; }
 @media (max-width: 650px) { .revision-diff { grid-template-columns: 1fr; } }
+
+.rendered-article [data-reference="link"], #visual-content [data-reference="link"] {
+    color: #175b80;
+    text-decoration: underline;
+}
+
+.rendered-article img[data-reference="image"], #visual-content img[data-reference="image"] {
+    max-width: 100%;
+    height: auto;
+}

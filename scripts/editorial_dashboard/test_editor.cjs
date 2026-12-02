@@ -124,6 +124,27 @@ async function verify(browser, url, viewport) {
         assert.match(await article.inputValue(), /\\<demo\\>/);
         await visualToggle.click();
         assert.equal(await article.isVisible(), true);
+        const safeReference = "[Guide](https://example.invalid/guide)\n\n"
+            + "![Sample equipment](/api/private-raster?id=" + "a".repeat(64) + ")";
+        await article.fill(safeReference);
+        await visualToggle.click();
+        await visual.locator('[data-reference="link"]').waitFor();
+        await visual.getByRole("img", {name:"Sample equipment"}).waitFor();
+        assert.equal(await visual.locator("a").count(),0);
+        assert.equal(await article.inputValue(), safeReference);
+        await visual.locator('[data-reference="link"]').evaluate(link => {
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+        const linkAnswers = ["Updated guide", "/blog/guide/"];
+        await page.evaluate(answers => { window.prompt = () => answers.shift(); }, linkAnswers);
+        await nav("Add or edit link").click();
+        assert.match(await article.inputValue(), /^\[Updated guide\]\(\/blog\/guide\/\)/);
+        await visualToggle.click();
+
         const fenced = "```json\n{\n  \"enabled\": true\n}\n```\n";
         await article.fill(fenced);
         await visualToggle.click();

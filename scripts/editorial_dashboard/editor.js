@@ -1020,10 +1020,53 @@ function escapeVisualText(value) {
     return value.replace(/[\\`*_\[\]<>~&|]/g, "\\$&");
 }
 
+function safeVisualReference(kind, label, target) {
+    if (!label.trim() || label.length > 300 || /[\\`*_\[\]<>~&|\r\n]/.test(label)
+            || !target || target.length > 1024 || /[\s\\<>()]/.test(target)) return false;
+    if (kind === "image") return /^\/api\/private-raster\?id=[a-f0-9]{64}$/.test(target);
+    if (/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*(?:#[a-z0-9-]+)?$/.test(target)) return true;
+    if (!target.startsWith("https://")) return false;
+    try {
+        const url = new URL(target);
+        return Boolean(url.hostname && !url.username && !url.password);
+    } catch {
+        return false;
+    }
+}
+
+function referenceNode(kind, label, target) {
+    if (!safeVisualReference(kind, label, target)) return null;
+    const element = document.createElement(kind === "image" ? "img" : "span");
+    element.dataset.reference = kind;
+    element.dataset.target = target;
+    if (kind === "image") {
+        element.alt = label;
+        element.src = target;
+        element.draggable = false;
+    } else {
+        // Deliberately inert. Editing a draft never navigates to an external destination.
+        element.textContent = label;
+    }
+    return element;
+}
+
 function visualMarkdown(root) {
     function inline(node) {
         if (node.nodeType === Node.TEXT_NODE) {
             return escapeVisualText(node.textContent.replace(/\u00a0/g, " "));
+        }
+        const reference = node.dataset?.reference;
+        if (reference === "link" || reference === "image") {
+            const image = reference === "image";
+            const label = image ? node.getAttribute("alt") : node.textContent;
+            const target = node.dataset.target;
+            if (node.nodeName !== (image ? "IMG" : "SPAN") || typeof label !== "string"
+                    || !safeVisualReference(reference, label, target)
+                    || (image ? node.getAttribute("src") !== target
+                              : Array.from(node.childNodes).some(child => child.nodeType !== Node.TEXT_NODE))) {
+                throw new Error("Unsupported reference");
+            }
+            return (image ? "!" : "") + "[" + label + "](" + target + ")";
         }
         const body = () => Array.from(node.childNodes, inline).join("");
         if (node.nodeName === "BR" && node.parentNode.childNodes.length === 1) return "";
@@ -1203,7 +1246,7 @@ function visualCommand(command, value = null) {
     syncVisual();
 }
 
-for (const button of visualControls.querySelectorAll("button")) {
+for (const button of visualControls.querySelectorAll("button[data-command]")) {
     button.addEventListener("mousedown", event => event.preventDefault());
     button.addEventListener("click", () => visualCommand(button.dataset.command));
 }
@@ -1211,6 +1254,50 @@ visualBlockFormat.addEventListener("change", () => {
     if (visualBlockFormat.value) visualCommand("formatBlock", visualBlockFormat.value);
     visualBlockFormat.value = "";
 });
+
+for (const button of visualControls.querySelectorAll("button[data-reference-kind]")) {
+    button.addEventListener("mousedown", event => event.preventDefault());
+    button.addEventListener("click", () => {
+        if (!visualMode || busy || visualSyncFailed || !visualRange
+                || !visualContent.contains(visualRange.commonAncestorContainer)) return;
+        const range = visualRange.cloneRange();
+        const anchor = range.startContainer.nodeType === Node.TEXT_NODE
+            ? range.startContainer.parentElement : range.startContainer;
+        const chosen = range.startContainer === range.endContainer && range.endOffset === range.startOffset + 1
+            ? anchor.childNodes[range.startOffset] : null;
+        const existing = anchor.closest?.("[data-reference]")
+            || (chosen?.matches?.("[data-reference]") ? chosen : null);
+        const kind = button.dataset.referenceKind;
+        if (existing && existing.dataset.reference !== kind) return;
+        if (!existing && range.startContainer !== range.endContainer) {
+            visualStatus.textContent = "Place the cursor within one text block before inserting.";
+            return;
+        }
+        const label = window.prompt(kind === "image" ? "Image alternative text" : "Link text",
+            existing ? (kind === "image" ? existing.alt : existing.textContent) : range.toString());
+        if (label === null) return;
+        const target = window.prompt(kind === "image" ? "Private raster path" : "HTTPS or internal link",
+            existing?.dataset.target || "");
+        if (target === null) return;
+        const element = referenceNode(kind, label, target);
+        if (!element) {
+            visualStatus.textContent = "This label or destination is outside the supported visual formats.";
+            return;
+        }
+        if (existing) existing.replaceWith(element);
+        else {
+            range.deleteContents();
+            range.insertNode(element);
+        }
+        range.setStartAfter(element);
+        range.collapse(true);
+        visualContent.focus();
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        syncVisual();
+    });
+}
 
 visualContent.addEventListener("input", syncVisual);
 visualContent.addEventListener("paste", event => {
@@ -1237,7 +1324,7 @@ function renderMarkdown(markdown, headingOffset = 2) {
     const lines = markdown.split(/\r?\n/);
 
     function inline(parent, value) {
-        const pattern = /\\[\\`*_\[\]<>~&|#.+-]|`[^`]+`|\*\*\*(?:\\.|[^*\\])+\*\*\*|\*\*(?:\\.|[^*\\])+\*\*|\*(?:\\.|[^*\\])+\*/g;
+        const pattern = /\\[\\`*_\[\]<>~&|#.+-]|`[^`]+`|!?\[[^\[\]\r\n]+\]\([^\s()]+\)|\*\*\*(?:\\.|[^*\\])+\*\*\*|\*\*(?:\\.|[^*\\])+\*\*|\*(?:\\.|[^*\\])+\*/g;
         let cursor = 0;
         for (const match of value.matchAll(pattern)) {
             parent.append(document.createTextNode(value.slice(cursor, match.index)));
@@ -1246,6 +1333,10 @@ function renderMarkdown(markdown, headingOffset = 2) {
                 parent.append(document.createTextNode(token.slice(1)));
             } else if (token.startsWith("`")) {
                 addText(parent, "code", token.slice(1, -1));
+            } else if (token.startsWith("[") || token.startsWith("![")) {
+                const [, marker, label, target] = /^(!?)\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+                parent.append(referenceNode(marker ? "image" : "link", label, target)
+                              || document.createTextNode(token));
             } else if (token.startsWith("***")) {
                 const strong = document.createElement("strong");
                 addText(strong, "em", token.slice(3, -3).replace(inlineEscape, "$1"));
