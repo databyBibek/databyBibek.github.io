@@ -1039,16 +1039,44 @@ function visualMarkdown(root) {
             .replace(/^(\s*)([#>]|[+-](?=\s)|\d+\.(?=\s))/, (_, spaces, marker) =>
                 spaces + (marker.endsWith(".") ? marker.slice(0, -1) + "\\." : "\\" + marker));
     }
+    function markdownTable(table) {
+        const separator = table.dataset.separator;
+        const [head, body] = table.children;
+        if (!separator || table.children.length !== 2 || head?.nodeName !== "THEAD"
+                || body?.nodeName !== "TBODY" || head.children.length !== 1) {
+            throw new Error("Unsupported table structure");
+        }
+        const columns = separator.split("|").length - 2;
+        if (columns < 1 || Array.from(separator.split("|").slice(1, -1)).some(
+            marker => !/^:?-{3,}:?$/.test(marker.trim()))) {
+            throw new Error("Unsupported table separators");
+        }
+        function rowText(row, kind) {
+            if (row?.nodeName !== "TR" || row.children.length !== columns) throw new Error("Table column mismatch");
+            return "| " + Array.from(row.children, cell => {
+                if (cell.nodeName !== kind || cell.colSpan !== 1 || cell.rowSpan !== 1) {
+                    throw new Error("Unsupported table cell");
+                }
+                const value = Array.from(cell.childNodes, inline).join("");
+                if (/[|\r\n]/.test(value)) throw new Error("Unsupported table cell text");
+                return value;
+            }).join(" | ") + " |";
+        }
+        return [rowText(head.firstElementChild, "TH"), separator,
+                ...Array.from(body.children, row => rowText(row, "TD"))].join("\n");
+    }
     try {
         const blocks = [];
         let pending = [];
         for (const node of root.childNodes) {
             const tag = node.nodeName;
             const heading = /^H([1-6])$/.exec(tag);
-            if (["P", "DIV", "BLOCKQUOTE", "UL", "OL", "PRE"].includes(tag) || heading) {
+            if (["P", "DIV", "BLOCKQUOTE", "UL", "OL", "PRE", "TABLE"].includes(tag) || heading) {
                 if (pending.length) blocks.push(paragraph({ childNodes: pending }));
                 pending = [];
-                if (tag === "PRE") {
+                if (tag === "TABLE") {
+                    blocks.push(markdownTable(node));
+                } else if (tag === "PRE") {
                     const opener = node.dataset.fenceOpen;
                     const closer = node.dataset.fenceClose;
                     const code = node.firstChild;
@@ -1292,6 +1320,7 @@ function renderMarkdown(markdown, headingOffset = 2) {
             lines[i + 1].includes("---")) {
 
             const table = document.createElement("table");
+            table.dataset.separator = lines[i + 1];
 
             function addRow(value, container, tag) {
                 const row = document.createElement("tr");

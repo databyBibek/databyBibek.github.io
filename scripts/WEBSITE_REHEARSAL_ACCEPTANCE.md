@@ -27,3 +27,7 @@ node scripts/editorial_dashboard/test_accessibility.cjs http://127.0.0.1:4000 ht
 Set `DBB_VISUAL_DEMO_SECRET` to the synthetic Studio secret and use the same secret for startup. Optionally set `CHROMIUM_PATH`. The axe npm tarball integrity is `sha512-Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg==`. The browser script does not acquire dependencies.
 
 The first scan found inadequate contrast in the current dimension breadcrumb and a horizontally scrollable article table without a keyboard focus target. The breadcrumb color now uses darker text. The table sits in a labeled region that becomes a tab stop when it overflows. This scoped automated audit cannot establish full WCAG conformance. Manual assistive-technology and cross-engine review remain open.
+
+## Visual table follow-up
+
+Canonical Markdown pipe tables with a consistent number of cells can now enter visual mode. The serializer preserves separator alignment markers and existing inline formatting. Chromium edited a real cell and checked the exact resulting Markdown. Ragged rows, merged cells, multiline cells, and pasted markup remain outside the supported subset. The editor falls back to Markdown or holds a change when it cannot round-trip without loss.

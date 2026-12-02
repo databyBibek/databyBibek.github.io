@@ -135,7 +135,22 @@ async function verify(browser, url, viewport) {
         });
         assert.equal(await article.inputValue(), fenced.replace("true", "false"));
         await visualToggle.click();
-        const unsupported = "| Key | Value |\n| --- | --- |\n| A | B |\n";
+        const table = "| Key | Value |\n| :--- | ---: |\n| A | B |\n";
+        await article.fill(table);
+        await visualToggle.click();
+        const cell = visual.getByRole("cell", {name:"B",exact:true});
+        await cell.waitFor();
+        await cell.evaluate(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+        await page.keyboard.insertText("Updated");
+        assert.equal(await article.inputValue(), table.replace("| B |", "| Updated |"));
+        await visualToggle.click();
+        const unsupported = "| Key | Value |\n| --- | --- |\n| A |\n";
         await article.fill(unsupported);
         await visualToggle.click();
         assert.equal(await article.inputValue(), unsupported);
