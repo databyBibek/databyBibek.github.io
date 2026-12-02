@@ -909,3 +909,20 @@ blockquote p {
     outline: 2px solid #93c5fd;
     outline-offset: 4px;
 }
+
+.article-table-region {
+    overflow-x: auto;
+    margin: 25px 0;
+}
+
+.post-content .article-table-region table {
+    display: table;
+    min-width: max-content;
+    margin: 0;
+    overflow: visible;
+}
+
+.article-table-region:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}

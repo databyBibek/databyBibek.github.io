@@ -100,3 +100,11 @@ Verified remote starting tip `a200ac3`. Integrated an optional pinned PocketSphi
 208 Python tests passed with zero failures or skips using the pinned optional speech runtime. Workflow lint, Jekyll build and three-viewport Chromium acceptance passed. The browser exercised inquiry management after the earlier scope, review, private media, release and index workflow. See [offline model notes](scripts/OFFLINE_MODEL_ACCEPTANCE.md). Next add time-aligned multispeaker ASR fixtures and evaluate a reviewed stronger semantic model. Pending independent work includes generalized diagram interpretation and claim verification, broad editor compatibility, accessibility, and real destination reconciliation.
 
 The 2 December development book is 51 A4 pages, assembled from 18,211 words of narrative and 17 historical engineering appendices. It contains numbered figures, rendered diagrams, verified browser screenshots, a generated table of contents and operating notes. The optional native regression now also runs the actual FFmpeg extraction-to-registry path and keeps recognized units uncertain.
+
+## Sandbox publication and accessibility checkpoint
+
+Verified starting branch tip `5cc2ae3`. Implemented a native, disposable Jekyll rehearsal over one validated release/index snapshot with drift fencing and archive removal. Extended private visual editing to supported backtick-fenced code. A targeted axe audit identified and verified fixes to dimension breadcrumb contrast and keyboard access to wide article tables.
+
+209 Python tests passed with no failures or skips using the opt-in pinned speech runtime and native Jekyll rehearsal. Actionlint, production-mode Jekyll, three-size integrated Chromium acceptance, desktop/mobile editor round trips, and four-viewport Octal navigation and consent checks passed. The final automated mobile scan found zero violations in seven sampled states. Accessibility scope and reproduction are in [website rehearsal acceptance](scripts/WEBSITE_REHEARSAL_ACCEPTANCE.md).
+
+Resume at the verified remote tip. Next strengthen lossless table editing and perform manual assistive-technology checks, while pursuing separately reviewed speech alignment and semantic models. For publishing, continue with failure-injection exercises on a private destination adapter. Actual production publication and infrastructure remain deferred.

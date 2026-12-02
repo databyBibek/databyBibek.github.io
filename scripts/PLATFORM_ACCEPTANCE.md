@@ -66,3 +66,11 @@ Owner acceptance can begin with the [Intel MacBook preview](LOCAL_VISUAL_REVIEW.
 | Illustrated project book | In progress | Editable book now assembles the narrative and 17 substantive engineering appendices with rendered diagrams and actual screenshots. | Add evidence as pending local software and future approved commissioning are verified. |
 
 See [offline model reproduction](OFFLINE_MODEL_ACCEPTANCE.md). Native model and synthetic recognition results are independent of existing production classification and publishing authorization.
+
+## Isolated website and accessibility follow-up
+
+| Requirement | Current status | Evidence | Remaining scope |
+| --- | --- | --- | --- |
+| Recoverable website synchronization | Verified for disposable native Jekyll rehearsal | Exact privately staged HTML routes, approved display title and SEO title, noindex metadata, manifest matching, concurrent drift rejection and archive removal all passed. | Live destination, deployment rollback and real Master Content Index synchronization. |
+| Visual code editing | Verified for lossless supported fences | Chromium preserved a language-tagged Markdown fence and saved a code-text edit without changing its delimiters. Visual editing refused an unsupported table and retained the Markdown. | Visual table/link/media editing and cross-engine validation. |
+| Website and Studio accessibility | Verified for an automated mobile subset | axe-core 4.10.3 detected two issues, fixed the dimension breadcrumb contrast and keyboard reachability of wide tables, and reported zero violations across seven rescanned states. | Manual assistive-technology and broader screen coverage. No claim of WCAG conformance. |

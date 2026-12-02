@@ -84,3 +84,23 @@ class PreviewIndexTests(unittest.TestCase):
             index_digest(replace(self.metadata, dimension="D01"))
         with self.assertRaisesRegex(ValueError, "invalid_index_seo"):
             index_digest(replace(self.metadata, seo_title="Contact alice@example.org"))
+
+    def test_native_noindex_website_build_fences_drift_and_archival(self):
+        import os
+        from editorial_dashboard.website_rehearsal import _build, rehearse_website
+
+        if os.environ.get("DBB_JEKYLL_REHEARSAL") != "1":
+            self.skipTest("Explicit local Bundler/Jekyll acceptance required")
+        first = self.stage()
+        metadata = replace(self.metadata, seo_title="Queue lesson")
+        self.assertEqual(self.sync(first, 0, metadata), 1)
+        self.assertEqual(rehearse_website()["routes_verified"], 1)
+
+        def archive_during_build(*args):
+            _build(*args)
+            self.sync(first, 1, replace(metadata, archived=True))
+
+        with self.assertRaisesRegex(ReleaseRejected, "website_rehearsal_index_drift"):
+            rehearse_website(build=archive_during_build)
+        result = rehearse_website()
+        self.assertEqual((result["routes_verified"], result["archived"]), (0, 1))

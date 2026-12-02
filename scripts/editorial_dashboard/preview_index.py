@@ -149,30 +149,36 @@ def preview_master_index():
     """Rebuild a minimized discovery index from SQLite. Hold if a destination has drifted."""
     with connect() as db:
         db.execute("BEGIN")
-        if not _has_table(db, "preview_index_history"):
-            return ()
-        entries = []
-        for entry in db.execute("""
-            SELECT history.* FROM preview_index_history AS history
-            WHERE history.generation = (
-                SELECT max(generation) FROM preview_index_history WHERE article_id = history.article_id
-            )
-            ORDER BY canonical_path
-        """):
-            row, checksum = _resolve_release(db, entry["canonical_path"])
-            if ((row["revision_id"], checksum) != (entry["revision_id"], entry["package_checksum"])
-                    or sha256(entry["metadata"].encode()).hexdigest() != entry["metadata_digest"]):
-                raise ReleaseRejected("preview_index_out_of_sync")
-            meta = json.loads(entry["metadata"])
-            normalized = IndexMetadata(**{**meta, "categories": tuple(meta["categories"]), "tags": tuple(meta["tags"])})
-            if _payload(normalized) != entry["metadata"]:
-                raise ReleaseRejected("preview_index_out_of_sync")
-            entries.append({
-                "article_id": entry["article_id"], "canonical_path": entry["canonical_path"],
-                "title": row["title"], "revision": row["draft_revision"], "generation": entry["generation"],
-                "status": "archived" if meta["archived"] else "preview", "metadata": meta,
-            })
-        return tuple(entries)
+        return _read_index(db)
+
+
+def _read_index(db, *, include_packages=False):
+    if not _has_table(db, "preview_index_history"):
+        return ()
+    entries = []
+    for entry in db.execute("""
+        SELECT history.* FROM preview_index_history AS history
+        WHERE history.generation = (
+            SELECT max(generation) FROM preview_index_history WHERE article_id = history.article_id
+        )
+        ORDER BY canonical_path
+    """):
+        row, checksum = _resolve_release(db, entry["canonical_path"])
+        if ((row["revision_id"], checksum) != (entry["revision_id"], entry["package_checksum"])
+                or sha256(entry["metadata"].encode()).hexdigest() != entry["metadata_digest"]):
+            raise ReleaseRejected("preview_index_out_of_sync")
+        meta = json.loads(entry["metadata"])
+        normalized = IndexMetadata(**{**meta, "categories": tuple(meta["categories"]), "tags": tuple(meta["tags"])})
+        if _payload(normalized) != entry["metadata"]:
+            raise ReleaseRejected("preview_index_out_of_sync")
+        record = {
+            "article_id": entry["article_id"], "canonical_path": entry["canonical_path"],
+            "title": row["title"], "revision": row["draft_revision"], "generation": entry["generation"],
+            "status": "archived" if meta["archived"] else "preview", "metadata": meta,
+        }
+        entries.append((record, row["body"], checksum) if include_packages else record)
+    return tuple(entries)
+
 
 
 def _write_discovery_fixture(directory, entries, *, before_commit=None):

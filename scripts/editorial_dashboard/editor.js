@@ -1045,10 +1045,24 @@ function visualMarkdown(root) {
         for (const node of root.childNodes) {
             const tag = node.nodeName;
             const heading = /^H([1-6])$/.exec(tag);
-            if (["P", "DIV", "BLOCKQUOTE", "UL", "OL"].includes(tag) || heading) {
+            if (["P", "DIV", "BLOCKQUOTE", "UL", "OL", "PRE"].includes(tag) || heading) {
                 if (pending.length) blocks.push(paragraph({ childNodes: pending }));
                 pending = [];
-                if (tag === "UL" || tag === "OL") {
+                if (tag === "PRE") {
+                    const opener = node.dataset.fenceOpen;
+                    const closer = node.dataset.fenceClose;
+                    const code = node.firstChild;
+                    if (!opener || !closer || node.childNodes.length !== 1 || code?.nodeName !== "CODE"
+                            || Array.from(code.childNodes).some(child => child.nodeType !== Node.TEXT_NODE)) {
+                        throw new Error("Unsupported code formatting");
+                    }
+                    const body = code.textContent;
+                    const length = opener.trimStart().match(/^`+/)[0].length;
+                    const closing = new RegExp("^(?: {0,3})`{" + length + ",}\\s*$");
+                    if (body.split("\n").some(line => closing.test(line))) throw new Error("Code contains its delimiter");
+                    const middle = body || node.dataset.empty !== "true" ? body + "\n" : "";
+                    blocks.push(opener + "\n" + middle + closer);
+                } else if (tag === "UL" || tag === "OL") {
                     const start = tag === "OL" ? Number(node.getAttribute("start") || 1) : 1;
                     const items = Array.from(node.childNodes, (item, index) => {
                         if (item.nodeName !== "LI") throw new Error("Unsupported list");
@@ -1090,7 +1104,7 @@ function prepareVisualMode() {
     const trailing = rest.match(/\n*$/)[0];
     const core = rest.slice(0, rest.length - trailing.length);
     const rendered = renderMarkdown(core, 0);
-    if (/^(?: {4}|\t|=+\s*$)/m.test(core) || visualMarkdown(rendered) !== core) {
+    if (rendered.dataset.visualUnsupported || visualMarkdown(rendered) !== core) {
         visualStatus.textContent = "This draft contains Markdown outside the visual editor’s supported formats. Continue editing in Markdown.";
         return;
     }
@@ -1241,7 +1255,11 @@ function renderMarkdown(markdown, headingOffset = 2) {
                 buffer.push(lines[i++]);
             }
 
-            if (i < lines.length) i++;
+            if (i < lines.length) {
+                pre.dataset.fenceOpen = line;
+                pre.dataset.fenceClose = lines[i++];
+                pre.dataset.empty = String(buffer.length === 0);
+            }
 
             code.textContent = buffer.join("\n");
             pre.appendChild(code);
@@ -1249,6 +1267,7 @@ function renderMarkdown(markdown, headingOffset = 2) {
             continue;
         }
 
+        if (/^(?: {4}|\t|=+\s*$)/.test(line)) root.dataset.visualUnsupported = "true";
         const heading = line.match(/^(#{1,6})\s+(.+)$/);
 
         if (heading) {

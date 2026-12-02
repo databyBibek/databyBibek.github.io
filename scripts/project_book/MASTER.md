@@ -140,3 +140,10 @@ The public portfolio remains an educational record and a channel for future coll
 ![Figure 7. Private Studio inquiry review showing an archived synthetic record.](screens/studio-inquiries-desktop.png){width=95%}
 
 The engineering appendices that follow preserve historical decisions. A phase document may describe its own earlier milestone or a then-open issue. The current acceptance tracker takes precedence for overall status.
+
+
+# From private index to an isolated website
+
+The first private discovery rehearsal verified that an index could be serialized and replaced atomically. It left a separate question. Could the archive reinstate a published route or the current index drift while pages were rendering? The disposable Jekyll rehearsal resolves an exact index and its staged body together, builds a noindex website and rejects a changed index after building. The tested archive removed the synthetic route from both the manifest and output. The public artifact and production repository stayed unchanged.
+
+Two initial accessibility findings illustrated the value of checking actual browser state. The current dimension marker failed text contrast on its rendered background. A technical article table could scroll horizontally but had no keyboard focus target. The site now darkens the marker and wraps the table in a labeled region that joins the tab order when it actually scrolls. These are targeted fixes. Automated results cannot stand in for manual assistive-technology testing.

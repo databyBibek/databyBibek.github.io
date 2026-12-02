@@ -21,6 +21,7 @@ CHAPTERS = (
     ("Knowledge intelligence and taxonomy review", "INTELLIGENT_EDITORIAL.md"),
     ("Native speech and model evaluation", "OFFLINE_MODEL_ACCEPTANCE.md"),
     ("Deployment design and cost assumptions", "PHASE_C7.md"),
+    ("Sandbox website and accessibility validation", "WEBSITE_REHEARSAL_ACCEPTANCE.md"),
     ("Intel MacBook local operator commands", "LOCAL_VISUAL_REVIEW.md"),
 )
 

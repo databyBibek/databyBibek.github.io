@@ -124,7 +124,18 @@ async function verify(browser, url, viewport) {
         assert.match(await article.inputValue(), /\\<demo\\>/);
         await visualToggle.click();
         assert.equal(await article.isVisible(), true);
-        const unsupported = "```json\n{}\n```\n";
+        const fenced = "```json\n{\n  \"enabled\": true\n}\n```\n";
+        await article.fill(fenced);
+        await visualToggle.click();
+        await visual.locator("pre code").waitFor();
+        assert.equal(await article.inputValue(), fenced);
+        await visual.locator("pre code").evaluate(code => {
+            code.textContent = code.textContent.replace("true", "false");
+            code.dispatchEvent(new InputEvent("input", {bubbles:true}));
+        });
+        assert.equal(await article.inputValue(), fenced.replace("true", "false"));
+        await visualToggle.click();
+        const unsupported = "| Key | Value |\n| --- | --- |\n| A | B |\n";
         await article.fill(unsupported);
         await visualToggle.click();
         assert.equal(await article.inputValue(), unsupported);
