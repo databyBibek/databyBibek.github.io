@@ -2,7 +2,7 @@
 title: "From an Idea to an Intelligent Knowledge Platform"
 subtitle: "Design, Development and Implementation of an AI-Powered Autonomous Knowledge Management and Publishing System"
 author: "Bibek Ghimire · Octal Network"
-date: "Development edition · 1 December 2026"
+date: "Development edition · 2 December 2026"
 ---
 
 # Reading this edition
@@ -54,6 +54,8 @@ The developer checkout contains the Jekyll templates, Octal taxonomy and exclude
 
 ![Figure 3. The owner-confirmed private Master Content Index rehearsal.](screens/private-index-desktop.png){width=96%}
 
+![Figure 4. End-to-end private processing and owner release sequence.](figures/lifecycle.png){width=100%}
+
 # Security and failure recovery
 
 | Failure | Tested response |
@@ -65,6 +67,8 @@ The developer checkout contains the Jekyll templates, Octal taxonomy and exclude
 | Backup is corrupted or interrupted | The fixture rejects altered ciphertext and cleans the isolated target. |
 | Backup predates a revocation | The restore clears active grants, approvals and preview pointers. It preserves historical audit evidence. |
 | An old budget snapshot omits consumed use | The drill reconciles usage against a separately held floor before enabling any fixture inference. |
+
+![Figure 5. Recovery quarantine and private index reconciliation.](figures/recovery.png){width=100%}
 
 The rehearsal key is public fixture material. It cannot secure private originals. Production requires independent revocation data, real key custody, HTTPS, role separation, runtime isolation, and approved activation. The current review does not establish a comprehensive security audit. No local callback may publish or produce unreviewed external side effects.
 
@@ -91,7 +95,7 @@ The deterministic V3 baseline abstained on all 24 held-out examples and recalled
 
 Chromium acceptance runs at 1440×1024, 820×1180 and 390×844. The review includes owner-only controls, comparison focus, dimension filtering, and public build exclusion. It does not replace an independent WCAG audit. Earlier five-run measurements of the local mixed fixture had a 119.6 ms median. The measurements exclude browser activity and native model inference.
 
-![Figure 4. Mobile Knowledge Library.](screens/knowledge-library-mobile.png){width=38%}
+![Figure 6. Mobile Knowledge Library.](screens/knowledge-library-mobile.png){width=38%}
 
 # Development history and commissioning decisions
 
@@ -114,3 +118,25 @@ Work remains on native speech recognition, reviewed semantic models, chart and d
 **Revision fence** means that a worker or approval is bound to an exact version. **Abstention** preserves evidence when the classifier cannot safely assign a category. **Usage floor** is independently established consumed budget used to prevent stale restoration from reopening spent allowance. **Private preview** is an isolated rehearsal destination. **Master Content Index** is the catalog that ties stable articles and discovery metadata to their verified release state.
 
 Repository references include `PROJECT_VISION.md`, `DEVELOPMENT_STATUS.md`, `DEVELOPMENT_BLOCKERS.md`, `scripts/PLATFORM_ACCEPTANCE.md`, `scripts/RECOVERY_AND_INDEX.md`, `scripts/INTELLIGENT_EDITORIAL.md` and `scripts/PRIVATE_SYNTHETIC_PILOT.md`. Historical test counts and commit identifiers follow the repository tracker. This development edition will grow as evidence becomes available.
+
+# From a personal knowledge archive to an extensible platform
+
+The starting question was practical. Technical notes, photographs, troubleshooting details and project records accumulate over years, while useful context can disappear from the places where it was first recorded. Data by Bibek started as a public portfolio and technical website. A major change in direction separated the private record of how a task was performed from the educational material that an owner is willing to share. The stable website remained the public output of that process.
+
+Early development encoded the eight dimensions and introduced deterministic classification. The initial static taxonomy solved navigation and identity. It did not solve ambiguous inputs. A persistent private registry was introduced to preserve uncertain material, explicit source rights and exact source revisions. This made abstention a safe outcome. Bounded extraction and duplicate checks were then added before article drafting so indexing errors and duplicate imports would not multiply downstream.
+
+Later phases moved from scripts to coordinated workflows. The Studio made it possible to stage, revise, compare, and explicitly review content without giving the draft any publication authority. The queue introduced leases and retry budgets. A real interruption exposed a distinction between a job committing its private evidence and a queue receipt acknowledging that commitment. Recovery now inspects the durable revision state before choosing whether to process again. Release rehearsal uses independently authenticated confirmation after review, and retains a private audit trail and stable canonical URL.
+
+The timing of owner-controlled publication matters. A prior design discussion considered unattended publication after an approval gate. The permanent rule now requires an authenticated owner to initiate every exact public release, even after a draft has passed all checks. This avoids allowing software, a timer or a restored approval to substitute for that decision.
+
+# Local offline model and professional workflow evidence
+
+Native PocketSphinx recognition was added as an optional module. A pinned Linux wheel executed in its own bounded worker. On one synthetic sentence it recognized all nine words. Across three synthetic sentences, the word-edit rate was six over 24. These results show functional word timing and meaningful limitations in technical terms. The local contract keeps all recognized words and time ranges provisional. Native performance on private speech remains unknown.
+
+A previously reviewed static embedding package also ran locally. The held-out classification test remained at zero coverage, while a separate 11-pair related-knowledge evaluation detected three of eight related pairs without proposing a relation for the unrelated fixtures. The model can provide narrow hypotheses for owner review. Its evaluation does not support automatic classification or semantic deduplication.
+
+The public portfolio remains an educational record and a channel for future collaboration. The private Studio now rehearses reviewing and archiving a synthetic inquiry through revision-fenced state changes. This gives the owner a place to inspect a conceptual engagement workflow while public receipt, outbound contact, consent and retention policies remain separately reviewable.
+
+![Figure 7. Private Studio inquiry review showing an archived synthetic record.](screens/studio-inquiries-desktop.png){width=95%}
+
+The engineering appendices that follow preserve historical decisions. A phase document may describe its own earlier milestone or a then-open issue. The current acceptance tracker takes precedence for overall status.

@@ -11,7 +11,7 @@ from knowledge_consolidator import consolidate_knowledge
 from knowledge_segmenter import segment_knowledge
 from knowledge_semantic import Policy, SemanticDecision, SemanticIndex, hybrid_decision, load_profiles
 from knowledge_topics import compare_topic_classification
-from semantic_fixtures import CONTINUITY, DEVELOPMENT, HOLDOUT
+from semantic_fixtures import CONTINUITY, DEVELOPMENT, HOLDOUT, RELATIONSHIP_HOLDOUT
 
 
 # Prototype operating point, held fixed for both fixed fixture sets. Transformer
@@ -64,6 +64,7 @@ def main():
     providers.add_argument("--baseline-only", action="store_true", help="Measure deterministic V3 without a model")
     providers.add_argument("--static", help="Path to the pinned spaCy model wheel")
     providers.add_argument("--onnx", help="Path to a separately reviewed model manifest")
+    parser.add_argument("--relationships", action="store_true", help="Evaluate related or duplicate pair candidates")
     parser.add_argument("--workload", action="store_true", help="Also benchmark 326 repeated synthetic units")
     args = parser.parse_args()
     index = None
@@ -101,6 +102,20 @@ def main():
         report("Semantic", semantic, examples)
         report("Hybrid", hybrid, examples)
         print(f"V3 {direct_time:.3f}s; semantic {semantic_time:.3f}s; hybrid increment {hybrid_time:.3f}s")
+    if args.relationships:
+        from private_library.duplicate_intelligence import LocalEmbeddingSimilarity, TokenShingleSimilarity
+
+        matchers = {"Lexical": TokenShingleSimilarity()}
+        if index is not None:
+            matchers["Local embeddings"] = LocalEmbeddingSimilarity(provider, "benchmark")
+        for name, matcher in matchers.items():
+            decisions = [(truth, matcher.assess(left, right).kind in {"related_knowledge", "near_duplicate",
+                                                                     "supplementary_material"})
+                         for truth, left, right in RELATIONSHIP_HOLDOUT]
+            correct = sum(truth and prediction for truth, prediction in decisions)
+            print(f"{name} pair candidates: precision {correct}/{sum(prediction for _, prediction in decisions)}, "
+                  f"recall {correct}/{sum(truth for truth, _ in decisions)}, "
+                  f"coverage {sum(prediction for _, prediction in decisions)}/{len(decisions)}")
     usage = resource.getrusage(resource.RUSAGE_SELF)
     mib = usage.ru_maxrss / (1024 ** 2 if sys.platform == "darwin" else 1024)
     print(f"Process peak RSS: {mib:.1f} MiB; user CPU {usage.ru_utime:.3f}s; system CPU {usage.ru_stime:.3f}s")

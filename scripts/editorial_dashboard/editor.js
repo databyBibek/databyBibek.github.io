@@ -463,6 +463,7 @@ const navigation = [
     "Revision History",
     "Website Settings",
     "Offline Queue",
+    "Inquiries",
     "Activity Logs"
 ];
 
@@ -715,6 +716,39 @@ async function navigate(page) {
             renderIndex(index);
         }
 
+    } else if (page === "Inquiries") {
+        const show = entries => {
+            pagePanel.replaceChildren();
+            addText(pagePanel, "h2", "Private inquiry review");
+            if (!entries.length) addText(pagePanel, "p", "No local inquiry records.");
+            for (const entry of entries) {
+                const row = document.createElement("section");
+                pagePanel.appendChild(row);
+                addText(row, "h3", entry.subject);
+                addText(row, "p", entry.topic + " · " + entry.status);
+                if (entry.status === "archived") continue;
+                const next = entry.status === "new" ? "reviewed" : "archived";
+                const button = addText(row, "button", next === "reviewed" ? "Mark inquiry reviewed" : "Archive inquiry");
+                button.type = "button";
+                button.addEventListener("click", async () => {
+                    if (sequence !== navigationRequest || !csrfToken) return;
+                    button.disabled = true;
+                    try {
+                        const updated = await request("/api/inquiries", {
+                            method: "POST", headers: {"Content-Type": "application/json"},
+                            body: JSON.stringify({id: entry.id, revision: entry.revision, status: next})
+                        });
+                        if (sequence === navigationRequest && csrfToken) show(updated);
+                    } catch {
+                        if (sequence === navigationRequest && csrfToken) {
+                            addText(row, "p", "Inquiry could not be changed. Reopen this section to reload.");
+                        }
+                    }
+                });
+            }
+        };
+        const entries = await request("/api/inquiries");
+        if (sequence === navigationRequest && csrfToken) show(entries);
     } else if (page === "Offline Queue") {
         const queue = await request("/api/offline-queue");
         if (sequence !== navigationRequest || !csrfToken) return;

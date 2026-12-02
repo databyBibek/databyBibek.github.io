@@ -101,6 +101,12 @@ mkdirSync(output, {recursive:true});
    try { assert.equal((await anonymous.request.get(studio + source)).status(), 401); }
    finally { await anonymous.close(); }
    await page.screenshot({path:join(output, 'private-visual-'+name+'.png')});
+   await page.goto(studio);
+   await page.getByRole('button',{name:'Inquiries',exact:true}).click();
+   await page.getByRole('button',{name:'Mark inquiry reviewed'}).click();
+   await page.getByRole('button',{name:'Archive inquiry'}).click();
+   await page.getByText('Training · archived',{exact:true}).waitFor();
+   await page.screenshot({path:join(output, 'studio-inquiries-'+name+'.png')});
    console.log(name + ': learning path links, review activity, retry/classification summary, and private API protection passed');
    await page.close();
   }

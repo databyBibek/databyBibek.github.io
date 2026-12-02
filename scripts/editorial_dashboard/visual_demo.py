@@ -21,6 +21,7 @@ from release_validation.gate import Claim, Evidence, ReleaseCandidate
 from . import serve, storage
 from .catalog import save_catalog
 from .owner_auth import OwnerAuth
+from .inquiries import seed_inquiry
 from .media_catalog import import_synthetic_raster
 from .review import transition
 
@@ -29,6 +30,7 @@ def _seed():
     serve.initialize()
     serve.initialize_review()
     serve.initialize_settings()
+    seed_inquiry()
     storage.save_draft(
         "Sample · Queue capacity planning for an intake worker",
         "## Start with the workload\n\nMeasure arrival rate, processing time and tolerable queue age. "

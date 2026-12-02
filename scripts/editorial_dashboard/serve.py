@@ -20,6 +20,7 @@ if not __package__:
 
 from .activity import recent_activity
 from .catalog import catalog_history, list_catalog, save_catalog
+from .inquiries import list_inquiries, update_inquiry
 from .media_catalog import import_synthetic_raster, read_private_raster
 from .owner_auth import LoginThrottled, OwnerAuth, SECRET_ENV, cookie_token, session_cookie
 from .preview_index import IndexAction, IndexMetadata, index_digest, preview_master_index, synchronize_index, synchronized_index_target
@@ -40,8 +41,8 @@ LOOPBACK = "127.0.0.1"
 PORT = 8767
 MAX_BODY_BYTES = 500_000
 FORM_ROUTES = {"/api/draft", "/api/drafts", "/api/review", "/api/settings", "/api/catalog"}
-WRITE_ROUTES = FORM_ROUTES | {"/api/catalog-media"}
-READ_ROUTES = FORM_ROUTES | {"/api/studio-overview", "/api/private-raster", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/demo-taxonomy", "/api/staged-releases", "/api/preview-index", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
+WRITE_ROUTES = FORM_ROUTES | {"/api/inquiries", "/api/catalog-media"}
+READ_ROUTES = FORM_ROUTES | {"/api/inquiries", "/api/studio-overview", "/api/private-raster", "/api/studio-activity", "/api/offline-queue", "/api/demo-enrichment", "/api/demo-taxonomy", "/api/staged-releases", "/api/preview-index", "/api/catalog-items", "/api/settings-history", "/api/review-queue", "/api/revisions"}
 STATIC_ROUTES = {"/", "/index.html", "/editor.css", "/editor.js", "/catalog.html", "/catalog.js"}
 
 
@@ -167,7 +168,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def read_private(self, url):
         try:
-            if url.path == "/api/private-raster":
+            if url.path == "/api/inquiries":
+                self.respond(list_inquiries())
+            elif url.path == "/api/private-raster":
                 query = parse_qs(url.query, max_num_fields=1)
                 if set(query) != {"id"} or len(query["id"]) != 1:
                     raise ValueError
@@ -416,7 +419,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def write_private(self, data):
         try:
-            if self.path == "/api/catalog-media":
+            if self.path == "/api/inquiries":
+                if not self.server.visual_review or set(data) != {"id", "revision", "status"}:
+                    raise ValueError("private_fixture_required")
+                update_inquiry(data["id"], data["revision"], data["status"])
+                self.respond(list_inquiries())
+            elif self.path == "/api/catalog-media":
                 self.respond(import_synthetic_raster(data["base64"], synthetic=data["synthetic"]), 201)
             elif self.path == "/api/catalog":
                 self.respond(save_catalog(data["kind"], data["key"], data["payload"], data["revision"]))
