@@ -19,3 +19,14 @@ The existing owner session and CSRF-protected write path expose a synthetic priv
 ## Resume
 
 The [acceptance tracker](PLATFORM_ACCEPTANCE.md) distinguishes verified local software from production gates. A reviewed Intel MacBook ASR artifact, held-out timestamp references, a more capable semantic model and approved real inquiry identity/data policy remain independent workstreams.
+
+## Reproducible multi-voice and retrieval checks
+
+```sh
+PYTHONPATH=scripts python scripts/speech_benchmark.py /absolute/path/to/approved/pocketsphinx/python
+PYTHONPATH=scripts python scripts/semantic_benchmark.py --static /path/to/reviewed/en_core_web_md-3.8.0-py3-none-any.whl --relationships --retrieval
+```
+
+The speech check synthesizes six clips across four Flite voices, including a seeded noise variant. The pinned Linux decoder returned 53 timed segments for 49 reference words with 10 word edits (20.4%) in 6.428 seconds. The recovery clip had 7 edits over 8 words. The clean network clip had zero edits for both tested voices and the noisy variant had one. The check verifies monotonic non-overlapping source spans, source revision and provisional review status. It does not measure alignment to independently timed words, natural accents or performance on Intel macOS.
+
+Static embeddings produced held-out category retrieval of 2/18 at rank one, 3/18 at rank three and 4/18 at rank five. Corresponding dimension retrieval was 5/18, 9/18 and 14/18. Classification coverage remained 0/24, and the relationship boundary set had two false links at precision 1/3 and recall 1/2. Both the low category ranking and false relationships rule out promoting this model or lowering its threshold. The next model comparison needs reviewed offline assets and independently labeled test material.

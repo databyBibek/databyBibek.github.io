@@ -84,3 +84,13 @@ See [offline model reproduction](OFFLINE_MODEL_ACCEPTANCE.md). Native model and 
 | Offline embedding quality | Model evaluated, production disabled | Original pair holdout precision 3/3 and recall 3/8. The six-pair boundary holdout exposed three false links before the written-quantity guard and two afterward. Final boundary precision 1/3 and recall 1/2. Classification coverage stayed 0/24 on the independent holdout. | Reliable semantic deduplication, reviewed transformer artifacts and broader representative evaluation. |
 | Independent claim evidence | Verified for a conservative offline sentence verifier | Exact cited sentences pass. Altered measurements, inserted negation, partial claims, missing citations and conflicting citations are held. | Paraphrase entailment, evidence completeness and independent factual verification require further review. |
 | Website and index rehearsal | Verified for native disposable Jekyll | Rendered body, canonical route, SEO metadata and manifest are compared with the private staged release. Fault injection detected altered text, corrupt manifests and concurrent archival. A fresh run rebuilt the approved snapshot. | Protected production destination and real index synchronization require separate approvals. |
+
+## Owner acceptance follow-up
+
+| Requirement | Verified outcome | Remaining acceptance |
+| --- | --- | --- |
+| Claim verification | Nine independent synthetic cases exercised factual values, a superficially similar statement, quantifier changes, negation, contradictions, paraphrase abstention and an abbreviation boundary. | Evidence completeness, supported paraphrases and independent real-world factual review. |
+| Offline model | Measured rank-one and rank-five retrieval. Category retrieval was 2/18 and 4/18, with 0/24 classification coverage. The boundary relation benchmark still has two false links. | Approved alternative model and independent review corpus. |
+| Native speech | Linux decoder, six local clips, four voices and seeded noise. Ten edits over 49 reference words. All 53 returned spans passed revision and timing-bound checks. | Realistic consented speech, independently aligned timestamps and Intel macOS runtime. |
+| Recoverable preview | Unexpected generated files are rejected before the manifest or pages can be accepted. Rebuilding returns to the durable staged snapshot. | A protected destination and real index remain separate commissioning work. |
+| Owner accessibility and cross-engine | [Intel MacBook checklist](LOCAL_VISUAL_REVIEW.md#owner-acceptance-checklist) covers keyboard, VoiceOver, zoom, Safari and Firefox. | Complete the manual checklist and engine runs on a machine with those runtimes. |

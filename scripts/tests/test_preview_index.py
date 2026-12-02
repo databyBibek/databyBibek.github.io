@@ -105,12 +105,29 @@ class PreviewIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseRejected, "website_rehearsal_body_mismatch"):
             rehearse_website(build=change_rendered_body)
 
+        def hide_rendered_body(root, output, config):
+            _build(root, output, config)
+            path = next(output.rglob("index.html"))
+            text = path.read_text(encoding="utf-8").replace("<article>", "<article hidden>")
+            path.write_text(text, encoding="utf-8")
+
+        with self.assertRaisesRegex(ReleaseRejected, "website_rehearsal_body_mismatch"):
+            rehearse_website(build=hide_rendered_body)
+
         def corrupt_manifest(root, output, config):
             _build(root, output, config)
             (output / "master-index.json").write_text("{", encoding="utf-8")
 
         with self.assertRaisesRegex(ReleaseRejected, "invalid_website_rehearsal_manifest"):
             rehearse_website(build=corrupt_manifest)
+        self.assertEqual(rehearse_website()["routes_verified"], 1)
+
+        def unexpected_output(root, output, config):
+            _build(root, output, config)
+            (output / "extra.html").write_text("Synthetic unpublished content.", encoding="utf-8")
+
+        with self.assertRaisesRegex(ReleaseRejected, "unexpected_website_rehearsal_output"):
+            rehearse_website(build=unexpected_output)
         self.assertEqual(rehearse_website()["routes_verified"], 1)
 
         def archive_during_build(*args):

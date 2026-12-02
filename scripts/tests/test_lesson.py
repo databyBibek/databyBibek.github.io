@@ -64,3 +64,27 @@ class LessonTests(unittest.TestCase):
         self.assertFalse(verify("The test included 12 tasks.",
                                 evidence + ("The test included 13 tasks.",), kind))
         self.assertFalse(verify("The test included 12 tasks.", (), kind))
+
+    def test_independent_technical_claim_matrix(self):
+        verify = OfflineSentenceVerifier().verify
+        cases = (
+            (True, "IPv4 addresses are 32 bits long.",
+             ("IPv4 addresses are 32 bits long. IPv6 addresses are 128 bits long.",)),
+            (False, "IPv4 addresses are 128 bits long.",
+             ("IPv4 addresses are 32 bits long. IPv6 addresses are 128 bits long.",)),
+            (False, "Normal fallback starts after approx.",
+             ("Normal fallback starts after approx. 10 seconds.",)),
+            (False, "The service supports all standard profiles.",
+             ("The isolated test supported two standard profiles.",)),
+            (True, "The isolated test supported two standard profiles.",
+             ("The isolated test supported two standard profiles.",)),
+            (False, "The measured delay was 5 ms.",
+             ("The measured delay was 5 ms.", "The measured delay was 5 seconds.")),
+            (False, "The snapshot is not encrypted.", ("The snapshot is encrypted.",)),
+            (False, "A queue retains pending jobs.", ("A queue holds pending jobs.",)),
+            (True, "IPv6 addresses are 128 bits long.",
+             ("IPv4 addresses are 32 bits long. IPv6 addresses are 128 bits long.",)),
+        )
+        for expected, claim, evidence in cases:
+            with self.subTest(claim=claim):
+                self.assertEqual(verify(claim, evidence, LessonKind.EXPLANATION), expected)

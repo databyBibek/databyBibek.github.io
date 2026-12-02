@@ -26,18 +26,26 @@ LAYOUT = """<!doctype html><html lang="en"><meta charset="utf-8">
 
 
 class _RenderedBody(HTMLParser):
+    HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+    BLOCKS = HEADINGS | {"p", "br"}
+
     def __init__(self):
         super().__init__()
         self.article_count = 0
         self.inside_article = False
         self.parts = []
+        self.unexpected_markup = False
 
     def handle_starttag(self, tag, attrs):
         if tag == "article":
             self.article_count += 1
             self.inside_article = True
-        if self.inside_article and tag in {"p", "br", "h1", "h2", "h3", "h4", "h5", "h6"}:
-            self.parts.append(" ")
+        if self.inside_article:
+            allowed_attributes = {"id"} if tag in self.HEADINGS else set()
+            if tag not in self.BLOCKS | {"article"} or any(name not in allowed_attributes for name, _ in attrs):
+                self.unexpected_markup = True
+            if tag in self.BLOCKS:
+                self.parts.append(" ")
 
     def handle_endtag(self, tag):
         if tag == "article":
@@ -58,7 +66,7 @@ def _body_matches(rendered, markdown):
     punctuation = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
                                  "–": "--", "—": "---", "…": "..."})
     rendered_text = _normalize("".join(parser.parts).translate(punctuation))
-    return (parser.article_count == 1 and not parser.inside_article
+    return (parser.article_count == 1 and not parser.inside_article and not parser.unexpected_markup
             and rendered_text == _normalize(approved.translate(punctuation)))
 
 
@@ -117,12 +125,24 @@ def rehearse_website(*, build=_build):
         output = root / "output"
         config = _prepare(root, snapshot)
         build(root, output, config)
+        active = [entry for entry, _, _ in snapshot if entry["status"] == "preview"]
+        if not output.is_dir() or output.is_symlink():
+            raise ReleaseRejected("unsafe_website_rehearsal_output")
+        expected = {Path("master-index.json")}
+        expected.update(Path(entry["canonical_path"].strip("/")) / "index.html" for entry in active)
+        actual = set()
+        for path in output.rglob("*"):
+            if path.is_symlink() or (not path.is_dir() and not path.is_file()):
+                raise ReleaseRejected("unsafe_website_rehearsal_output")
+            if path.is_file():
+                actual.add(path.relative_to(output))
+        if actual - expected:
+            raise ReleaseRejected("unexpected_website_rehearsal_output")
         try:
             manifest_bytes = (output / "master-index.json").read_bytes()
             manifest = json.loads(manifest_bytes.decode("utf-8"))
         except (OSError, ValueError):
             raise ReleaseRejected("invalid_website_rehearsal_manifest") from None
-        active = [entry for entry, _, _ in snapshot if entry["status"] == "preview"]
         if manifest != {"articles": active}:
             raise ReleaseRejected("website_rehearsal_index_drift")
         for entry, markdown, _ in snapshot:

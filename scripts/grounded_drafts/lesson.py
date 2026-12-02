@@ -65,6 +65,23 @@ def safe_prose(text, limit):
                 or _UNSAFE_MARKUP.search(visible) or _has_private_address(visible))
 
 
+# Ambiguous short tokens before a period are conservatively treated as abbreviations.
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?]) +(?=[A-Z0-9])")
+_ABBREVIATION = re.compile(r"(?:\b[A-Za-z]{1,3}|\b(?:prof|dept|approx|fig|spec|config|ref))\.$", re.IGNORECASE)
+
+
+def _complete_excerpt_sentences(excerpt):
+    pieces = _SENTENCE_BREAK.split(excerpt)
+    pending = ""
+    for piece in pieces:
+        pending = f"{pending} {piece}" if pending else piece
+        if not _ABBREVIATION.search(pending):
+            yield pending
+            pending = ""
+    if pending:
+        yield pending
+
+
 class OfflineSentenceVerifier:
     """Require verbatim sentence-level support. Leave inference and truth review to the owner."""
 
@@ -76,9 +93,9 @@ class OfflineSentenceVerifier:
             if not safe_prose(excerpt, 2000):
                 return False
             # Keep case, units, numbers and negation intact. Only complete sentences qualify.
-            sentences = re.split(r"(?<=[.!?]) +", " ".join(excerpt.split()))
-            if expected != " ".join(excerpt.split()) and (not expected.endswith((".", "!", "?"))
-                    or expected not in sentences):
+            normalized = " ".join(excerpt.split())
+            if expected != normalized and (not expected.endswith((".", "!", "?"))
+                    or expected not in _complete_excerpt_sentences(normalized)):
                 return False
         return True
 

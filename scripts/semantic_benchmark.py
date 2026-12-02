@@ -9,7 +9,7 @@ from time import perf_counter
 from knowledge_classifier import KnowledgeClassifier, load_taxonomy
 from knowledge_consolidator import consolidate_knowledge
 from knowledge_segmenter import segment_knowledge
-from knowledge_semantic import Policy, SemanticDecision, SemanticIndex, hybrid_decision, load_profiles
+from knowledge_semantic import EvidenceSection, Policy, SemanticDecision, SemanticIndex, hybrid_decision, load_profiles, windows
 from knowledge_topics import compare_topic_classification
 from semantic_fixtures import CONTINUITY, DEVELOPMENT, HOLDOUT, PAIR_BOUNDARY_HOLDOUT, RELATIONSHIP_HOLDOUT
 
@@ -58,6 +58,29 @@ def report(label, predictions, examples):
     print("Aggregate outcomes:", ", ".join(f"{reason}={count}" for reason, count in sorted(reasons.items())))
 
 
+def report_retrieval(index, examples):
+    """Measure ranking on labeled synthetic examples without changing assignment thresholds."""
+    categories = Counter()
+    dimensions = Counter()
+    eligible = sum(example.category is not None for example in examples)
+    for example in examples:
+        if example.category is None:
+            continue
+        bodies = [body for body, _ in windows(tuple(EvidenceSection(text) for text in example.sections))]
+        if not bodies or not all(bodies):
+            continue
+        rankings = [index._rank(vector) for vector in index._encode(bodies, role="query")]
+        dimension = example.category.split("-", 1)[0]
+        for limit in (1, 3, 5):
+            categories[limit] += all(example.category in [row[2] for row in ranking[:limit]]
+                                     for ranking in rankings)
+            dimensions[limit] += all(dimension in tuple(dict.fromkeys(row[3] for row in ranking))[:limit]
+                                     for ranking in rankings)
+    print("Held-out retrieval (no automatic decisions): "
+          + ", ".join(f"top {limit} category {categories[limit]}/{eligible}, "
+                      f"dimension {dimensions[limit]}/{eligible}" for limit in (1, 3, 5)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     providers = parser.add_mutually_exclusive_group(required=True)
@@ -66,7 +89,10 @@ def main():
     providers.add_argument("--onnx", help="Path to a separately reviewed model manifest")
     parser.add_argument("--relationships", action="store_true", help="Evaluate related or duplicate pair candidates")
     parser.add_argument("--workload", action="store_true", help="Also benchmark 326 repeated synthetic units")
+    parser.add_argument("--retrieval", action="store_true", help="Measure held-out category and dimension rankings")
     args = parser.parse_args()
+    if args.retrieval and args.baseline_only:
+        parser.error("--retrieval requires a local embedding provider")
     index = None
     if not args.baseline_only:
         from semantic_backends import LocalOnnxEmbedder, StaticWordVectors
@@ -102,6 +128,8 @@ def main():
         report("Semantic", semantic, examples)
         report("Hybrid", hybrid, examples)
         print(f"V3 {direct_time:.3f}s; semantic {semantic_time:.3f}s; hybrid increment {hybrid_time:.3f}s")
+    if args.retrieval:
+        report_retrieval(index, HOLDOUT)
     if args.relationships:
         from private_library.duplicate_intelligence import LocalEmbeddingSimilarity, TokenShingleSimilarity
 
