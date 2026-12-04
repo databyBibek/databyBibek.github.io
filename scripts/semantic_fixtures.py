@@ -66,3 +66,47 @@ CONTINUITY = (
     example("D07-ups-and-power-distribution", "Check rack PDU load and UPS battery runtime before the planned maintenance."),
     example("D08-technology-project-management", "Update the project risk register and the work breakdown structure."),
 )
+
+
+# Hand-labeled pair discovery cohort. It is deliberately separate from taxonomy profile wording.
+RELATIONSHIP_HOLDOUT = (
+    (True, "A maintenance window lets operators check switch forwarding after changing the lab routing policy.",
+     "During planned downtime the team checks how packets travel after editing the network path configuration."),
+    (True, "Keep an isolated recovery host available and verify database snapshots before maintenance operations.",
+     "Before maintenance the operator tests whether saved database copies can be recovered on a disconnected machine."),
+    (True, "Require the smallest permissions needed by a technician and remove access when the assignment ends.",
+     "Restrict individual roles to needed privileges and revoke authorization when the work is finished."),
+    (True, "Review cloud print job retention before changing how a lab printer handles shared queues.",
+     "Check how long the cloud printing service stores pending jobs before reconfiguring the print queues."),
+    (True, "Check that the assigned enrollment policy applies after restarting a factory new lab device.",
+     "Validate that initial provisioning applies the device management profile after restarting new hardware."),
+    (True, "Normalize inconsistent time and date formats before using the synthetic records for an analysis.",
+     "Convert inconsistent time and date values to a shared format before comparing the sample records."),
+    (True, "Measure cabinet intake temperature after changing the cooling controls in the test room.",
+     "After adjusting the cooling system record the temperature where equipment racks draw incoming air."),
+    (True, "Record the prototype assumptions and compare the measured results before planning the next iteration.",
+     "Before the next prototype iteration, retain the assumptions and review the trial evidence."),
+    (False, "Review the lab configuration and set the network verification interval to 30 seconds before measuring traffic.",
+     "Review the lab configuration and set the network verification interval to 60 seconds before measuring traffic."),
+    (False, "Match service notifications to incident review notes and preserve the evidence from each test.",
+     "The cafeteria serves vegetables during lunch and closes before the evening meal service."),
+    (False, "The operator checked a shared cupboard before moving the project supplies to another test room.",
+     "Review site backup snapshot copy integrity before resuming the stateful processing worker."),
+)
+
+# Stress ambiguous pairs separately. Shared language alone does not establish that
+# two notes refer to the same project, artifact, setting change or observation.
+PAIR_BOUNDARY_HOLDOUT = (
+    (True, "Verify whether the queue still has outstanding jobs before restarting the print service.",
+     "Before restarting the printer scheduler, check its backlog for jobs that have yet to finish."),
+    (True, "Document the delay between a sensor alarm and the operator receiving a notification.",
+     "Record how long it takes for an alert to reach the operator after the sensor detects a fault."),
+    (False, "The lab policy requires emergency accounts to use a hardware authenticator after enrollment.",
+     "The lab policy does not require emergency accounts to use a hardware authenticator after enrollment."),
+    (False, "Measure recovery on the internal staging database after restoring a four-hour-old copy.",
+     "Measure recovery on the internal staging database after restoring a six-hour-old copy."),
+    (False, "The cooling pilot recorded intake temperature after switching to a lower fan speed.",
+     "The independent battery pilot recorded discharge duration after switching to a lower power load."),
+    (False, "Review the print queue backlog before restarting its scheduling service.",
+     "Review the video encoding backlog before restarting its scheduling service."),
+)

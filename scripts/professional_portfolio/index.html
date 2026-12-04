@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Professional Portfolio Preview | Data by Bibek</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#main" aria-label="Data by Bibek portfolio preview">
+        <img src="logo.svg" alt="" width="43" height="43">
+        <span>Data by Bibek</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#portfolio">Portfolio</a>
+        <a class="nav-contact" href="#work">Work With Me</a>
+      </nav>
+    </div>
+  </header>
+  <aside class="preview-note">
+    <div class="shell">Local prototype · Sample projects are synthetic. Nothing is sent or saved.</div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="about" class="shell hero" aria-labelledby="profile-title">
+      <div>
+        <p class="eyebrow">Professional profile</p>
+        <h1 id="profile-title">Bibek Ghimire</h1>
+        <p class="hero-role">Technology and network infrastructure specialist</p>
+        <p class="muted">My areas of focus include network engineering, systems administration, infrastructure monitoring, and IT operations.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#portfolio">Explore portfolio</a>
+          <a class="button secondary" href="#work">Work With Me</a>
+        </div>
+      </div>
+      <a class="network" href="#portfolio">
+        <img src="logo.svg" alt="" width="116" height="116">
+        <span>Octal Network</span>
+        <small>Explore the eight knowledge dimensions</small>
+      </a>
+    </section>
+    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title">
+      <div class="shell portfolio-inner">
+        <div class="section-heading">
+          <div>
+            <h2 id="portfolio-title">Portfolio</h2>
+            <p class="muted">Explore sample case studies by knowledge dimension.</p>
+          </div>
+          <label class="field">Knowledge dimension
+            <select id="dimension">
+              <option value="">All dimensions</option>
+              <option value="D01">Network Engineering</option>
+              <option value="D02">Systems Administration</option>
+              <option value="D03">Cybersecurity</option>
+              <option value="D04">Cloud &amp; Enterprise Services</option>
+              <option value="D05">Endpoint &amp; Device Management</option>
+              <option value="D06">Data &amp; Automation</option>
+              <option value="D07">IT Infrastructure &amp; Operations</option>
+              <option value="D08">Technology Projects &amp; Innovation</option>
+            </select>
+          </label>
+        </div>
+        <p id="result-count" class="sr-only" role="status" aria-live="polite">3 sample case studies.</p>
+        <p id="empty" class="empty" hidden>No sample case studies in this dimension yet.</p>
+        <div id="cases" class="cases">
+          <article class="case" data-dimension="D01">
+            <header><span class="case-domain">Network Engineering</span><span class="badge">Conceptual</span></header>
+            <h3 id="segmentation-title">Segmenting a small lab network</h3>
+            <p>Plan separate networks for shared services and test devices in a fictional lab.</p>
+            <details>
+              <summary>Read case outline</summary>
+              <p><strong>Question:</strong> Which connections should cross each boundary?</p>
+              <p><strong>Validation plan:</strong> List permitted flows and test each one against the proposed policy.</p>
+              <p>This is an illustrative design exercise. It contains no measured deployment outcome.</p>
+              <a class="case-inquiry" href="#work" data-case="segmentation-title" data-dimension="D01">Use this topic in the inquiry preview</a>
+            </details>
+          </article>
+          <article class="case" data-dimension="D06">
+            <header><span class="case-domain">Data &amp; Automation</span><span class="badge">Synthetic lab</span></header>
+            <h3 id="inventory-title">Validating inventory updates</h3>
+            <p>Design a check for missing identifiers and duplicate records in a mock inventory.</p>
+            <details>
+              <summary>Read case outline</summary>
+              <p><strong>Question:</strong> How can an import flag invalid records while retaining the last valid dataset?</p>
+              <p><strong>Validation plan:</strong> Use mock inputs with null fields, duplicates, and repeat imports.</p>
+              <p>This exercise describes a validation plan. It reports no production results.</p>
+              <a class="case-inquiry" href="#work" data-case="inventory-title" data-dimension="D06">Use this topic in the inquiry preview</a>
+            </details>
+          </article>
+          <article class="case" data-dimension="D07">
+            <header><span class="case-domain">IT Infrastructure &amp; Operations</span><span class="badge">Conceptual</span></header>
+            <h3 id="alerts-title">Mapping alert ownership</h3>
+            <p>Sketch how a fictional operations team could assign responsibility for shared service alerts.</p>
+            <details>
+              <summary>Read case outline</summary>
+              <p><strong>Question:</strong> Who acknowledges, investigates, and escalates a service alert?</p>
+              <p><strong>Validation plan:</strong> Walk through a fictional alert and check handoffs and coverage gaps.</p>
+              <p>The scenario uses fictional roles and infrastructure.</p>
+              <a class="case-inquiry" href="#work" data-case="alerts-title" data-dimension="D07">Use this topic in the inquiry preview</a>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="work" class="shell work" aria-labelledby="work-title">
+      <div>
+        <h2 id="work-title" tabindex="-1">Work With Me</h2>
+        <p class="muted">Explore how a conversation could begin around infrastructure, automation, or a technical collaboration.</p>
+        <ul class="topics">
+          <li><strong>Technical consulting</strong><span>Review a design question or a troubleshooting approach.</span></li>
+          <li><strong>Project collaboration</strong><span>Discuss a technical goal, what needs investigation, and possible next steps.</span></li>
+          <li><strong>Research and training</strong><span>Explore a research question or plan a technical learning session.</span></li>
+        </ul>
+      </div>
+      <form id="inquiry" class="inquiry" aria-describedby="inquiry-privacy">
+        <h3>Inquiry preview</h3>
+        <p id="inquiry-privacy">Choose a topic to see how an inquiry could be routed. No name, contact information, or message is required.</p>
+        <p id="context" class="context" hidden>Sample case: <strong id="context-title"></strong>
+          <button type="button" id="clear-context" class="text-button">Clear case</button>
+        </p>
+        <label class="field">Inquiry type
+          <select id="inquiry-type">
+            <option>Technical consulting</option>
+            <option>Project collaboration</option>
+            <option>Research or training</option>
+            <option>Professional opportunity</option>
+          </select>
+        </label>
+        <label class="field">Knowledge dimension
+          <select id="inquiry-dimension"><option value="">Any dimension</option></select>
+        </label>
+        <button type="submit" class="button primary">Preview inquiry context</button>
+        <p id="inquiry-status" role="status" aria-live="polite"></p>
+        <noscript><p>JavaScript is required to preview the inquiry context.</p></noscript>
+      </form>
+    </section>
+  </main>
+  <footer><div class="shell">Data by Bibek · Connecting Technology, Knowledge &amp; Experience.</div></footer>
+</body>
+</html>

@@ -67,6 +67,13 @@ class SimilarityTests(unittest.TestCase):
                 self.assertEqual(provider.assess(a, b).disposition, expected)
 
 
+    def test_spelled_out_measurement_change_is_a_conflict_candidate(self):
+        first = "Measure recovery on the internal staging database after restoring a four-hour-old copy."
+        second = first.replace("four-hour", "six-hour")
+        result = TokenShingleSimilarity().assess(first, second)
+        self.assertEqual(result.kind, "conflicting_information")
+
+
 class RegistryFixture(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

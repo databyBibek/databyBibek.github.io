@@ -51,6 +51,10 @@ exclude:
   - README.md
   - AGENTS.md
   - PROJECT_VISION.md
+  - DEVELOPMENT_ROADMAP.md
+  - DEVELOPMENT_STATUS.md
+  - DEVELOPMENT_DECISIONS.md
+  - DEVELOPMENT_BLOCKERS.md
   - Gemfile
   - Gemfile.lock
   - scripts/

@@ -34,7 +34,7 @@ class LeaseRejected(RuntimeError):
     """The worker no longer owns a valid and authorized claim."""
 
 
-def _private_database(path):
+def _private_database(path, *, create=True):
     path = Path(path)
     parent = path.parent.resolve(strict=True)
     if (
@@ -47,11 +47,12 @@ def _private_database(path):
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise PermissionError("Private registry directory must be owner-only.")
     path = parent / path.name
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        os.close(fd)
-    except FileExistsError:
-        pass
+    if create:
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            os.close(fd)
+        except FileExistsError:
+            pass
     info = path.lstat()
     if (
         not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
@@ -341,15 +342,19 @@ class SQLiteRegistry:
         )
         self._event(row["id"], "duplicate", now)
 
-    def claim(self, source_id, *, lease_seconds=300, retry_failed=False):
+    def claim(self, source_id, *, lease_seconds=300, retry_failed=False, expected_revision=None, deadline=None):
         if type(lease_seconds) is not int or not 1 <= lease_seconds <= 3600:
             raise ValueError("Invalid lease duration.")
         with self._transaction():
             source = self._db.execute("SELECT * FROM sources WHERE id = ?", (source_id,)).fetchone()
             if source is None or source["availability"] != "available":
                 return None
+            if expected_revision is not None and source["current_revision"] != expected_revision:
+                return None
             row = self._revision(source_id, source["current_revision"])
             now = int(self.clock())
+            if deadline is not None and now >= deadline:
+                return None
             if not self._rights(row).permits_processing or row["mime_type"] not in self.supported_mime_types:
                 return None
             expired = row["status"] == "processing" and row["lease_until"] <= now
@@ -362,7 +367,7 @@ class SQLiteRegistry:
                 self._record_duplicate(row, duplicate, row["exact_sha256"], now)
                 return None
             token = uuid4().hex
-            until = now + lease_seconds
+            until = now + lease_seconds if deadline is None else min(deadline, now + lease_seconds)
             self._db.execute(
                 """UPDATE revisions SET status = 'processing', lease_token = ?, lease_until = ?
                    WHERE id = ?""",
@@ -383,6 +388,11 @@ class SQLiteRegistry:
         ):
             raise LeaseRejected("Processing lease is no longer valid.")
         return row
+
+    def assert_active_lease(self, lease: Lease):
+        """Recheck exact revision, processing rights, and lease before a private read."""
+        with self._transaction(write=False):
+            self._claimed(lease, int(self.clock()))
 
     def complete(self, lease: Lease, extraction: Extraction):
         if (lease.identity, lease.revision) != (extraction.identity, extraction.revision):

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data by Bibek | Editorial Studio</title>
+    <link rel="stylesheet" href="editor.css">
+    <script src="editor.js" defer></script>
+</head>
+<body>
+<header>
+    <h2>Data by Bibek</h2>
+    <span>Editorial Studio · Private workspace</span>
+    <button id="sign-out" type="button" hidden>Sign out</button>
+</header>
+<section id="owner-sign-in" class="auth-panel" aria-labelledby="owner-sign-in-title">
+    <h1 id="owner-sign-in-title">Owner sign-in</h1>
+    <form id="sign-in-form" method="post" autocomplete="off">
+        <label for="owner-secret">Owner access secret</label>
+        <input id="owner-secret" type="password" required autocomplete="off">
+        <button id="sign-in" type="submit" disabled>Sign in</button>
+        <p id="auth-status" role="status">Checking the local session…</p>
+    </form>
+</section>
+<div class="workspace" hidden>
+    <aside>
+        <h3>Editorial Studio</h3>
+        <p>Dashboard</p>
+        <p class="active">Draft Articles</p>
+        <p>Review Queue</p>
+        <p>Published Articles</p>
+        <p>Revision History</p>
+        <p>Website Settings</p>
+    </aside>
+    <main>
+        <h1>Editorial Workspace</h1>
+        <p>Connecting Technology, Knowledge &amp; Experience.</p>
+        <div class="metrics">
+            <div>Draft Articles<strong>0</strong></div>
+            <div>In Review<strong>0</strong></div>
+        </div>
+        <section>
+            <span class="status" id="status" role="status">Loading private draft</span>
+            <h2>Article Editor</h2>
+            <label for="title">Article Title</label>
+            <input id="title">
+            <div class="editor-mode">
+                <button id="visual-mode" type="button" aria-pressed="false">Visual editing</button>
+                <button id="restore-visual" type="button" hidden>Restore last synced draft</button>
+                <p id="visual-mode-status" class="editor-help" role="status"></p>
+            </div>
+            <div class="editor-comparison">
+                <div class="editor-source">
+                    <label for="content">Article Content</label>
+                    <p id="formatting-help" class="editor-help">The editor saves Markdown. Select text to format it, or open a live preview.</p>
+                    <textarea id="content" rows="12" aria-describedby="formatting-help"></textarea>
+                </div>
+                <div id="visual-source" class="editor-source" hidden>
+                    <p id="visual-help" class="editor-help">Edit the rendered draft. Pasted content is inserted as plain text.</p>
+                    <div id="visual-controls" role="group" aria-label="Visual formatting">
+                        <label for="visual-block-format">Block type</label>
+                        <select id="visual-block-format">
+                            <option value="">Choose format</option>
+                            <option value="p">Paragraph</option>
+                            <option value="h1">Heading 1</option>
+                            <option value="h2">Heading 2</option>
+                            <option value="h3">Heading 3</option>
+                            <option value="blockquote">Quote</option>
+                        </select>
+                        <button type="button" data-reference-kind="link">Add or edit link</button>
+                        <button type="button" data-reference-kind="image">Add or edit private image</button>
+                        <button type="button" data-command="bold">Bold</button>
+                        <button type="button" data-command="italic">Italic</button>
+                        <button type="button" data-command="insertUnorderedList">Bullet list</button>
+                        <button type="button" data-command="insertOrderedList">Numbered list</button>
+                    </div>
+                    <div id="visual-content" role="textbox" aria-label="Visual article content" aria-multiline="true" aria-describedby="visual-help" contenteditable="false" spellcheck="false"></div>
+                </div>
+                <article id="preview-area" aria-label="Article preview" hidden></article>
+            </div>
+            <div class="actions">
+                <button id="save" type="button">Save Draft</button>
+                <button id="preview" type="button" aria-controls="preview-area" aria-expanded="false">Preview</button>
+                <button id="publish" type="button" disabled>Simulate Publish</button>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,62 +1,16 @@
-
-<dialog id="knowledge-network"
-        class="knowledge-network"
-        aria-label="Eight Dimensions of Technology">
-
+<dialog id="knowledge-network" class="knowledge-network" aria-label="Knowledge Network">
     <div class="kn-map">
-
-        <!-- Octagonal Network Connections -->
-
-        <svg class="kn-connections"
-             viewBox="0 0 600 600"
-             aria-hidden="true">
-
-            <polygon
-                points="300,60 470,130 540,300 470,470 300,540 130,470 60,300 130,130"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"/>
-
-            <g stroke="currentColor" stroke-width="2">
-                <line x1="300" y1="300" x2="300" y2="60"/>
-                <line x1="300" y1="300" x2="470" y2="130"/>
-                <line x1="300" y1="300" x2="540" y2="300"/>
-                <line x1="300" y1="300" x2="470" y2="470"/>
-                <line x1="300" y1="300" x2="300" y2="540"/>
-                <line x1="300" y1="300" x2="130" y2="470"/>
-                <line x1="300" y1="300" x2="60" y2="300"/>
-                <line x1="300" y1="300" x2="130" y2="130"/>
-            </g>
-
-        </svg>
-
-        <!-- Central Knowledge Hub -->
-
-        <button type="button"
-                id="kn-close"
-                class="kn-center"
-                aria-label="Close knowledge network">
+        {% include network-lines.html %}
+        <button type="button" id="kn-close" class="kn-center" aria-label="Close knowledge network">
+            {% include brand-mark.html size=72 %}
         </button>
-
-        <!-- Eight Knowledge Dimensions -->
-
         {% for dimension in site.data.dimensions %}
-
-        <a class="kn-node kn-node-{{ forloop.index }}"
-           href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
-
-            <span class="kn-node-number">
-                {{ forloop.index }}
-            </span>
-
-            <span class="kn-node-name">
-                {{ dimension.name | escape }}
-            </span>
-
+        <a class="kn-node orbit-node-{{ forloop.index }} accent-{{ dimension.slug }}"
+           href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
+           title="{{ dimension.description | escape }}">
+            {% include technical-icon.html name=dimension.icon %}
+            <span class="kn-node-name">{{ dimension.name | escape }}</span>
         </a>
-
         {% endfor %}
-
     </div>
-
 </dialog>

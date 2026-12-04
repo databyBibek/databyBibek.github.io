@@ -1,0 +1,2 @@
+# Optional native speech evaluation on Linux x86_64, CPython 3.12.
+pocketsphinx==5.0.4 --hash=sha256:efd1ab4a14560764b4d635f4995994e6d94d6fa70a00f5e38d08418a90ea8547

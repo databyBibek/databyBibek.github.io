@@ -1,0 +1,34 @@
+# Approval-gated Linux template for synthetic state only.
+[Unit]
+Description=Data by Bibek synthetic private restore drill
+RequiresMountsFor=/srv/dbb-synthetic
+
+[Service]
+Type=oneshot
+User=dbb-synthetic
+Group=dbb-synthetic
+UMask=0077
+WorkingDirectory=/opt/dbb-synthetic/release
+Environment=PYTHONPATH=/opt/dbb-synthetic/release/scripts
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/usr/bin/mountpoint --quiet /srv/dbb-synthetic
+ExecStart=/opt/dbb-synthetic/venv/bin/python -m private_pilot.commission --scratch /srv/dbb-synthetic/scratch
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+ReadWritePaths=/srv/dbb-synthetic/scratch
+MemoryMax=384M
+TasksMax=16
+TimeoutStartSec=120s
+StandardOutput=journal
+StandardError=journal

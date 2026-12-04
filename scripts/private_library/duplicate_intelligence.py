@@ -7,9 +7,12 @@ from typing import Protocol
 import unicodedata
 
 
-ALGORITHM = "text-shingle-v1"
+ALGORITHM = "text-shingle-v2"
 MAX_CHARACTERS = 200_000
 TOKENS = re.compile(r"[^\W\d_]+|\d+(?:[.:/-]\d+)*|[=<>!]+")
+NUMBER_WORDS = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                   "fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty "
+                   "ninety hundred thousand million billion".split())
 NEGATIONS = {"no", "not", "never", "without", "enable", "disable", "enabled", "disabled"}
 
 
@@ -32,9 +35,12 @@ def _shingles(tokens):
     return set(zip(tokens, tokens[1:], tokens[2:]))
 
 
+CRITICAL_WORDS = NEGATIONS | NUMBER_WORDS
+
+
 def _critical(tokens):
     return tuple(token.casefold() for token in tokens
-                 if token[0].isdigit() or token.casefold() in NEGATIONS or token[0] in "=<>!")
+                 if token[0].isdigit() or token.casefold() in CRITICAL_WORDS or token[0] in "=<>!")
 
 
 def _matching_paragraphs(first, second, threshold):
@@ -84,3 +90,36 @@ class TokenShingleSimilarity:
         if similarity < 0.12 and min(len(a), len(b)) >= 16:
             return TextAssessment("new_topic_candidate")
         return TextAssessment("uncertain")
+
+
+class LocalEmbeddingSimilarity:
+    """Optional inferred relationships from a separately approved offline embedder."""
+
+    def __init__(self, embedder, provider_id):
+        if type(provider_id) is not str or not re.fullmatch(r"[A-Za-z0-9._-]{1,50}", provider_id):
+            raise ValueError("invalid_similarity_provider")
+        self.embedder = embedder
+        self.version = f"embedding-corroborated-v2.{provider_id}"
+        self.lexical = TokenShingleSimilarity()
+
+    def assess(self, left, right):
+        from knowledge_semantic import cosine, unit_vector
+
+        baseline = self.lexical.assess(left, right)
+        if baseline.kind is not None or max(len(left), len(right)) > 8000:
+            return baseline
+        a, b = (TOKENS.findall(text.casefold()) for text in (left, right))
+        if min(len(set(a)), len(set(b))) < 8 or _critical(a) != _critical(b):
+            return baseline
+        try:
+            first, second = self.embedder.embed((left, right), role="query")
+            if not 1 <= len(first) == len(second) <= 8192:
+                return baseline
+            strength = cosine(unit_vector(first), unit_vector(second))
+        except Exception:
+            return baseline
+        if strength < .90:
+            return baseline
+        # Similar meaning cannot establish that altered details are redundant.
+        # Keep these inferred links separate from exact and near-duplicate decisions.
+        return TextAssessment("semantic_related_candidate", "related_knowledge", min(1.0, strength))

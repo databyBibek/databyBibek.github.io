@@ -5,11 +5,32 @@ description: Explore technical articles by category and area of expertise.
 permalink: /categories/
 ---
 
-<section class="page-header">
-    <h1>Explore by Category</h1>
-    <p>{{ page.description }}</p>
+<header class="platform-page-header">
+    <p class="platform-kicker">Knowledge Network</p>
+    <h1>Knowledge Categories</h1>
+    <p>{{ page.description | escape }}</p>
+</header>
+
+<section class="platform-section" aria-labelledby="taxonomy-heading">
+    <h2 id="taxonomy-heading">Knowledge catalog</h2>
+    <div class="platform-grid">
+        {% for dimension in site.data.dimensions %}
+        <details class="platform-tile">
+            <summary>{{ dimension.name | escape }}</summary>
+            {% assign dimension_url = '/dimensions/' | append: dimension.slug | append: '/' %}
+            <p><a href="{{ dimension_url | relative_url }}">Explore {{ dimension.name | escape }}</a></p>
+            <ul>
+                {% for label in dimension.categories %}
+                <li><a href="{{ dimension_url | relative_url }}#{{ label | slugify }}">{{ label | escape }}</a></li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endfor %}
+    </div>
 </section>
 
+<section class="platform-section" aria-labelledby="published-categories">
+    <h2 id="published-categories">Published article categories</h2>
 <section class="category-grid">
 
     {% assign sorted_categories = site.categories | sort %}
@@ -18,13 +39,11 @@ permalink: /categories/
 
     <div class="category-card">
 
-        <h2>
+        <h3>
             <a href="#{{ category[0] | slugify }}">
-                {{ category[0] }}
+                {{ category[0] | escape }}
             </a>
-        </h2>
-
-        <p>{{ category[1].size }} article(s)</p>
+        </h3>
 
     </div>
 
@@ -43,7 +62,7 @@ permalink: /categories/
     <div class="category-section"
          id="{{ category[0] | slugify }}">
 
-        <h2>{{ category[0] }}</h2>
+        <h2>{{ category[0] | escape }}</h2>
 
         {% for post in category[1] %}
 
@@ -51,7 +70,7 @@ permalink: /categories/
 
             <h3>
                 <a href="{{ post.url | relative_url }}">
-                    {{ post.title }}
+                    {{ post.title | escape }}
                 </a>
             </h3>
 
@@ -60,7 +79,7 @@ permalink: /categories/
             </div>
 
             <p>
-                {{ post.description | default: post.excerpt | strip_html | truncatewords: 30 }}
+                {{ post.description | default: post.excerpt | strip_html | truncatewords: 30 | escape }}
             </p>
 
         </article>
@@ -71,4 +90,5 @@ permalink: /categories/
 
     {% endfor %}
 
+</section>
 </section>

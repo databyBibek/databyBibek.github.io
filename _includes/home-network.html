@@ -1,0 +1,13 @@
+<div class="home-network" aria-label="Knowledge Network">
+    <div class="network-orbit">
+        {% include network-lines.html %}
+        {% include brand-mark.html class="network-mark" size=136 %}
+        {% for dimension in site.data.dimensions %}
+        <a class="orbit-node orbit-node-{{ forloop.index }} accent-{{ dimension.slug }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
+           aria-label="{{ dimension.name | escape }}" title="{{ dimension.description | escape }}">
+            {% include technical-icon.html name=dimension.icon %}
+            <span class="orbit-tooltip" aria-hidden="true">{{ dimension.name | escape }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>

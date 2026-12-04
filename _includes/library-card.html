@@ -1,0 +1,26 @@
+{% assign entry = include.post %}
+{% assign card_dimension = site.data.dimensions | where: "id", entry.dimension | first %}
+<article class="post-card" {% if include.searchable %}data-library-entry data-dimension="{{ card_dimension.slug | escape }}"{% endif %}>
+    {% assign cover_prefix = entry.cover | slice: 0, 15 %}
+    {% assign cover_allowed = false %}
+    {% if cover_prefix == '/assets/images/' and entry.cover_alt and entry.cover_width and entry.cover_height %}
+        {% unless entry.cover contains '..' or entry.cover contains '?' %}
+            {% assign cover_allowed = true %}
+        {% endunless %}
+    {% endif %}
+    <div class="card-visual accent-{{ card_dimension.slug | escape }}">
+        {% if cover_allowed %}
+            <img src="{{ entry.cover | relative_url | escape }}" alt="{{ entry.cover_alt | escape }}" width="{{ entry.cover_width | escape }}" height="{{ entry.cover_height | escape }}" loading="lazy" decoding="async">
+        {% else %}
+            <div class="card-schematic" aria-hidden="true">{% include technical-icon.html name=card_dimension.icon %}</div>
+        {% endif %}
+    </div>
+    <div class="post-categories">
+        {% for category in entry.categories %}<span class="category-label">{{ category | escape }}</span>{% endfor %}
+    </div>
+    <h3><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h3>
+    <time class="post-meta" datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%B %d, %Y" }}</time>
+    <p>{{ entry.description | default: entry.excerpt | strip_html | truncatewords: 32 | escape }}</p>
+    {% if include.searchable %}<span hidden>{{ entry.tags | join: " " | escape }}</span>{% endif %}
+    <a class="read-more" href="{{ entry.url | relative_url }}" aria-label="Read {{ entry.title | escape }}">Read article →</a>
+</article>

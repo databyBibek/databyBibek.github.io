@@ -4,13 +4,7 @@
      role="img"
      aria-labelledby="logo-title">
 
-    <title id="logo-title">Data by Bibek - Octal Network</title>
-
-    <!-- Background -->
-    <rect width="160"
-          height="160"
-          rx="24"
-          fill="#142B46"/>
+    <title id="logo-title">Data by Bibek</title>
 
     <!-- Octagonal Network Connections -->
     <g fill="none"

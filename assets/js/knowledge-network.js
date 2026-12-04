@@ -1,7 +1,7 @@
 
 /* ==========================================
    DATA BY BIBEK
-   Octal Network - Interactive Navigation
+   Knowledge Network - Interactive Navigation
    ========================================== */
 
 (function () {

@@ -22,91 +22,44 @@
     <link rel="stylesheet" href="{{ '/assets/css/dimensions.css' | relative_url }}">
     <script src="{{ '/assets/js/knowledge-network.js' | relative_url }}" defer></script>
 
+    <link rel="stylesheet" href="{{ '/assets/css/platform-review.css' | relative_url }}">
+
+    <link rel="stylesheet" href="{{ '/assets/css/future.css' | relative_url }}">
+    <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+
     <!-- Privacy and Analytics Consent -->
     <script src="{{ '/assets/js/consent.js' | relative_url }}"
             defer></script>
 
-{% include knowledge-network.html %}
-
-</body>
-</html>
-
-    <!-- ==========================================
-         Website Header
-         ========================================== -->
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
-
-        <div class="container">
-
+        <div class="container masthead">
             <div class="brand">
-
-                <a class="brand-logo kn-trigger"
-   id="kn-trigger"
-   href="{{ '/categories/' | relative_url }}"
-   aria-label="Explore the eight dimensions of technology"
-   aria-haspopup="dialog"
-   aria-controls="knowledge-network"
-   aria-expanded="false">
-
-    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
-         alt="Data by Bibek Logo">
-
-</a>
-
+                <a class="brand-logo kn-trigger" id="kn-trigger"
+                   href="{{ '/categories/' | relative_url }}"
+                   aria-label="Open the Knowledge Network"
+                   aria-haspopup="dialog" aria-controls="knowledge-network" aria-expanded="false">
+                    {% include brand-mark.html size=42 %}
+                </a>
                 <div class="brand-text">
-
-                    <h1>
-                        <a href="{{ '/' | relative_url }}">
-                            {{ site.title }}
-                        </a>
-                    </h1>
-
-                    <p>{{ site.tagline }}</p>
-
+                    <p class="site-name"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a></p>
+                    <p>{{ site.tagline | escape }}</p>
                 </div>
-
             </div>
-
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
+                <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Knowledge Library</a>
+                <a href="{{ '/categories/' | relative_url }}"{% if page.url == '/categories/' %} aria-current="page"{% endif %}>Knowledge Network</a>
+                <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About &amp; Portfolio</a>
+            </nav>
+            <button class="theme-toggle" type="button" aria-pressed="false" hidden>Light mode</button>
         </div>
-
     </header>
 
-
-    <!-- ==========================================
-         Website Navigation
-         ========================================== -->
-
-    <nav class="site-nav" aria-label="Main navigation">
-
-        <div class="container">
-
-            <a href="{{ '/' | relative_url }}">
-                Home
-            </a>
-
-            <a href="{{ '/blog/' | relative_url }}">
-                Blog
-            </a>
-
-            <a href="{{ '/categories/' | relative_url }}">
-                Categories
-            </a>
-
-            <a href="{{ '/about/' | relative_url }}">
-                About
-            </a>
-
-        </div>
-
-    </nav>
-
-
-    <!-- ==========================================
-         Main Website Content
-         ========================================== -->
-
-    <main class="container">
+    <main class="container" id="main-content" tabindex="-1">
 
         {{ content }}
 
@@ -120,9 +73,11 @@
 
 <footer class="site-footer">
     <div class="container">
-        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
+        <p><span class="footer-brand">{% include brand-mark.html size=28 %}<strong>{{ site.title }}</strong></span><br>Learn. Preserve. Organize. Share.<br>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
 
         <div class="footer-links">
+            <a href="{{ '/blog/#article-archive' | relative_url }}">Archive</a>
+            <a href="{{ '/about/#collaborate' | relative_url }}" data-contact>Contact</a>
             <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a>
             <span aria-hidden="true">|</span>
             <button id="cookie-settings" class="footer-cookie-settings" type="button">
@@ -187,6 +142,9 @@
 
     </div>
 
+{% include knowledge-network.html %}
+{% include contact-dialog.html %}
+<script src="{{ '/assets/js/contact.js' | relative_url }}" defer></script>
 </body>
 
 </html>

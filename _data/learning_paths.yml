@@ -1,0 +1,18 @@
+- id: network-foundations
+  title: Network foundations
+  description: Learn how hosts communicate, how addresses are allocated, and how traffic moves between networks.
+  steps:
+    - title: Networking Fundamentals
+      dimension: D01
+    - title: IP Addressing and Subnetting
+      dimension: D01
+    - title: Routing and Switching
+      dimension: D01
+- id: enterprise-printing
+  title: Enterprise printing
+  description: Start with print services and then read an introduction to cloud-based enterprise printing.
+  steps:
+    - title: Enterprise Print Management
+      dimension: D04
+    - title: Introduction to Xerox Workplace Cloud
+      article: /blog/2026/11/28/introduction-to-xerox-workplace-cloud/

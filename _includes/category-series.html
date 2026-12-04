@@ -1,0 +1,26 @@
+{% assign subcategories = include.category.subcategories %}
+{% if subcategories.size > 0 %}
+<ul class="subcategory-list">
+    {% for subcategory in subcategories %}
+    {% assign entry = subcategory[1] %}
+    <li id="{{ subcategory[0] | escape }}">
+        <h4>{{ entry.title | default: entry.name | default: subcategory[0] | escape }}</h4>
+        {% if entry.scope %}<p>{{ entry.scope | escape }}</p>{% endif %}
+        {% for series in entry.learning_series %}
+        {% capture steps %}
+            {% for reference in series[1].articles %}
+                {% assign article = site.posts | where: "article_id", reference | first %}
+                {% unless article %}{% assign article = site.posts | where: "url", reference | first %}{% endunless %}
+                {% if article %}<li><a href="{{ article.url | relative_url }}">{{ article.title | escape }}</a></li>{% endif %}
+            {% endfor %}
+        {% endcapture %}
+        {% assign visible_steps = steps | strip %}
+        {% if visible_steps != empty %}
+        <h5>{{ series[1].title | default: series[0] | escape }}</h5>
+        <ol>{{ steps }}</ol>
+        {% endif %}
+        {% endfor %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}

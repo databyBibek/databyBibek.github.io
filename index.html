@@ -4,159 +4,64 @@ title: Home
 description: Practical technology knowledge, IT infrastructure, networking, systems administration and real-world experience.
 ---
 
-<section class="hero">
-
-    <span class="hero-label">
-        LEARN · EXPLORE · INNOVATE
-    </span>
-
-    <h1>Technology Beyond Theory</h1>
-
-    <p>
-        Exploring technology through real-world experience,
-        practical knowledge, technical research and continuous learning.
-    </p>
-
-    <div class="hero-actions">
-
-        <a class="btn-primary" href="{{ '/blog/' | relative_url }}">
-            Explore Articles
-        </a>
-
-        <a class="btn-secondary" href="{{ '/about/' | relative_url }}">
-            About Me
-        </a>
-
-    </div>
-
-</section>
-
-<section class="site-stats">
-
-    <div class="stat-card">
-        <h2>{{ site.posts.size }}</h2>
-        <p>Published Articles</p>
-    </div>
-
-    <div class="stat-card">
-        <h2>{{ site.categories.size }}</h2>
-        <p>Active Categories</p>
-    </div>
-
-    <div class="stat-card">
-        <h2>{{ site.tags.size }}</h2>
-        <p>Technical Topics</p>
-    </div>
-
-</section>
-
-<section class="latest-articles">
-
-    <div class="section-heading">
-        <h2>Latest Articles</h2>
-
-        <a href="{{ '/blog/' | relative_url }}">
-            View All Articles &rarr;
-        </a>
-    </div>
-
-    <div class="article-grid">
-
-        {% for post in site.posts limit:6 %}
-
-        <article class="post-card">
-
-            <div class="post-categories">
-                {% for category in post.categories %}
-                    <span class="category-label">
-                        {{ category }}
-                    </span>
-                {% endfor %}
-            </div>
-
-            <h3>
-                <a href="{{ post.url | relative_url }}">
-                    {{ post.title }}
-                </a>
-            </h3>
-
-            <div class="post-meta">
-                {{ post.date | date: "%B %d, %Y" }}
-            </div>
-
-            <p>
-                {{ post.description | default: post.excerpt | strip_html | truncatewords: 30 }}
-            </p>
-
-            <a class="read-more" href="{{ post.url | relative_url }}">
-                Read Article &rarr;
-            </a>
-
-        </article>
-
-        {% else %}
-
-        <p>Our first technical articles are coming soon.</p>
-
-        {% endfor %}
-
-    </div>
-
-</section>
-
-<section class="homepage-categories">
-
-    <div class="section-heading">
-
-        <h2>Explore by Category</h2>
-
-        <a href="{{ '/categories/' | relative_url }}">
-            View All Categories &rarr;
-        </a>
-
-    </div>
-
-    <div class="category-grid">
-
-        {% assign sorted_categories = site.categories | sort %}
-
-        {% for category in sorted_categories %}
-
-        <div class="category-card">
-
-            <h3>
-                <a href="{{ '/categories/' | relative_url }}#{{ category[0] | slugify }}">
-                    {{ category[0] }}
-                </a>
-            </h3>
-
-            <p>{{ category[1].size }} article(s)</p>
-
+<section class="platform-hero">
+    <div class="platform-intro">
+        <p class="platform-kicker">Engineering · Knowledge · Innovation</p>
+        <h1>Technology Beyond Theory<span aria-hidden="true">.</span></h1>
+        <p class="hero-subtitle">Knowledge Without Boundaries.</p>
+        <p class="hero-summary">Explore technology through practical experience, technical research, engineering projects and continuous learning.</p>
+        <div class="hero-actions">
+            <a class="btn-primary" href="{{ '/blog/' | relative_url }}">Explore Knowledge</a>
+            <a class="platform-secondary" href="{{ '/about/' | relative_url }}">About Me</a>
         </div>
-
-        {% else %}
-
-        <p>Explore our technical categories as new articles are published.</p>
-
-        {% endfor %}
-
     </div>
-
+    {% include home-network.html %}
 </section>
-
-<section class="mission-section">
-
-    <h2>Knowledge Through Experience</h2>
-
-    <p>
-        Data by Bibek connects technical concepts with practical
-        implementation, helping technology professionals and learners
-        understand how modern IT infrastructure works in real-world
-        environments.
-    </p>
-
-    <a class="btn-secondary" href="{{ '/about/' | relative_url }}">
-        Learn More
-    </a>
-
+<section class="platform-section" id="dimensions">
+    <div class="section-heading">
+        <div><p class="platform-kicker">Knowledge Network</p><h2>Explore Technology</h2></div>
+        <a href="{{ '/categories/' | relative_url }}">Browse all categories →</a>
+    </div>
+    <div class="platform-grid dimension-tiles">
+        {% for dimension in site.data.dimensions %}
+        <a class="platform-tile dimension-tile accent-{{ dimension.slug }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
+            <span class="dimension-tile-top">
+                <span class="dimension-icon">{% include technical-icon.html name=dimension.icon %}</span>
+            </span>
+            <h3>{{ dimension.name | escape }}</h3>
+            <p>{{ dimension.description | escape }}</p>
+            <span class="dimension-action">Explore topic <span aria-hidden="true">→</span></span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% if site.posts.size > 0 %}
+<section class="platform-section">
+    <div class="section-heading"><h2>Latest knowledge</h2><a href="{{ '/blog/' | relative_url }}">All articles →</a></div>
+    <div class="article-grid home-articles">
+        {% for post in site.posts limit:3 %}
+        {% include library-card.html post=post %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% assign featured = site.posts | where: "featured", true %}
+{% if featured.size > 0 %}
+<section class="platform-section">
+    <div class="section-heading"><h2>Featured articles</h2></div>
+    <div class="article-grid home-articles">{% for post in featured limit:3 %}{% include library-card.html post=post %}{% endfor %}</div>
+</section>
+{% endif %}
+{% include learning-paths.html %}
+<section class="platform-section">
+    <div class="section-heading"><h2>Projects and research</h2></div>
+    <div class="platform-grid">
+        <a class="platform-tile" href="{{ '/dimensions/technology-projects-innovation/' | relative_url }}"><h3>Projects and innovation</h3><p>Implementation, experiments and lessons learned.</p></a>
+        <a class="platform-tile" href="{{ '/about/#portfolio' | relative_url }}"><h3>Research and practice</h3><p>Explore the portfolio and technical learning paths.</p></a>
+    </div>
+</section>
+<section class="platform-section platform-profile">
+    <div><p class="platform-kicker">About &amp; Portfolio</p><h2>Bibek Ghimire</h2>
+    <p>Technology and network infrastructure specialist working across networking, systems administration and IT operations.</p></div>
+    <a class="btn-primary" href="{{ '/about/#collaborate' | relative_url }}" data-contact>Work with me</a>
 </section>
