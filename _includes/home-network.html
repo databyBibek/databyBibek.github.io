@@ -6,7 +6,7 @@
             <path d="M200 40 312 88 360 200 312 312 200 360 88 312 40 200 88 88Z M200 40V360 M40 200H360 M88 88 312 312 M312 88 88 312"/>
             <circle class="orbit-signal" cx="200" cy="200" r="160"/>
         </svg>
-        <img class="network-mark" src="{{ '/assets/images/branding/logo.svg' | relative_url }}" alt="" width="136" height="136">
+        {% include brand-mark.html class="network-mark" size=136 %}
         {% for dimension in site.data.dimensions %}
         <a class="orbit-node orbit-node-{{ forloop.index }} accent-{{ dimension.id | downcase }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
            aria-label="{{ dimension.id | escape }} — {{ dimension.name | escape }}" title="{{ dimension.description | escape }}">

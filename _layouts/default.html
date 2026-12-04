@@ -42,7 +42,7 @@
                    href="{{ '/categories/' | relative_url }}"
                    aria-label="Explore the eight dimensions of technology"
                    aria-haspopup="dialog" aria-controls="knowledge-network" aria-expanded="false">
-                    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}" alt="" width="38" height="38">
+                    {% include brand-mark.html size=42 %}
                 </a>
                 <div class="brand-text">
                     <p class="site-name"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a></p>
@@ -73,7 +73,7 @@
 
 <footer class="site-footer">
     <div class="container">
-        <p><strong>{{ site.title }}</strong><br>Learn. Preserve. Organize. Share.<br>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
+        <p><span class="footer-brand">{% include brand-mark.html size=28 %}<strong>{{ site.title }}</strong></span><br>Learn. Preserve. Organize. Share.<br>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
 
         <div class="footer-links">
             <a href="{{ '/blog/#article-archive' | relative_url }}">Archive</a>

@@ -6,12 +6,6 @@
 
     <title id="logo-title">Data by Bibek - Octal Network</title>
 
-    <!-- Background -->
-    <rect width="160"
-          height="160"
-          rx="24"
-          fill="#142B46"/>
-
     <!-- Octagonal Network Connections -->
     <g fill="none"
        stroke="#60A5FA"

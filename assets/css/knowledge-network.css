@@ -108,25 +108,19 @@ body:has(.knowledge-network[open]) {
 
     transform: translate(-50%, -50%);
 
-    width: clamp(24px, 8%, 60px);
+    width: clamp(44px, 10%, 60px);
     aspect-ratio: 1 / 1;
-
     padding: 0;
-    box-sizing: border-box;
-
     appearance: none;
-
-    background: var(--kn-blue);
-    border: 2px solid var(--kn-white);
-    border-radius: 50%;
-
+    background: none;
+    border: 0;
     cursor: pointer;
-
-    transition: box-shadow 0.2s ease;
 }
 
-.kn-center:hover {
-    box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+.kn-center img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 /* Eight Knowledge Nodes */
@@ -283,10 +277,6 @@ body:has(.knowledge-network[open]) {
     .kn-map {
         width: min(88vw, calc(94vh - 32px));
         width: min(88vw, calc(94dvh - 32px));
-    }
-
-    .kn-center {
-        border-width: 1.5px;
     }
 
     .kn-node {
