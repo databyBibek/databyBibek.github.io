@@ -25,7 +25,7 @@ mkdirSync(output, {recursive:true});
    await dimension.selectOption('network-engineering');
    await page.getByRole('status').getByText('No articles match your search.').waitFor();
    await dimension.selectOption('cloud-enterprise-services');
-   await page.getByRole('status').getByText('1 article',{exact:true}).waitFor();
+   await page.getByRole('status').getByText('Articles found.',{exact:true}).waitFor();
    await page.locator('#network-foundations li').nth(2).waitFor();
    await page.locator('#enterprise-printing li').nth(1).waitFor();
    await page.locator('#learning-paths').screenshot({path:join(output, 'learning-paths-'+name+'.png')});

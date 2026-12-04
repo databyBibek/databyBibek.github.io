@@ -39,7 +39,7 @@ permalink: /blog/
     {% assign ordered_tags = site.tags | sort %}
     {% for tag in ordered_tags %}
     <details class="platform-tile">
-        <summary>{{ tag[0] | escape }} · {{ tag[1].size }}</summary>
+        <summary>{{ tag[0] | escape }}</summary>
         <ul>{% for post in tag[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
     </details>
     {% endfor %}
@@ -51,7 +51,7 @@ permalink: /blog/
     {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
     {% for year in years %}
     <details class="platform-tile">
-        <summary>{{ year.name | escape }} · {{ year.items.size }}</summary>
+        <summary>{{ year.name | escape }}</summary>
         <ul>{% for post in year.items %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
     </details>
     {% endfor %}

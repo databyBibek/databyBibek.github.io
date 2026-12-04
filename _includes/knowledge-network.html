@@ -8,7 +8,7 @@
         <a class="kn-node orbit-node-{{ forloop.index }} accent-{{ dimension.slug }}"
            href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
            title="{{ dimension.description | escape }}">
-            <span class="kn-node-number" aria-hidden="true">{{ forloop.index }}</span>
+            {% include technical-icon.html name=dimension.icon %}
             <span class="kn-node-name">{{ dimension.name | escape }}</span>
         </a>
         {% endfor %}

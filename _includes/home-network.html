@@ -5,7 +5,7 @@
         {% for dimension in site.data.dimensions %}
         <a class="orbit-node orbit-node-{{ forloop.index }} accent-{{ dimension.slug }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
            aria-label="{{ dimension.name | escape }}" title="{{ dimension.description | escape }}">
-            {{ forloop.index }}
+            {% include technical-icon.html name=dimension.icon %}
             <span class="orbit-tooltip" aria-hidden="true">{{ dimension.name | escape }}</span>
         </a>
         {% endfor %}

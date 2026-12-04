@@ -67,12 +67,29 @@ async function checkBranding(page) {
             assert.ok(await close.evaluate(element => element === document.activeElement));
             const networkLinks = network.getByRole("link");
             assert.deepEqual(await networkLinks.evaluateAll(links => links.map(link => new URL(link.href).pathname)), dimensions);
-            assert.deepEqual(await network.locator(".kn-node-number").allTextContents(), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+            assert.equal(await network.locator(".kn-node > svg").count(), 8);
+            assert.ok((await networkLinks.allTextContents()).every(label => !/\d/.test(label)));
+            assert.equal(await page.locator(".home-network .orbit-node > svg").count(), 8);
             await page.mouse.move(1, 1);
             await page.screenshot({path: join(output, name + "-knowledge-network.png")});
             await close.press("Escape");
             await network.waitFor({state: "hidden"});
             assert.ok(await trigger.evaluate(element => element === document.activeElement));
+            for (const [route, label] of [["/", "Work with me"], ["/about/", "Contact Bibek"], ["/privacy/", "databybibek@gmail.com"]]) {
+                await page.goto(base + route);
+                const contactLink = page.getByRole("link", {name: label, exact: true});
+                const existingUrl = page.url();
+                await contactLink.click();
+                const contact = page.getByRole("dialog", {name: "Contact Bibek"});
+                await contact.waitFor();
+                assert.equal(page.url(), existingUrl);
+                assert.equal(await contact.getByRole("link", {name: "Send email"}).getAttribute("href"), "mailto:databybibek@gmail.com");
+                assert.equal(await contact.getByRole("link", {name: "Open WhatsApp"}).getAttribute("href"), "https://wa.me/9779867712384");
+                if (label === "Work with me") await page.screenshot({path: join(output, name + "-contact.png")});
+                await page.keyboard.press("Escape");
+                await contact.waitFor({state: "hidden"});
+                assert.ok(await contactLink.evaluate(element => document.activeElement === element));
+            }
             const library = await page.goto(base + "/blog/");
             assert.ok(library.ok());
             const article = new URL(await page.locator(".post-card h3 a").first().getAttribute("href"), base).pathname;

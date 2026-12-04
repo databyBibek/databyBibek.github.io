@@ -118,5 +118,5 @@ Any changes will be published on this page with an updated revision date.
 For privacy-related questions, concerns or requests, please contact:
 
 **Data by Bibek**  
-Email: [databybibek@gmail.com](mailto:databybibek@gmail.com)  
+Email: <a href="{{ '/about/#collaborate' | relative_url }}" data-contact>databybibek@gmail.com</a><br>
 Website: [Data by Bibek](https://databybibek.github.io/)

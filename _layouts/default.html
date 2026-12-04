@@ -77,7 +77,7 @@
 
         <div class="footer-links">
             <a href="{{ '/blog/#article-archive' | relative_url }}">Archive</a>
-            <a href="{{ '/about/#collaborate' | relative_url }}">Contact</a>
+            <a href="{{ '/about/#collaborate' | relative_url }}" data-contact>Contact</a>
             <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a>
             <span aria-hidden="true">|</span>
             <button id="cookie-settings" class="footer-cookie-settings" type="button">
@@ -143,6 +143,8 @@
     </div>
 
 {% include knowledge-network.html %}
+{% include contact-dialog.html %}
+<script src="{{ '/assets/js/contact.js' | relative_url }}" defer></script>
 </body>
 
 </html>

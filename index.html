@@ -17,10 +17,6 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
     </div>
     {% include home-network.html %}
 </section>
-<div class="home-stats">
-    <span><strong>{{ site.posts.size }}</strong> published {% if site.posts.size == 1 %}article{% else %}articles{% endif %}</span>
-    <span><strong>{{ site.data.learning_paths.size }}</strong> learning paths</span>
-</div>
 <section class="platform-section" id="dimensions">
     <div class="section-heading">
         <div><p class="platform-kicker">Knowledge Network</p><h2>Explore Technology</h2></div>
@@ -67,5 +63,5 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
 <section class="platform-section platform-profile">
     <div><p class="platform-kicker">About &amp; Portfolio</p><h2>Bibek Ghimire</h2>
     <p>Technology and network infrastructure specialist working across networking, systems administration and IT operations.</p></div>
-    <a class="btn-primary" href="{{ '/about/#collaborate' | relative_url }}">Work with me</a>
+    <a class="btn-primary" href="{{ '/about/#collaborate' | relative_url }}" data-contact>Work with me</a>
 </section>
