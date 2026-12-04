@@ -34,7 +34,8 @@ async function checkBranding(page) {
     let violations = 0;
     try {
         for (const [name, width, height] of [["desktop", 1440, 1024], ["tablet", 820, 1180], ["mobile", 390, 844]]) {
-            const context = await browser.newContext({viewport: {width, height}, reducedMotion: "reduce"});
+            const context = await browser.newContext({viewport: {width, height}, reducedMotion: "reduce",
+                permissions: ["clipboard-read", "clipboard-write"]});
             const page = await context.newPage();
             const response = await page.goto(base);
             assert.ok(response.ok());
@@ -84,7 +85,11 @@ async function checkBranding(page) {
                 await contact.waitFor();
                 assert.equal(page.url(), existingUrl);
                 assert.equal(await contact.getByRole("link", {name: "Send email"}).getAttribute("href"), "mailto:databybibek@gmail.com");
-                assert.equal(await contact.getByRole("link", {name: "Open WhatsApp"}).getAttribute("href"), "https://wa.me/9779867712384");
+                assert.equal(await contact.getByRole("link", {name: "Open WhatsApp"}).getAttribute("href"), "https://wa.me/9779845333556");
+                await contact.getByText("+977 9845333556", {exact: true}).waitFor();
+                await contact.getByRole("button", {name: "Copy number"}).click();
+                await contact.getByRole("status").getByText("Copied to clipboard.").waitFor();
+                assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "+977 9845333556");
                 if (label === "Work with me") await page.screenshot({path: join(output, name + "-contact.png")});
                 await page.keyboard.press("Escape");
                 await contact.waitFor({state: "hidden"});
