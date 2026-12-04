@@ -31,3 +31,7 @@ A disposable fixture verified a new article, taxonomy category, subcategory, lea
 In the final Chromium loopback run, homepage load completed in 68–87 ms, with approximately 68 KiB transferred. These are local development measurements. Field Core Web Vitals and a full manual Safari, Firefox and VoiceOver review on the Intel MacBook remain pending. Keep professional content and standalone destinations conditional on approved public material.
 
 The category directory now lists the eight dimensions and their approved taxonomy even when the publication library is sparse. See the [owner-operated GitHub Pages release procedure](DAILY_PUBLISHING.md) for the design release, daily Markdown review and correction process.
+
+## Owner-directed visual correction
+
+The homepage uses the specified Engineering · Knowledge · Innovation eyebrow, practical-experience description and two direct actions. The consolidated masthead wraps on smaller screens. Eight dimension accents connect the keyboard-operated orbit to the technical icons and exploration affordances on the cards. The orbit scan is finite and disabled under reduced motion. Shared article cards show a local cover when the published metadata provides alternative text and dimensions. Otherwise they use a decorative dimension schematic. Public release remains subject to owner approval of the rendered design.

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {% case include.name %}
+    {% when 'network' %}<path d="M12 8v4m-7 4v-4h14v4"/><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>
+    {% when 'server' %}<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01m6-11h4m-4 11h4"/>
+    {% when 'shield-check' %}<path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/>
+    {% when 'cloud' %}<path d="M7 18a4.5 4.5 0 1 1 .6-9 5.5 5.5 0 0 1 10.7 1A4 4 0 0 1 18 18H7Z"/><path d="M9 14h6"/>
+    {% when 'laptop' %}<path d="M4 17V5h16v12m-18 0h20l-2 3H4Z"/>
+    {% when 'database' %}<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+    {% when 'activity' %}<path d="M2 12h5l3-7 4 14 3-7h5"/>
+    {% when 'lightbulb' %}<path d="M9 18h6m-5 3h4M9 18v-2a6 6 0 1 1 6 0v2"/>
+    {% else %}<path d="M4 5h16v14H4Zm4 4 3 3-3 3m5 0h3"/>
+    {% endcase %}
+</svg>

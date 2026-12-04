@@ -31,9 +31,13 @@ mkdirSync(output, {recursive: true});
             }));
 
             await page.getByRole("button", {name: "Reject optional"}).click();
+            assert.equal(await page.getByRole("heading", {name: "Technology Beyond Theory", exact: true}).count(), 1);
+            assert.equal(await page.getByRole("heading", {name: "Eight Dimensions. One Connected Network."}).count(), 1);
+            assert.equal(await page.locator(".dimension-tile .dimension-icon svg").count(), 8);
+            assert.equal((await page.locator(".orbit-signal").evaluate(element => getComputedStyle(element).animationName)), "none");
             const nodes = page.locator(".orbit-node");
             assert.equal(await nodes.count(), 8);
-            await page.getByRole("link", {name: "View portfolio"}).focus();
+            await page.getByRole("link", {name: "About Me", exact: true}).focus();
             await page.keyboard.press("Tab");
             assert.ok(await nodes.first().locator(".orbit-tooltip").isVisible());
             await page.keyboard.press("Enter");

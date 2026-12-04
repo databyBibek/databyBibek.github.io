@@ -6,13 +6,13 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
 
 <section class="platform-hero">
     <div class="platform-intro">
-        <p class="platform-kicker">Octal Network</p>
-        <h1>Technology<br> Beyond Theory<span>.</span></h1>
+        <p class="platform-kicker">Engineering · Knowledge · Innovation</p>
+        <h1>Technology Beyond Theory<span aria-hidden="true">.</span></h1>
         <p class="hero-subtitle">Knowledge Without Boundaries.</p>
-        <p>{{ site.tagline | escape }}</p>
+        <p class="hero-summary">Explore technology through practical experience, technical research, engineering projects and continuous learning.</p>
         <div class="hero-actions">
-            <a class="btn-primary" href="{{ '/blog/' | relative_url }}">Explore the library</a>
-            <a class="platform-secondary" href="{{ '/about/#portfolio' | relative_url }}">View portfolio</a>
+            <a class="btn-primary" href="{{ '/blog/' | relative_url }}">Explore Knowledge</a>
+            <a class="platform-secondary" href="{{ '/about/' | relative_url }}">About Me</a>
         </div>
     </div>
     {% include home-network.html %}
@@ -24,15 +24,19 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
 </div>
 <section class="platform-section" id="dimensions">
     <div class="section-heading">
-        <div><p class="platform-kicker">Octal Network</p><h2>Eight dimensions of technology</h2></div>
+        <div><p class="platform-kicker">Octal Network</p><h2>Eight Dimensions. One Connected Network.</h2></div>
         <a href="{{ '/categories/' | relative_url }}">Browse all categories →</a>
     </div>
-    <div class="platform-grid">
+    <div class="platform-grid dimension-tiles">
         {% for dimension in site.data.dimensions %}
-        <a class="platform-tile" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
-            <span class="platform-tile-id">{{ dimension.id | escape }}</span>
+        <a class="platform-tile dimension-tile accent-{{ dimension.id | downcase }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
+            <span class="dimension-tile-top">
+                <span class="dimension-icon">{% include technical-icon.html name=dimension.icon %}</span>
+                <span class="platform-tile-id">{{ dimension.id | escape }}</span>
+            </span>
             <h3>{{ dimension.name | escape }}</h3>
             <p>{{ dimension.description | escape }}</p>
+            <span class="dimension-action">Explore dimension <span aria-hidden="true">→</span></span>
         </a>
         {% endfor %}
     </div>

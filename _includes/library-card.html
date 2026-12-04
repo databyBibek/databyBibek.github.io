@@ -1,5 +1,20 @@
 {% assign entry = include.post %}
 <article class="post-card" {% if include.searchable %}data-library-entry data-dimension="{{ entry.dimension | escape }}"{% endif %}>
+    {% assign card_dimension = site.data.dimensions | where: "id", entry.dimension | first %}
+    {% assign cover_prefix = entry.cover | slice: 0, 15 %}
+    {% assign cover_allowed = false %}
+    {% if cover_prefix == '/assets/images/' and entry.cover_alt and entry.cover_width and entry.cover_height %}
+        {% unless entry.cover contains '..' or entry.cover contains '?' %}
+            {% assign cover_allowed = true %}
+        {% endunless %}
+    {% endif %}
+    <div class="card-visual accent-{{ entry.dimension | downcase | escape }}">
+        {% if cover_allowed %}
+            <img src="{{ entry.cover | relative_url | escape }}" alt="{{ entry.cover_alt | escape }}" width="{{ entry.cover_width | escape }}" height="{{ entry.cover_height | escape }}" loading="lazy" decoding="async">
+        {% else %}
+            <div class="card-schematic" aria-hidden="true">{% include technical-icon.html name=card_dimension.icon %}</div>
+        {% endif %}
+    </div>
     <div class="post-categories">
         {% for category in entry.categories %}<span class="category-label">{{ category | escape }}</span>{% endfor %}
     </div>

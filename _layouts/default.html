@@ -35,79 +35,29 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <!-- ==========================================
-         Website Header
-         ========================================== -->
-
     <header class="site-header">
-
-        <div class="container">
-
+        <div class="container masthead">
             <div class="brand">
-
-                <a class="brand-logo kn-trigger"
-   id="kn-trigger"
-   href="{{ '/categories/' | relative_url }}"
-   aria-label="Explore the eight dimensions of technology"
-   aria-haspopup="dialog"
-   aria-controls="knowledge-network"
-   aria-expanded="false">
-
-    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}"
-         alt="Data by Bibek Logo">
-
-</a>
-
+                <a class="brand-logo kn-trigger" id="kn-trigger"
+                   href="{{ '/categories/' | relative_url }}"
+                   aria-label="Explore the eight dimensions of technology"
+                   aria-haspopup="dialog" aria-controls="knowledge-network" aria-expanded="false">
+                    <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}" alt="" width="38" height="38">
+                </a>
                 <div class="brand-text">
-
-                    <p class="site-name">
-                        <a href="{{ '/' | relative_url }}">
-                            {{ site.title }}
-                        </a>
-                    </p>
-
-                    <p>{{ site.tagline }}</p>
-
+                    <p class="site-name"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a></p>
+                    <p>{{ site.tagline | escape }}</p>
                 </div>
-
             </div>
-
-        </div>
-
-    </header>
-
-
-    <!-- ==========================================
-         Website Navigation
-         ========================================== -->
-
-    <nav class="site-nav" aria-label="Main navigation">
-
-        <div class="container">
-
-            <a href="{{ '/' | relative_url }}">
-                Home
-            </a>
-
-            <a href="{{ '/blog/' | relative_url }}">
-                Knowledge Library
-            </a>
-
-            <a href="{{ '/categories/' | relative_url }}">
-                Octal Network
-            </a>
-
-            <a href="{{ '/about/' | relative_url }}">About &amp; Portfolio</a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
+                <a href="{{ '/blog/' | relative_url }}"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Knowledge Library</a>
+                <a href="{{ '/categories/' | relative_url }}"{% if page.url == '/categories/' %} aria-current="page"{% endif %}>Octal Network</a>
+                <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About &amp; Portfolio</a>
+            </nav>
             <button class="theme-toggle" type="button" aria-pressed="false" hidden>Light mode</button>
-
         </div>
-
-    </nav>
-
-
-    <!-- ==========================================
-         Main Website Content
-         ========================================== -->
+    </header>
 
     <main class="container" id="main-content" tabindex="-1">
 
