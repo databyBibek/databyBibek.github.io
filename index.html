@@ -6,18 +6,22 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
 
 <section class="platform-hero">
     <div class="platform-intro">
-        <p class="platform-kicker">Data by Bibek · Octal Network</p>
-        <h1>Technology<br> beyond theory.</h1>
-        <p>Practical guides, technical research and lessons from working with real infrastructure.</p>
+        <p class="platform-kicker">Octal Network</p>
+        <h1>Technology<br> Beyond Theory<span>.</span></h1>
+        <p class="hero-subtitle">Knowledge Without Boundaries.</p>
+        <p>{{ site.tagline | escape }}</p>
         <div class="hero-actions">
-            <a class="btn-primary" href="{{ '/blog/' | relative_url }}">Browse the library</a>
-            <a class="platform-secondary" href="#dimensions">Explore the eight dimensions</a>
+            <a class="btn-primary" href="{{ '/blog/' | relative_url }}">Explore the library</a>
+            <a class="platform-secondary" href="{{ '/about/#portfolio' | relative_url }}">View portfolio</a>
         </div>
     </div>
-    <div class="platform-emblem" aria-hidden="true">
-        <img src="{{ '/assets/images/branding/logo.svg' | relative_url }}" alt="" width="260" height="260">
-    </div>
+    {% include home-network.html %}
 </section>
+<div class="home-stats">
+    <span><strong>{{ site.data.dimensions.size }}</strong> knowledge dimensions</span>
+    <span><strong>{{ site.posts.size }}</strong> published {% if site.posts.size == 1 %}article{% else %}articles{% endif %}</span>
+    <span><strong>{{ site.data.learning_paths.size }}</strong> learning paths</span>
+</div>
 <section class="platform-section" id="dimensions">
     <div class="section-heading">
         <div><p class="platform-kicker">Octal Network</p><h2>Eight dimensions of technology</h2></div>
@@ -33,16 +37,33 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
         {% endfor %}
     </div>
 </section>
+{% if site.posts.size > 0 %}
 <section class="platform-section">
-    <div class="section-heading"><h2>From the library</h2><a href="{{ '/blog/' | relative_url }}">All articles →</a></div>
+    <div class="section-heading"><h2>Latest knowledge</h2><a href="{{ '/blog/' | relative_url }}">All articles →</a></div>
     <div class="article-grid">
         {% for post in site.posts limit:3 %}
         {% include library-card.html post=post %}
         {% endfor %}
     </div>
 </section>
+{% endif %}
+{% assign featured = site.posts | where: "featured", true %}
+{% if featured.size > 0 %}
+<section class="platform-section">
+    <div class="section-heading"><h2>Featured articles</h2></div>
+    <div class="article-grid">{% for post in featured limit:3 %}{% include library-card.html post=post %}{% endfor %}</div>
+</section>
+{% endif %}
+{% include learning-paths.html %}
+<section class="platform-section">
+    <div class="section-heading"><h2>Projects and research</h2></div>
+    <div class="platform-grid">
+        <a class="platform-tile" href="{{ '/dimensions/technology-projects-innovation/' | relative_url }}"><h3>Projects and innovation</h3><p>Implementation, experiments and lessons learned.</p></a>
+        <a class="platform-tile" href="{{ '/about/#portfolio' | relative_url }}"><h3>Research and practice</h3><p>Explore the portfolio and technical learning paths.</p></a>
+    </div>
+</section>
 <section class="platform-section platform-profile">
     <div><p class="platform-kicker">About &amp; Portfolio</p><h2>Bibek Ghimire</h2>
     <p>Technology and network infrastructure specialist working across networking, systems administration and IT operations.</p></div>
-    <a class="btn-primary" href="{{ '/about/' | relative_url }}">Explore the portfolio</a>
+    <a class="btn-primary" href="{{ '/about/#collaborate' | relative_url }}">Work with me</a>
 </section>

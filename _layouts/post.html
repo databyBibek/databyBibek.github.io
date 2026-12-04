@@ -4,34 +4,59 @@ layout: default
 
 <article class="blog-post">
 
+    <nav class="dimension-breadcrumb" aria-label="Article breadcrumb">
+        <a href="{{ '/blog/' | relative_url }}">Knowledge Library</a>
+        {% assign article_dimension = site.data.dimensions | where: "id", page.dimension | first %}
+        {% if article_dimension %}
+        <span aria-hidden="true">/</span>
+        <a href="{{ '/dimensions/' | append: article_dimension.slug | append: '/' | relative_url }}">{{ article_dimension.name | escape }}</a>
+        {% endif %}
+    </nav>
     <header class="post-header">
 
         <div class="post-categories">
             {% for category in page.categories %}
                 <span class="category-label">
-                    {{ category }}
+                    {{ category | escape }}
                 </span>
             {% endfor %}
         </div>
 
-        <h1 class="post-title">{{ page.title }}</h1>
+        <h1 class="post-title">{{ page.title | escape }}</h1>
 
         {% if page.description %}
             <p class="post-description">
-                {{ page.description }}
+                {{ page.description | escape }}
             </p>
         {% endif %}
 
         <div class="post-meta">
-            <span>By {{ page.author | default: site.author.name }}</span>
+            <span>By {{ page.author | default: site.author.name | escape }}</span>
             <span> | </span>
             <time datetime="{{ page.date | date_to_xmlschema }}">
                 {{ page.date | date: "%B %d, %Y" }}
             </time>
+            {% assign reading_minutes = content | strip_html | number_of_words | plus: 199 | divided_by: 200 | at_least: 1 %}
+            <span> · {{ reading_minutes }} min read</span>
+            {% if page.last_modified_at %}
+            <span> · Updated <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%B %d, %Y" }}</time></span>
+            {% endif %}
         </div>
 
     </header>
 
+    {% if page.cover and page.cover_alt and page.cover contains '/assets/images/' %}
+    {% assign cover_prefix = page.cover | slice: 0, 15 %}
+    {% unless page.cover contains '..' or page.cover contains '?' or cover_prefix != '/assets/images/' %}
+    <figure class="article-cover">
+        <img src="{{ page.cover | relative_url | escape }}" alt="{{ page.cover_alt | escape }}"{% if page.cover_width and page.cover_height %} width="{{ page.cover_width | escape }}" height="{{ page.cover_height | escape }}"{% endif %}>
+        {% if page.cover_caption %}<figcaption>{{ page.cover_caption | escape }}</figcaption>{% endif %}
+    </figure>
+    {% endunless %}
+    {% endif %}
+    <nav class="article-toc" aria-label="On this page" hidden>
+        <p>On this page</p><ul></ul>
+    </nav>
     <div class="post-content">
         {{ content }}
     </div>
@@ -41,7 +66,7 @@ layout: default
         <strong>Tags:</strong>
 
         {% for tag in page.tags %}
-            <span class="tag-label">{{ tag }}</span>
+            <span class="tag-label">{{ tag | escape }}</span>
         {% endfor %}
     </div>
     {% endif %}
@@ -75,7 +100,10 @@ layout: default
         <a href="{{ '/blog/' | relative_url }}">
             &larr; Back to all articles
         </a>
+        {% if page.previous %}<a href="{{ page.previous.url | relative_url }}">Previous: {{ page.previous.title | escape }}</a>{% endif %}
+        {% if page.next %}<a href="{{ page.next.url | relative_url }}">Next: {{ page.next.title | escape }}</a>{% endif %}
     </footer>
 
 </article>
 <script src="{{ '/assets/js/article-tables.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/article-reading.js' | relative_url }}" defer></script>

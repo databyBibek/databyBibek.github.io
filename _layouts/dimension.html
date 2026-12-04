@@ -90,6 +90,8 @@ layout: default
 
                 {% endif %}
 
+                {% assign article_category = dimension.category_metadata[category] %}
+                {% include category-series.html category=article_category %}
             </section>
 
             {% endfor %}

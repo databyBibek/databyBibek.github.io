@@ -167,3 +167,13 @@ Checking a rendered article by canonical URL and text left an untested case. A b
 The offline model assessment separates ranking from decision coverage. The static model returned the expected category among the first five suggestions for four of 18 labeled examples and the expected dimension for 14. It still made no automatic assignment on the 24-unit holdout. A near-verbatim citation check now also distinguishes ambiguous abbreviation boundaries and holds changed quantities or negation. These tests describe what the software can establish from the cited text. They leave independent fact checking and broader evidence review open.
 
 The speech benchmark moved from an informal generated sentence to a reproducible multi-voice run with a seeded noise case. It incurred ten edits over 49 words. Seven errors came from a single recovery phrase, showing how a pooled result can hide a poor outcome for one voice and topic. The owner acceptance appendix consolidates the Intel MacBook walkthrough for keyboard, VoiceOver, cross-engine behavior, source rights and protected release.
+
+# A futuristic public knowledge library
+
+The owner selected an editorial technology aesthetic for the public experience. The shared Jekyll shell now uses a deep space palette and an optional persistent light reading mode. The hero embeds eight keyboard-operable nodes around the original Octal Network mark. Each uses the existing dimension ID and link, so the visual entry point and taxonomy agree. The website's theme preference stays separate from analytics consent.
+
+![Public homepage with the interactive Octal Network.](screens/futuristic-home.png){width=95%}
+
+The redesign uses public records already available in Jekyll. A published post updates the homepage and search, related views and article archive, plus the existing feed and sitemap. A reviewed subcategory can render a series from public article identifiers. A disposable fixture verified the presentation without mixing synthetic content with the actual build. GitHub Pages uses Jekyll 3.10, whose include parser required assigning the category metadata to a variable before passing it to an include.
+
+The reading layout adds a generated outline, reading time and copy controls for code. Both cover and plain article layouts use the same route and template. The Intel MacBook walkthrough documents the owner's rbenv Ruby, the frozen lockfile and the separate private Studio on loopback.

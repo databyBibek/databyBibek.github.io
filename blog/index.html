@@ -32,30 +32,29 @@ permalink: /blog/
         {% endfor %}
     </div>
 </section>
-<section class="platform-section" id="learning-paths">
-    <h2>Learning paths</h2>
-    <p>Follow an ordered route through the topic catalog and published articles.</p>
-    <div class="learning-path-grid">
-        {% for path in site.data.learning_paths %}
-        <section class="platform-tile" id="{{ path.id | escape }}">
-            <h3>{{ path.title | escape }}</h3>
-            <p>{{ path.description | escape }}</p>
-            <ol>
-                {% for step in path.steps %}
-                {% if step.article %}
-                {% assign article = site.posts | where: "url", step.article | first %}
-                {% if article %}<li><a href="{{ article.url | relative_url }}">{{ step.title | escape }}</a></li>{% endif %}
-                {% else %}
-                {% assign dimension = site.data.dimensions | where: "id", step.dimension | first %}
-                {% if dimension.categories contains step.title %}
-                {% assign anchor = step.title | slugify %}
-                <li><a href="{{ '/dimensions/' | append: dimension.slug | append: '/#' | append: anchor | relative_url }}">{{ step.title | escape }}</a></li>
-                {% endif %}
-                {% endif %}
-                {% endfor %}
-            </ol>
-        </section>
-        {% endfor %}
-    </div>
+{% include learning-paths.html %}
+{% if site.tags.size > 0 %}
+<section class="platform-section" id="article-tags">
+    <h2>Browse by tag</h2>
+    {% assign ordered_tags = site.tags | sort %}
+    {% for tag in ordered_tags %}
+    <details class="platform-tile">
+        <summary>{{ tag[0] | escape }} · {{ tag[1].size }}</summary>
+        <ul>{% for post in tag[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
 </section>
+{% endif %}
+{% if site.posts.size > 0 %}
+<section class="platform-section" id="article-archive">
+    <h2>Article archive</h2>
+    {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+    {% for year in years %}
+    <details class="platform-tile">
+        <summary>{{ year.name | escape }} · {{ year.items.size }}</summary>
+        <ul>{% for post in year.items %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+</section>
+{% endif %}
 <script src="{{ '/assets/js/library-search.js' | relative_url }}" defer></script>

@@ -24,6 +24,9 @@
 
     <link rel="stylesheet" href="{{ '/assets/css/platform-review.css' | relative_url }}">
 
+    <link rel="stylesheet" href="{{ '/assets/css/future.css' | relative_url }}">
+    <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
+
     <!-- Privacy and Analytics Consent -->
     <script src="{{ '/assets/js/consent.js' | relative_url }}"
             defer></script>
@@ -94,9 +97,8 @@
                 Octal Network
             </a>
 
-            <a href="{{ '/about/' | relative_url }}">
-                About &amp; Portfolio
-            </a>
+            <a href="{{ '/about/' | relative_url }}">About &amp; Portfolio</a>
+            <button class="theme-toggle" type="button" aria-pressed="false" hidden>Light mode</button>
 
         </div>
 
@@ -121,9 +123,11 @@
 
 <footer class="site-footer">
     <div class="container">
-        <p>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
+        <p><strong>{{ site.title }}</strong><br>Learn. Preserve. Organize. Share.<br>&copy; {{ site.time | date: '%Y' }} {{ site.title }}. All rights reserved.</p>
 
         <div class="footer-links">
+            <a href="{{ '/blog/#article-archive' | relative_url }}">Archive</a>
+            <a href="{{ '/about/#collaborate' | relative_url }}">Contact</a>
             <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a>
             <span aria-hidden="true">|</span>
             <button id="cookie-settings" class="footer-cookie-settings" type="button">
