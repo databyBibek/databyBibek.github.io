@@ -56,6 +56,11 @@ mkdirSync(output, {recursive: true});
                 assert.equal(await page.locator("main h1").count(), 1);
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
                     `${name}: overflow on ${path}`);
+                if (label === "categories") {
+                    assert.equal(await page.locator("#taxonomy-heading + .platform-grid details").count(), 8);
+                    await page.getByText("D01 · Network Engineering", {exact: true}).click();
+                    assert.ok(await page.getByRole("link", {name: "Networking Fundamentals", exact: true}).isVisible());
+                }
                 if (label === "article") {
                     assert.ok(await page.getByRole("navigation", {name: "On this page"}).isVisible());
                     const first = page.getByRole("navigation", {name: "On this page"}).getByRole("link").first();
@@ -99,7 +104,12 @@ mkdirSync(output, {recursive: true});
             assert.equal(new URL(expansion).hostname, "127.0.0.1");
             const context = await browser.newContext({permissions: ["clipboard-read", "clipboard-write"]});
             const page = await context.newPage();
-            await page.goto(expansion + "/dimensions/network-engineering/");
+            await page.goto(expansion + "/categories/");
+            await page.getByText("D01 · Network Engineering", {exact: true}).click();
+            const category = page.getByRole("link", {name: "Fixture Network Lab", exact: true}).first();
+            assert.match(await category.getAttribute("href"), /network-engineering\/#fixture-network-lab$/);
+            await category.click();
+            await page.waitForURL("**/dimensions/network-engineering/#fixture-network-lab");
             assert.ok(await page.getByRole("heading", {name: "Fixture exercises"}).isVisible());
             assert.ok(await page.getByRole("heading", {name: "Fixture series"}).isVisible());
             await page.goto(expansion + "/blog/2026/01/01/fixture-network/");

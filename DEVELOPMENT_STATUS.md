@@ -128,3 +128,7 @@ Verified locally with 212 Python tests, production-mode Jekyll, actionlint, the 
 ## Futuristic public website review
 
 The public Jekyll site uses a shared dark-first Futuristic Technology theme with a persistent light reading mode. The eight-node homepage network, shared article tools, data-driven library archive and approved taxonomy expansion are documented in [PUBLIC_DESIGN.md](scripts/PUBLIC_DESIGN.md). The three-viewport browser verification and disposable content expansion ran locally. The [Intel MacBook review procedure](scripts/LOCAL_VISUAL_REVIEW.md) uses the owner's existing rbenv setup. Full manual owner acceptance remains pending.
+
+## December 4 website completion
+
+The public category directory exposes the reviewed taxonomy across all eight dimensions, with published article categories listed separately. The small-library homepage uses a readable width for one card. The production build, 212 Python tests and actionlint passed. Chromium verified three viewport sizes and 35 automated accessibility scans with zero violations. A disposable expansion build verified the new category directory, article, subcategory, learning series and clipboard support. The public build excluded the fixture and private scripts. Manual acceptance and production merge remain with the owner. See the [daily publishing procedure](scripts/DAILY_PUBLISHING.md).

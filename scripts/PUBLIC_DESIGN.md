@@ -29,3 +29,5 @@ Production-mode Jekyll 3.10 built with its frozen lockfile. The 212-test Python 
 A disposable fixture verified a new article, taxonomy category, subcategory, learning series, feature flag and tag. The article appeared in the feed and sitemap. Its cover, highlighted code and clipboard button worked, and the unresolved series reference was omitted. The actual build retained both Search Console verification files and the canonical article URL. Its output contained no fixture, SQLite database or scripts directory.
 
 In the final Chromium loopback run, homepage load completed in 68–87 ms, with approximately 68 KiB transferred. These are local development measurements. Field Core Web Vitals and a full manual Safari, Firefox and VoiceOver review on the Intel MacBook remain pending. Keep professional content and standalone destinations conditional on approved public material.
+
+The category directory now lists the eight dimensions and their approved taxonomy even when the publication library is sparse. See the [owner-operated GitHub Pages release procedure](DAILY_PUBLISHING.md) for the design release, daily Markdown review and correction process.

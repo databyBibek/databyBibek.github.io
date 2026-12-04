@@ -170,3 +170,11 @@ blockquote { background: var(--surface-tint); color: var(--text); }
 .highlight .s, .highlight .s1, .highlight .s2 { color: #86efac; }
 .highlight .c, .highlight .c1, .highlight .cm { color: #a8b8d1; }
 .highlight .mi, .highlight .mf { color: #7dd3fc; }
+.platform-grid { align-items: start; }
+.platform-grid > a { align-self: stretch; }
+.platform-grid details summary { cursor: pointer; }
+.platform-grid details > ul { padding-inline-start: 1.25rem; margin-bottom: 0; }
+.platform-grid details > p { margin-top: .65rem; }
+.home-articles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.home-articles > .post-card:only-child { width: 100%; max-width: 48rem; }
+.category-card h3 { margin-top: 0; }
