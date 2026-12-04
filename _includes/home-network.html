@@ -1,16 +1,11 @@
-<div class="home-network" aria-label="Octal Network">
+<div class="home-network" aria-label="Knowledge Network">
     <div class="network-orbit">
-        <svg viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-            <circle cx="200" cy="200" r="172"/>
-            <circle cx="200" cy="200" r="118"/>
-            <path d="M200 40 312 88 360 200 312 312 200 360 88 312 40 200 88 88Z M200 40V360 M40 200H360 M88 88 312 312 M312 88 88 312"/>
-            <circle class="orbit-signal" cx="200" cy="200" r="160"/>
-        </svg>
+        {% include network-lines.html %}
         {% include brand-mark.html class="network-mark" size=136 %}
         {% for dimension in site.data.dimensions %}
-        <a class="orbit-node orbit-node-{{ forloop.index }} accent-{{ dimension.id | downcase }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
-           aria-label="{{ dimension.id | escape }} — {{ dimension.name | escape }}" title="{{ dimension.description | escape }}">
-            {{ dimension.id | escape }}
+        <a class="orbit-node orbit-node-{{ forloop.index }} accent-{{ dimension.slug }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}"
+           aria-label="{{ dimension.name | escape }}" title="{{ dimension.description | escape }}">
+            {{ forloop.index }}
             <span class="orbit-tooltip" aria-hidden="true">{{ dimension.name | escape }}</span>
         </a>
         {% endfor %}

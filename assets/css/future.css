@@ -181,14 +181,14 @@ blockquote { background: var(--surface-tint); color: var(--text); }
 .category-card h3 { margin-top: 0; }
 
 /* Compact masthead and shared editorial surfaces. */
-.accent-d01 { --dimension-color: #38bdf8; }
-.accent-d02 { --dimension-color: #818cf8; }
-.accent-d03 { --dimension-color: #fb7185; }
-.accent-d04 { --dimension-color: #2dd4bf; }
-.accent-d05 { --dimension-color: #a78bfa; }
-.accent-d06 { --dimension-color: #f5b94c; }
-.accent-d07 { --dimension-color: #7dd881; }
-.accent-d08 { --dimension-color: #f7a285; }
+.accent-network-engineering { --dimension-color: #38bdf8; }
+.accent-systems-administration { --dimension-color: #818cf8; }
+.accent-cybersecurity { --dimension-color: #fb7185; }
+.accent-cloud-enterprise-services { --dimension-color: #2dd4bf; }
+.accent-endpoint-device-management { --dimension-color: #a78bfa; }
+.accent-data-automation { --dimension-color: #f5b94c; }
+.accent-it-infrastructure-operations { --dimension-color: #7dd881; }
+.accent-technology-projects-innovation { --dimension-color: #f7a285; }
 
 .site-header { padding-block: .65rem; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: .7rem 1.25rem; }

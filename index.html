@@ -18,25 +18,23 @@ description: Practical technology knowledge, IT infrastructure, networking, syst
     {% include home-network.html %}
 </section>
 <div class="home-stats">
-    <span><strong>{{ site.data.dimensions.size }}</strong> knowledge dimensions</span>
     <span><strong>{{ site.posts.size }}</strong> published {% if site.posts.size == 1 %}article{% else %}articles{% endif %}</span>
     <span><strong>{{ site.data.learning_paths.size }}</strong> learning paths</span>
 </div>
 <section class="platform-section" id="dimensions">
     <div class="section-heading">
-        <div><p class="platform-kicker">Octal Network</p><h2>Eight Dimensions. One Connected Network.</h2></div>
+        <div><p class="platform-kicker">Knowledge Network</p><h2>Explore Technology</h2></div>
         <a href="{{ '/categories/' | relative_url }}">Browse all categories →</a>
     </div>
     <div class="platform-grid dimension-tiles">
         {% for dimension in site.data.dimensions %}
-        <a class="platform-tile dimension-tile accent-{{ dimension.id | downcase }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
+        <a class="platform-tile dimension-tile accent-{{ dimension.slug }}" href="{{ '/dimensions/' | append: dimension.slug | append: '/' | relative_url }}">
             <span class="dimension-tile-top">
                 <span class="dimension-icon">{% include technical-icon.html name=dimension.icon %}</span>
-                <span class="platform-tile-id">{{ dimension.id | escape }}</span>
             </span>
             <h3>{{ dimension.name | escape }}</h3>
             <p>{{ dimension.description | escape }}</p>
-            <span class="dimension-action">Explore dimension <span aria-hidden="true">→</span></span>
+            <span class="dimension-action">Explore topic <span aria-hidden="true">→</span></span>
         </a>
         {% endfor %}
     </div>

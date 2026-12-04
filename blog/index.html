@@ -6,7 +6,7 @@ permalink: /blog/
 ---
 
 <section class="platform-page-header">
-    <p class="platform-kicker">Octal Network</p>
+    <p class="platform-kicker">Explore Technology</p>
     <h1>Knowledge Library</h1>
     <p>{{ page.description | escape }}</p>
 </section>
@@ -15,11 +15,11 @@ permalink: /blog/
     <div id="library-search-controls" hidden>
         <label for="library-search">Search articles</label>
         <input id="library-search" type="search" placeholder="Title, topic or keyword" maxlength="120">
-        <label for="library-dimension">Knowledge dimension</label>
+        <label for="library-dimension">Topic</label>
         <select id="library-dimension">
-            <option value="">All dimensions</option>
+            <option value="">All topics</option>
             {% for dimension in site.data.dimensions %}
-            <option value="{{ dimension.id | escape }}">{{ dimension.name | escape }}</option>
+            <option value="{{ dimension.slug | escape }}">{{ dimension.name | escape }}</option>
             {% endfor %}
         </select>
         <p id="library-count" role="status"></p>

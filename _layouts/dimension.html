@@ -32,10 +32,6 @@ layout: default
 
     <header class="dimension-header">
 
-        <span class="dimension-identifier">
-            {{ dimension.id }}
-        </span>
-
         <h1>{{ dimension.name | escape }}</h1>
 
         <p>{{ dimension.description | escape }}</p>
@@ -103,9 +99,9 @@ layout: default
     <!-- Dimension Navigation -->
 
     <nav class="dimension-navigation"
-         aria-label="Knowledge dimensions">
+         aria-label="Technology topics">
 
-        <h2>Explore Other Dimensions</h2>
+        <h2>Explore Other Topics</h2>
 
         <div class="dimension-navigation-grid">
 
@@ -133,9 +129,9 @@ layout: default
 
 <section class="dimension-page">
 
-    <h1>Knowledge Dimension Not Found</h1>
+    <h1>Topic Not Found</h1>
 
-    <p>The requested knowledge dimension is unavailable.</p>
+    <p>The requested topic is unavailable.</p>
 
     <a href="{{ '/' | relative_url }}">Return to Home</a>
 

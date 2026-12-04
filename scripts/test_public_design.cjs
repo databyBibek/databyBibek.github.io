@@ -12,6 +12,22 @@ assert.equal(createHash("sha256").update(readFileSync(axe)).digest("hex"),
     "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb");
 mkdirSync(output, {recursive: true});
 
+const prohibited = /\b(?:octal|dimensions?|d0[1-8])\b/i;
+
+async function checkBranding(page) {
+    const publicCopy = await page.evaluate(() => {
+        const content = document.body.cloneNode(true);
+        content.querySelectorAll("script, style").forEach(element => element.remove());
+        const fields = [...document.querySelectorAll("[title], [aria-label], [alt], meta[content]")]
+            .flatMap(element => ["title", "aria-label", "alt", "content"].map(field => element.getAttribute(field)));
+        const schema = [...document.querySelectorAll('script[type="application/ld+json"]')]
+            .map(element => element.textContent.replace(/https?:\/\/[^"\s]+/g, ""));
+        return [document.title, content.textContent, ...fields, ...schema].filter(Boolean)
+            .map(copy => copy.replace(/https?:\/\/[^"\s]+/g, "")).join(" ");
+    });
+    assert.ok(!prohibited.test(publicCopy), `Old branding on ${page.url()}: ${publicCopy.match(prohibited)}`);
+}
+
 (async () => {
     const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"]});
     let scans = 0;
@@ -32,9 +48,9 @@ mkdirSync(output, {recursive: true});
 
             await page.getByRole("button", {name: "Reject optional"}).click();
             assert.equal(await page.getByRole("heading", {name: "Technology Beyond Theory", exact: true}).count(), 1);
-            assert.equal(await page.getByRole("heading", {name: "Eight Dimensions. One Connected Network."}).count(), 1);
+            assert.equal(await page.getByRole("heading", {name: "Explore Technology"}).count(), 1);
             assert.equal(await page.locator(".dimension-tile .dimension-icon svg").count(), 8);
-            assert.equal((await page.locator(".orbit-signal").evaluate(element => getComputedStyle(element).animationName)), "none");
+            assert.equal((await page.locator(".home-network .orbit-signal").evaluate(element => getComputedStyle(element).animationName)), "none");
             const nodes = page.locator(".orbit-node");
             assert.equal(await nodes.count(), 8);
             await page.getByRole("link", {name: "About Me", exact: true}).focus();
@@ -44,6 +60,19 @@ mkdirSync(output, {recursive: true});
             await page.waitForURL("**/dimensions/**");
             await page.goto(base);
             const dimensions = await nodes.evaluateAll(items => items.map(item => new URL(item.href).pathname));
+            const trigger = page.getByRole("link", {name: "Open the Knowledge Network"});
+            await trigger.click();
+            const network = page.getByRole("dialog", {name: "Knowledge Network"});
+            const close = network.getByRole("button", {name: "Close knowledge network"});
+            assert.ok(await close.evaluate(element => element === document.activeElement));
+            const networkLinks = network.getByRole("link");
+            assert.deepEqual(await networkLinks.evaluateAll(links => links.map(link => new URL(link.href).pathname)), dimensions);
+            assert.deepEqual(await network.locator(".kn-node-number").allTextContents(), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+            await page.mouse.move(1, 1);
+            await page.screenshot({path: join(output, name + "-knowledge-network.png")});
+            await close.press("Escape");
+            await network.waitFor({state: "hidden"});
+            assert.ok(await trigger.evaluate(element => element === document.activeElement));
             const library = await page.goto(base + "/blog/");
             assert.ok(library.ok());
             const article = new URL(await page.locator(".post-card h3 a").first().getAttribute("href"), base).pathname;
@@ -57,12 +86,13 @@ mkdirSync(output, {recursive: true});
                 ...dimensions.map((path, index) => ["dimension-" + (index + 1), path])];
             for (const [label, path] of routes) {
                 assert.ok((await page.goto(base + path)).ok());
+                await checkBranding(page);
                 assert.equal(await page.locator("main h1").count(), 1);
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
                     `${name}: overflow on ${path}`);
                 if (label === "categories") {
                     assert.equal(await page.locator("#taxonomy-heading + .platform-grid details").count(), 8);
-                    await page.getByText("D01 · Network Engineering", {exact: true}).click();
+                    await page.locator("summary").filter({hasText: /^Network Engineering$/}).click();
                     assert.ok(await page.getByRole("link", {name: "Networking Fundamentals", exact: true}).isVisible());
                 }
                 if (label === "article") {
@@ -109,7 +139,7 @@ mkdirSync(output, {recursive: true});
             const context = await browser.newContext({permissions: ["clipboard-read", "clipboard-write"]});
             const page = await context.newPage();
             await page.goto(expansion + "/categories/");
-            await page.getByText("D01 · Network Engineering", {exact: true}).click();
+            await page.locator("summary").filter({hasText: /^Network Engineering$/}).click();
             const category = page.getByRole("link", {name: "Fixture Network Lab", exact: true}).first();
             assert.match(await category.getAttribute("href"), /network-engineering\/#fixture-network-lab$/);
             await category.click();

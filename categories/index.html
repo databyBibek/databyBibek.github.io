@@ -6,8 +6,8 @@ permalink: /categories/
 ---
 
 <header class="platform-page-header">
-    <p class="platform-kicker">Octal Network</p>
-    <h1>Explore by Category</h1>
+    <p class="platform-kicker">Knowledge Network</p>
+    <h1>Knowledge Categories</h1>
     <p>{{ page.description | escape }}</p>
 </header>
 
@@ -16,7 +16,7 @@ permalink: /categories/
     <div class="platform-grid">
         {% for dimension in site.data.dimensions %}
         <details class="platform-tile">
-            <summary><strong>{{ dimension.id | escape }}</strong> · {{ dimension.name | escape }}</summary>
+            <summary>{{ dimension.name | escape }}</summary>
             {% assign dimension_url = '/dimensions/' | append: dimension.slug | append: '/' %}
             <p><a href="{{ dimension_url | relative_url }}">Explore {{ dimension.name | escape }}</a></p>
             <ul>
